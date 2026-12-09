@@ -602,45 +602,45 @@
 
   .form-select {
     height: 34px !important;
-    padding: 4px 2px !important;
-    font-size: 12px !important;
+    padding: 4px 2px 4px 5px !important;
+    font-size: 12.5px !important;
     border-radius: 4px !important;
     box-sizing: border-box !important;
   }
 
   .sel-year {
-    flex: 1.3 1 68px !important;
-    min-width: 64px !important;
-    max-width: 82px !important;
+    flex: 1.35 1 76px !important;
+    min-width: 76px !important;
+    max-width: 96px !important;
   }
 
   .sel-month {
-    flex: 1 1 45px !important;
-    min-width: 42px !important;
-    max-width: 54px !important;
+    flex: 1 1 56px !important;
+    min-width: 56px !important;
+    max-width: 68px !important;
   }
 
   .sel-day {
-    flex: 1 1 45px !important;
-    min-width: 42px !important;
-    max-width: 54px !important;
+    flex: 1 1 56px !important;
+    min-width: 56px !important;
+    max-width: 68px !important;
   }
 
   .sel-hour {
-    flex: 1.5 1 85px !important;
-    min-width: 80px !important;
-    max-width: 105px !important;
+    flex: 1.6 1 98px !important;
+    min-width: 98px !important;
+    max-width: 128px !important;
   }
 
   .sel-minute {
-    flex: 1 1 48px !important;
-    min-width: 44px !important;
-    max-width: 58px !important;
+    flex: 1 1 56px !important;
+    min-width: 56px !important;
+    max-width: 68px !important;
   }
 
   .sel-limit {
     width: 100% !important;
-    max-width: 220px !important;
+    max-width: 245px !important;
     height: 34px !important;
     font-size: 13px !important;
   }
@@ -1107,6 +1107,12 @@
     gap: 2px !important;
     box-sizing: border-box !important;
     letter-spacing: -0.2px !important;
+  }
+
+  .lvs-bg-nhi-thap {
+    white-space: normal !important;
+    line-height: 1.15 !important;
+    font-size: 10.5px !important;
   }
 
   .lvs-badge-icon {

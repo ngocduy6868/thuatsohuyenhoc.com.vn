@@ -48,6 +48,10 @@
           body.style.width = '100%';
           body.style.minWidth = '0';
           body.style.zoom = '1';
+          var modalsMob = document.querySelectorAll('.article-reader-modal, #subpage-result-modal');
+          for (var i = 0; i < modalsMob.length; i++) {
+            modalsMob[i].style.zoom = '1';
+          }
         } else if (clientWidth > 900 && clientWidth < baseWidth) {
           var scale = clientWidth / baseWidth;
           html.style.overflowX = 'hidden';
@@ -55,12 +59,21 @@
           body.style.width = baseWidth + 'px';
           body.style.minWidth = baseWidth + 'px';
           body.style.zoom = scale;
+          var invZoom = 1 / scale;
+          var modalsZoom = document.querySelectorAll('.article-reader-modal, #subpage-result-modal');
+          for (var j = 0; j < modalsZoom.length; j++) {
+            modalsZoom[j].style.zoom = invZoom;
+          }
         } else {
           html.style.overflowX = 'hidden';
           body.style.overflowX = 'hidden';
           body.style.width = '100%';
           body.style.minWidth = '';
           body.style.zoom = '1';
+          var modalsFull = document.querySelectorAll('.article-reader-modal, #subpage-result-modal');
+          for (var k = 0; k < modalsFull.length; k++) {
+            modalsFull[k].style.zoom = '1';
+          }
         }
       }
 
@@ -76,6 +89,14 @@
   </script>
 
   <style>
+    :root {
+      --primary: #7A1414;
+      --gold: #DFBA73;
+      --gold-light: #EED9B3;
+    }
+    .fa-solid, .fas { font-family: "Font Awesome 6 Free" !important; font-weight: 900 !important; }
+    .fa-regular, .far { font-family: "Font Awesome 6 Free" !important; font-weight: 400 !important; }
+    .fa-brands, .fab { font-family: "Font Awesome 6 Brands" !important; font-weight: 400 !important; }
     /* Styling chuyên biệt cho Trang Tử Vi & Xông Đất Đầu Năm */
     /* Ngũ Hành Màu Chữ Chuẩn Phong Thủy (Thiên Can, Địa Chi, Sao Cửu Diệu, Sao Tử Vi) */
     .nh-thuy, .nh-Thuy {
@@ -107,7 +128,7 @@
     }
 
     .doc-sheet,
-    .doc-sheet * {
+    .doc-sheet *:not(i):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
       font-family: 'Times New Roman', Times, 'Noto Serif', serif !important;
     }
 
@@ -385,7 +406,7 @@
       flex-shrink: 0;
     }
     .main-nav .nav-search-input {
-      width: 110px;
+      width: 160px;
     }
 
     .xd-hero-banner {
@@ -1207,6 +1228,32 @@
       visibility: visible;
     }
 
+    @media screen and (max-width: 900px) {
+      .nav-menu .nav-item {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: max-content !important;
+        max-width: none !important;
+      }
+      .nav-menu .nav-link {
+        padding: 11px 12px !important;
+      }
+      .xd-birth-field {
+        gap: 6px !important;
+        min-width: 0 !important;
+      }
+      .xd-birth-field .xd-label-inline {
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+        font-size: 13px !important;
+      }
+      #cx-nam-sinh {
+        min-width: 0 !important;
+        width: 100% !important;
+        flex: 1 1 0 !important;
+      }
+    }
+
     /* Chống in ấn & lưu PDF */
     @media print {
       body {
@@ -1295,7 +1342,7 @@
 
     /* ĐỒNG BỘ BÀI VIẾT CHUYÊN MỤC LINK PHỤ 100% THEO TRANG CHÍNH */
     .article-guide-card,
-    .article-guide-card * {
+    .article-guide-card *:not(i):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
     }
 
@@ -1427,7 +1474,7 @@
       flex-shrink: 0;
     }
     .main-nav .nav-search-input {
-      width: 110px;
+      width: 160px;
     }
 
     .main-content-wrap {
@@ -2248,7 +2295,7 @@
       flex-shrink: 0;
     }
     .main-nav .nav-search-input {
-      width: 110px;
+      width: 160px;
     }
 
     .main-content-wrap {
@@ -2999,19 +3046,19 @@
       <div class="top-bar-left">
         <span class="top-slogan">✦ TRI THỨC CỔ XƯA - ỨNG DỤNG HIỆN ĐẠI ✦</span>
         <div class="top-hotline">
-          <img src="../assets/icon_phone.png" alt="Phone">
+          <i class="fa-solid fa-phone" aria-hidden="true" style="font-size: 13px; color: #FFF;"></i>
           <span>Hotline/Zalo: 0705806666</span>
         </div>
       </div>
       <div class="top-bar-right">
         <div class="social-links">
-          <a href="https://facebook.com" target="_blank" class="social-icon-btn" title="Facebook">
+          <a href="https://www.facebook.com/groups/1813226453368562" target="_blank" class="social-icon-btn" title="Facebook">
             <img src="../assets/icon_facebook.png" alt="Facebook">
           </a>
-          <a href="https://tiktok.com" target="_blank" class="social-icon-btn" title="TikTok">
+          <a href="https://www.tiktok.com/@duytamphuc" target="_blank" class="social-icon-btn" title="TikTok">
             <img src="../assets/icon_tiktok.png" alt="TikTok">
           </a>
-          <a href="https://youtube.com" target="_blank" class="social-icon-btn" title="YouTube">
+          <a href="https://www.youtube.com/@ngocduy6806" target="_blank" class="social-icon-btn" title="YouTube">
             <img src="../assets/icon_youtube.png" alt="YouTube">
           </a>
         </div>
@@ -3030,7 +3077,7 @@
         <div class="brand-text">
           <span class="brand-badge">DIỄN ĐÀN</span>
           <h1 class="brand-title">THUẬT SỐ HUYỀN HỌC</h1>
-          <span class="brand-subtitle">http://www.thuatsohuyenhoc.com.vn</span>
+          <span class="brand-subtitle">https://thuatsohuyenhoc.com.vn</span>
         </div>
       </a>
 
@@ -3073,7 +3120,7 @@
 
 
       <div class="nav-search">
-        <input type="text" placeholder="Tìm kiếm kiến thức..." class="nav-search-input" id="search-input">
+        <input type="text" placeholder="Tìm kiếm kiến thức..." class="nav-search-input" id="search-input" aria-label="Tìm kiếm kiến thức">
         <button type="button" class="nav-search-btn" id="btn-search">Tìm</button>
       </div>
     </div>
@@ -3137,11 +3184,11 @@
                   </div>
                   <div class="xd-gender-group">
                     <label class="bang-tra-radio-item">
-                      <input type="radio" name="xongdat-gioi-tinh" value="Nam" checked onchange="doiGioiTinhGiaChu('Nam')">
+                      <input type="radio" name="xongdat-gioi-tinh" value="Nam" checked onchange="doiGioiTinhGiaChu('Nam')" aria-label="Giới tính Nam">
                       <span class="radio-text">Nam</span>
                     </label>
                     <label class="bang-tra-radio-item">
-                      <input type="radio" name="xongdat-gioi-tinh" value="Nu" onchange="doiGioiTinhGiaChu('Nu')">
+                      <input type="radio" name="xongdat-gioi-tinh" value="Nu" onchange="doiGioiTinhGiaChu('Nu')" aria-label="Giới tính Nữ">
                       <span class="radio-text">Nữ</span>
                     </label>
                   </div>
@@ -3245,11 +3292,11 @@
 
             <div class="bang-tra-gender-pill">
               <label class="bang-tra-radio-item">
-                <input type="radio" name="zodiac-gender-radio" value="Nam" checked onchange="chonGioiTinhZodiacRadio('Nam')">
+                <input type="radio" name="zodiac-gender-radio" value="Nam" checked onchange="chonGioiTinhZodiacRadio('Nam')" aria-label="Giới tính Nam">
                 <span class="radio-text">Nam</span>
               </label>
               <label class="bang-tra-radio-item">
-                <input type="radio" name="zodiac-gender-radio" value="Nu" onchange="chonGioiTinhZodiacRadio('Nu')">
+                <input type="radio" name="zodiac-gender-radio" value="Nu" onchange="chonGioiTinhZodiacRadio('Nu')" aria-label="Giới tính Nữ">
                 <span class="radio-text">Nữ</span>
               </label>
             </div>
@@ -3471,17 +3518,17 @@
                 <div class="xd-birth-gender-container">
                   <div class="xd-birth-field" style="flex: 1;">
                     <label class="xd-label-inline" for="cx-nam-sinh">Năm sinh:</label>
-                    <select id="cx-nam-sinh" class="xd-select" onchange="capNhatPreviewCanXuong()" style="width: auto; min-width: 220px; flex: 1;">
+                    <select id="cx-nam-sinh" class="xd-select" onchange="capNhatPreviewCanXuong()" style="width: 100%; min-width: 0; flex: 1 1 0;">
                     </select>
                     <span class="xd-label-inline xd-label-amlich">Âm Lịch</span>
                   </div>
                   <div class="xd-gender-group">
                     <label class="bang-tra-radio-item">
-                      <input type="radio" name="cx-gioi-tinh" value="Nam" checked onchange="capNhatPreviewCanXuong()">
+                      <input type="radio" name="cx-gioi-tinh" value="Nam" checked onchange="capNhatPreviewCanXuong()" aria-label="Giới tính Nam">
                       <span class="radio-text">Nam</span>
                     </label>
                     <label class="bang-tra-radio-item">
-                      <input type="radio" name="cx-gioi-tinh" value="Nu" onchange="capNhatPreviewCanXuong()">
+                      <input type="radio" name="cx-gioi-tinh" value="Nu" onchange="capNhatPreviewCanXuong()" aria-label="Giới tính Nữ">
                       <span class="radio-text">Nữ</span>
                     </label>
                   </div>
@@ -3562,11 +3609,11 @@
                 <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 8px;">Giới tính:</label>
                 <div class="gender-radio-group">
                   <label class="gender-radio-item">
-                    <input type="radio" name="thang-gioi-tinh" value="Nam" checked>
+                    <input type="radio" name="thang-gioi-tinh" value="Nam" checked aria-label="Giới tính Nam">
                     <span>Nam</span>
                   </label>
                   <label class="gender-radio-item">
-                    <input type="radio" name="thang-gioi-tinh" value="Nữ">
+                    <input type="radio" name="thang-gioi-tinh" value="Nữ" aria-label="Giới tính Nữ">
                     <span>Nữ</span>
                   </label>
                 </div>
@@ -3691,21 +3738,21 @@
         </div>
 
         <!-- Tương Tác Thiên Can & Địa Chi -->
-        <h4 class="section-heading"><i class="fa-solid fa-yin-yang"></i> 2. TƯƠNG TÁC THIÊN CAN & ĐỊA CHI (CAN CHI BỐC DỊCH)</h4>
+        <h4 class="section-heading"><i class="fa-solid fa-yin-yang"></i> 1. TƯƠNG TÁC THIÊN CAN & ĐỊA CHI (CAN CHI BỐC DỊCH)</h4>
         <div id="thang-res-can-chi-block">
           <!-- Render bằng JS -->
         </div>
 
         <!-- Nhịp Điệu 3 Tuần Trong Tháng (Tính Chất Bao Trùm Cả Tháng) -->
         <div class="month-timeline-box" id="thang-res-timeline-box">
-          <div class="timeline-title"><i class="fa-solid fa-timeline"></i> 3. NHỊP ĐIỆU DIỄN BIẾN QUA CÁC TUẦN TRONG THÁNG (CHU KỲ 30 NGÀY)</div>
+          <div class="timeline-title"><i class="fa-solid fa-timeline"></i> 2. NHỊP ĐIỆU DIỄN BIẾN QUA CÁC TUẦN TRONG THÁNG (CHU KỲ 30 NGÀY)</div>
           <div class="timeline-grid" id="thang-res-timeline-grid">
             <!-- Render bằng JS -->
           </div>
         </div>
 
         <!-- Luận Giải Chi Tiết Theo Chủ Đề & Giới Tính -->
-        <h4 class="section-heading" id="thang-res-topic-title"><i class="fa-solid fa-feather-pointed"></i> 4. LUẬN GIẢI CHUYÊN SÂU</h4>
+        <h4 class="section-heading" id="thang-res-topic-title"><i class="fa-solid fa-feather-pointed"></i> 3. LUẬN GIẢI CHUYÊN SÂU</h4>
         <div id="thang-res-topic-content">
           <!-- Render bằng JS -->
         </div>
@@ -3761,11 +3808,11 @@
                 <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 8px;">Giới tính:</label>
                 <div class="gender-radio-group">
                   <label class="gender-radio-item">
-                    <input type="radio" name="ngay-gioi-tinh" value="Nam" checked>
+                    <input type="radio" name="ngay-gioi-tinh" value="Nam" checked aria-label="Giới tính Nam">
                     <span>Nam</span>
                   </label>
                   <label class="gender-radio-item">
-                    <input type="radio" name="ngay-gioi-tinh" value="Nữ">
+                    <input type="radio" name="ngay-gioi-tinh" value="Nữ" aria-label="Giới tính Nữ">
                     <span>Nữ</span>
                   </label>
                 </div>
@@ -3862,21 +3909,21 @@
         </div>
 
         <!-- Tương Tác Thiên Can & Địa Chi -->
-        <h4 class="section-heading"><i class="fa-solid fa-yin-yang"></i> 2. TƯƠNG TÁC THIÊN CAN & ĐỊA CHI (CAN CHI BỐC DỊCH)</h4>
+        <h4 class="section-heading"><i class="fa-solid fa-yin-yang"></i> 1. TƯƠNG TÁC THIÊN CAN & ĐỊA CHI (CAN CHI BỐC DỊCH)</h4>
         <div id="ngay-res-can-chi-block">
           <!-- Render bằng JS -->
         </div>
 
         <!-- Nhịp Điệu 3 Buổi Trong Ngày (Sáng - Chiều - Tối) -->
         <div class="day-timeline-box" id="res-timeline-box">
-          <div class="timeline-title"><i class="fa-solid fa-clock"></i> 3. NHỊP ĐIỆU CÁT HUNG 3 BUỔI TRONG NGÀY (PHẠM VI 24 GIỜ)</div>
+          <div class="timeline-title"><i class="fa-solid fa-clock"></i> 2. NHỊP ĐIỆU CÁT HUNG 3 BUỔI TRONG NGÀY (PHẠM VI 24 GIỜ)</div>
           <div class="timeline-grid" id="ngay-res-timeline-grid">
             <!-- Render bằng JS -->
           </div>
         </div>
 
         <!-- Luận Giải Chi Tiết Theo 10 Chủ Đề & Giới Tính -->
-        <h4 class="section-heading" id="ngay-res-topic-title"><i class="fa-solid fa-feather-pointed"></i> 4. LUẬN GIẢI CHI TIẾT TRONG NGÀY</h4>
+        <h4 class="section-heading" id="ngay-res-topic-title"><i class="fa-solid fa-feather-pointed"></i> 3. LUẬN GIẢI CHI TIẾT TRONG NGÀY</h4>
         <div id="ngay-res-topic-content">
           <!-- Render bằng JS -->
         </div>
@@ -3892,7 +3939,7 @@
             <i class="fa-solid fa-print"></i> In Bản Luận Giải
           </button>
           <button type="button" class="btn-sheet-action" onclick="saoChepKetQuaNgay()">
-            <i class="fa-solid fa-copy"></i> Sao Chép Kết QuẢ
+            <i class="fa-solid fa-copy"></i> Sao Chép Kết Quả
           </button>
         </div>
       </div>
@@ -4141,7 +4188,7 @@
           <h4 class="footer-col-title">TIỆN ÍCH</h4>
           <ul class="footer-links">
             <li><a href="index.html">Tử Vi &amp; Xông Đất Đầu Năm</a></li>
-            <li><a href="../index.html#tuvi">Cân Xương Đoán Số</a></li>
+            <li><a href="#can-xuong-doan-so" onclick="if(typeof chuyenCheDoXem==='function'){chuyenCheDoXem('canxuong');} if(typeof datActiveNav==='function'){datActiveNav(document.getElementById('nav-link-canxuong'));} window.scrollTo({top: 0, behavior: 'smooth'}); return false;">Cân Xương Đoán Số</a></li>
             <li><a href="../index.html#lich">Xem Giờ Hoàng Đạo</a></li>
           </ul>
         </div>
@@ -4545,11 +4592,24 @@
         'Quý': ['Kỷ', 'Đinh']
       };
 
+      const CAN_HANH = {
+        'Giáp': 'Mộc', 'Ất': 'Mộc',
+        'Bính': 'Hỏa', 'Đinh': 'Hỏa',
+        'Mậu': 'Thổ', 'Kỷ': 'Thổ',
+        'Canh': 'Kim', 'Tân': 'Kim',
+        'Nhâm': 'Thủy', 'Quý': 'Thủy'
+      };
+      const CAN_SINH = { 'Mộc': 'Hỏa', 'Hỏa': 'Thổ', 'Thổ': 'Kim', 'Kim': 'Thủy', 'Thủy': 'Mộc' };
+
       if (HOP[c1] === c2) {
         return { diem: 2, diemStr: '2đ', ten: 'Tương Hợp', danhGia: 'rất tốt' };
       }
       if (XUNG_KHAC[c1] && XUNG_KHAC[c1].includes(c2)) {
         return { diem: 0, diemStr: '0đ', ten: 'Tương Xung', danhGia: 'không tốt' };
+      }
+      const h1 = CAN_HANH[c1], h2 = CAN_HANH[c2];
+      if (h1 && h2 && (CAN_SINH[h1] === h2 || CAN_SINH[h2] === h1)) {
+        return { diem: 1.5, diemStr: '1.5đ', ten: 'Tương Sinh', danhGia: 'rất tốt' };
       }
       return { diem: 1.5, diemStr: '1.5đ', ten: 'Bình Hòa', danhGia: 'chấp nhận được' };
     }
@@ -4593,15 +4653,14 @@
         'Dậu': 'Tuất', 'Tuất': 'Dậu'
       };
 
-      // Bảng Lục Hình (Chuẩn theo bảng phong thủy ảnh 2: Tý - Mão, Sửu - Tuất, Dần - Tỵ, Thìn - Mùi, Ngọ - Dậu, Thân - Hợi)
+      // Bảng Địa Chi Tương Hình / Tam Hình chuẩn cổ truyền: Tý - Mão (Vô lễ); Dần - Tỵ - Thân (Vô ân); Sửu - Tuất - Mùi (Cậy thế)
+      // Lưu ý: Ngọ - Dậu và Thìn - Mùi thuộc Tứ Hành Xung; Thân - Hợi thuộc Lục Hại; Thìn/Ngọ/Dậu/Hợi trùng nhau là Tự Hình
       const LUC_HINH_DICT = {
-        'Tý': 'Mão', 'Mão': 'Tý',
-        'Sửu': 'Tuất', 'Tuất': 'Sửu',
-        'Dần': 'Tỵ', 'Tỵ': 'Dần',
-        'Thìn': 'Mùi', 'Mùi': 'Thìn',
-        'Ngọ': 'Dậu', 'Dậu': 'Ngọ',
-        'Thân': 'Hợi', 'Hợi': 'Thân'
+        'Tý': ['Mão'], 'Mão': ['Tý'],
+        'Sửu': ['Tuất'], 'Tuất': ['Sửu', 'Mùi'], 'Mùi': ['Tuất'],
+        'Dần': ['Tỵ'], 'Tỵ': ['Dần', 'Thân'], 'Thân': ['Tỵ']
       };
+      const TU_HINH_SET = ['Thìn', 'Ngọ', 'Dậu', 'Hợi'];
 
       // Bảng Tứ Hành Xung (Tý - Ngọ - Mão - Dậu, Thìn - Tuất - Sửu - Mùi: các chi xung khắc đều là xấu: 0đ)
       const TU_HANH_XUNG_LIST = [
@@ -4612,7 +4671,7 @@
       if (LUC_HOP_DICT[c1] === c2) {
         return { diem: 1.5, diemStr: '1.5đ', ten: 'Lục Hợp', danhGia: 'rất tốt' };
       }
-      if (TAM_HOP_LIST.some(g => g.includes(c1) && g.includes(c2))) {
+      if (c1 !== c2 && TAM_HOP_LIST.some(g => g.includes(c1) && g.includes(c2))) {
         return { diem: 1.5, diemStr: '1.5đ', ten: 'Tam Hợp', danhGia: 'rất tốt' };
       }
       if (LUC_XUNG_DICT[c1] === c2) {
@@ -4621,8 +4680,11 @@
       if (LUC_HAI_DICT[c1] === c2) {
         return { diem: 0, diemStr: '0đ', ten: 'Lục Hại', danhGia: 'không tốt' };
       }
-      if (LUC_HINH_DICT[c1] === c2) {
-        return { diem: 0, diemStr: '0đ', ten: 'Lục Hình', danhGia: 'không tốt' };
+      if (LUC_HINH_DICT[c1] && LUC_HINH_DICT[c1].includes(c2)) {
+        return { diem: 0, diemStr: '0đ', ten: 'Tam Hình', danhGia: 'không tốt' };
+      }
+      if (c1 === c2 && TU_HINH_SET.includes(c1)) {
+        return { diem: 0, diemStr: '0đ', ten: 'Tự Hình', danhGia: 'không tốt' };
       }
       if (c1 !== c2 && TU_HANH_XUNG_LIST.some(g => g.includes(c1) && g.includes(c2))) {
         return { diem: 0, diemStr: '0đ', ten: 'Tứ Hành Xung', danhGia: 'không tốt' };
@@ -4696,11 +4758,11 @@
         if (cChiB.ten === 'Lục Xung') {
           danhSachLucXung.push(`Tuổi ${uv.canChi} (${uv.nam}): Phạm Thái Tuế (${uv.chi} xung ${namXem.chi} của năm xem)`);
         }
-        if (cChiA.ten === 'Lục Hình') {
-          danhSachLucHinh.push(`Tuổi ${uv.canChi} (${uv.nam}): Phạm Lục Hình (${uv.chi} hình ${giaChu.chi} của gia chủ)`);
+        if (cChiA.ten === 'Tam Hình' || cChiA.ten === 'Tự Hình' || cChiA.ten === 'Lục Hình') {
+          danhSachLucHinh.push(`Tuổi ${uv.canChi} (${uv.nam}): Phạm ${cChiA.ten} (${uv.chi} hình ${giaChu.chi} của gia chủ)`);
         }
-        if (cChiB.ten === 'Lục Hình') {
-          danhSachLucHinh.push(`Tuổi ${uv.canChi} (${uv.nam}): Phạm Lục Hình (${uv.chi} hình ${namXem.chi} của năm xem)`);
+        if (cChiB.ten === 'Tam Hình' || cChiB.ten === 'Tự Hình' || cChiB.ten === 'Lục Hình') {
+          danhSachLucHinh.push(`Tuổi ${uv.canChi} (${uv.nam}): Phạm ${cChiB.ten} (${uv.chi} hình ${namXem.chi} của năm xem)`);
         }
         if (cChiA.ten === 'Tứ Hành Xung') {
           danhSachTuHanhXung.push(`Tuổi ${uv.canChi} (${uv.nam}): Phạm Tứ Hành Xung (${uv.chi} xung khắc ${giaChu.chi} của gia chủ)`);
@@ -4724,9 +4786,11 @@
       // Sắp xếp điểm cao xuống thấp
       ketQua.sort((a, b) => b.score - a.score);
 
-      // Tuyệt đối không lấy các tuổi có chi phạm Lục Xung và Lục Hình
+      // Tuyệt đối không lấy các tuổi có chi phạm Lục Xung, Tam Hình hoặc Tự Hình
       const ungVienHopLe = ketQua.filter(x => 
         x.cChiA.ten !== 'Lục Xung' && x.cChiB.ten !== 'Lục Xung' &&
+        x.cChiA.ten !== 'Tam Hình' && x.cChiB.ten !== 'Tam Hình' &&
+        x.cChiA.ten !== 'Tự Hình' && x.cChiB.ten !== 'Tự Hình' &&
         x.cChiA.ten !== 'Lục Hình' && x.cChiB.ten !== 'Lục Hình'
       );
 
@@ -5909,7 +5973,7 @@
       // Hàng 1 trong ảnh (Row 0):
       {
         ages: [10, 18, 27, 36, 45, 54, 63, 72, 81, 89, 90, 98, 107],
-        nam: { ten: 'Huỳnh Tiền', dacDiem: 'Đại hạn (Chủ về bệnh tật bất ngờ, đau đầu chóng mặt, kỵ sông nước và bảo lãnh tài chính, không nên đứng ra gánh vác việc lớn để tránh chuốc lấy phiền phức thiệt hại).' },
+        nam: { ten: 'Huỳnh Tuyền', dacDiem: 'Đại hạn (Chủ về bệnh tật bất ngờ, đau đầu chóng mặt, kỵ sông nước và bảo lãnh tài chính, không nên đứng ra gánh vác việc lớn để tránh chuốc lấy phiền phức thiệt hại).' },
         nu:  { ten: 'Tán Tận', dacDiem: 'Đại hạn tiền của (Tài chính dễ hao hụt nghiêm trọng do đầu tư sai lầm hoặc tai nạn bất ngờ, tuyệt đối tránh buôn bán liều lĩnh và cẩn thận xe cộ khi đi lại ban đêm).' }
       },
       // Hàng 2 trong ảnh (Row 1):
@@ -5934,7 +5998,7 @@
       {
         ages: [14, 23, 32, 41, 49, 50, 58, 67, 76, 85, 94, 103],
         nam: { ten: 'Tán Tận', dacDiem: 'Đại hạn hao tài nặng (Hao tiền tốn bạc nặng nề, dễ gặp tai bay vạ gió bất ngờ, kỵ buôn bán mạo hiểm và giữ nhiều tiền mặt, xuất hành đi lại cần hết sức cẩn trọng).' },
-        nu:  { ten: 'Huỳnh Tiền', dacDiem: 'Đại hạn khí huyết (Cần hết sức giữ gìn sức khỏe, cẩn thận đường sông nước và tai nạn bất ngờ, kiêng kỵ đứng ra vay mượn tiền bạc hoặc xây cất sửa chữa nhà cửa).' }
+        nu:  { ten: 'Huỳnh Tuyền', dacDiem: 'Đại hạn khí huyết (Cần hết sức giữ gìn sức khỏe, cẩn thận đường sông nước và tai nạn bất ngờ, kiêng kỵ đứng ra vay mượn tiền bạc hoặc xây cất sửa chữa nhà cửa).' }
       },
       // Hàng 6 trong ảnh (Row 5):
       {
@@ -5979,7 +6043,7 @@
       if (tuoiMu <= 19 && han) {
         const ten = han.ten;
         const BAN_DICH_HAN_TRE = {
-          'Huỳnh Tiền': 'Đại hạn sức khỏe (Chủ về bệnh tật bất ngờ, đau đầu chóng mặt, đề phòng suy nhược do áp lực học hành thi cử, kỵ vùng sông nước sâu, cần chú ý nghỉ ngơi điều độ và giữ gìn an toàn).',
+          'Huỳnh Tuyền': 'Đại hạn sức khỏe (Chủ về bệnh tật bất ngờ, đau đầu chóng mặt, đề phòng suy nhược do áp lực học hành thi cử, kỵ vùng sông nước sâu, cần chú ý nghỉ ngơi điều độ và giữ gìn an toàn).',
           'Thiên La': 'Đại hạn tâm lý (Tâm lý lứa tuổi học đường dễ lo âu áp lực học tập thi cử, gia đình cần lắng nghe động viên chia sẻ, tránh suy nghĩ tiêu cực hại sức khỏe).',
           'Địa Võng': 'Hạn tâm lý (Tâm trạng dễ bế tắc tù túng, lo nghĩ chuyện bạn bè trường lớp, cần cởi mở hòa đồng cùng tập thể và giữ tâm an tĩnh).',
           'Tam Kheo': 'Tiểu hạn thương tật (Chủ về mỏi khớp xương chân tay, cẩn thận vấp ngã khi vui chơi thể thao và giữ gìn bảo vệ mắt, tránh thức khuya dùng điện thoại).',
@@ -6955,8 +7019,8 @@
       let hanStr = '';
       if (han.ten === 'Diêm Vương') {
         hanStr = 'Phạm hạn Diêm Vương người có bệnh lâu ngày cần chú ý khám chữa kịp thời.';
-      } else if (han.ten === 'Huỳnh Tiền') {
-        hanStr = 'Phạm hạn Huỳnh Tiền kỵ sông nước sâu, đề phòng đau đầu hoa mắt khí huyết.';
+      } else if (han.ten === 'Huỳnh Tuyền') {
+        hanStr = 'Phạm hạn Huỳnh Tuyền kỵ sông nước sâu, đề phòng đau đầu hoa mắt khí huyết.';
       } else if (han.ten === 'Tam Kheo') {
         hanStr = 'Phạm hạn Tam Kheo chủ về đau nhức xương khớp tay chân, cần bảo vệ thị lực.';
       } else if (han.ten === 'Ngũ Mộ') {
@@ -8476,7 +8540,7 @@ function generateTuViModalContent(birthYear, namXem, gender, conGiapKey) {
 
             <div style="background: #FFFFFF; border: 1.5px solid #DFBA73; border-radius: 6px; padding: 12px 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
               <div style="font-size: 12px; color: #7A1414; font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">4. Giờ Sinh (Âm Lịch)</div>
-              <div style="font-weight: 700; font-size: 14px; color: #111;">${kq.gio.name.split(' - ')[0]}</div>
+              <div style="font-weight: 700; font-size: 14px; color: #111;">${kq.gio.name}</div>
               <div style="font-size: 13px; color: #A67C28; font-weight: 700; margin-top: 4px;">Lượng: ${kq.gio.text}</div>
             </div>
           </div>
@@ -13142,7 +13206,7 @@ function generateTuViModalContent(birthYear, namXem, gender, conGiapKey) {
       }
 
       // Phần Gia đạo kết hợp
-      const ndGiaDao = ` Về gia đạo: Nề nếp gia phong nề nếp, trong nhà trên kính dưới nhường. ${tuTon.isHien ? 'Hào Tử Tôn hỷ khí ngập tràn, gia đạo sum vầy rộn rã tiếng cười.' : 'Mọi thành viên đồng lòng gắn kết, giữ gìn hòa khí ấm áp cho tổ ấm.'}`;
+      const ndGiaDao = ` Về gia đạo: Gia phong nề nếp giữ vững, trong nhà trên kính dưới nhường. ${tuTon.isHien ? 'Hào Tử Tôn hỷ khí ngập tràn, gia đạo sum vầy rộn rã tiếng cười.' : 'Mọi thành viên đồng lòng gắn kết, giữ gìn hòa khí ấm áp cho tổ ấm.'}`;
 
       return {
         icon: '❤️',

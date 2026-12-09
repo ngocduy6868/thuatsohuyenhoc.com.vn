@@ -9,7 +9,7 @@ if (typeof window !== 'undefined' && !window.LOGO_BATQUAI_TRON_DATA_URL && typeo
     var _sLogo = document.createElement('script');
     _sLogo.src = 'js/logo_batquai_data.js';
     document.head.appendChild(_sLogo);
-  } catch(e) {}
+  } catch (e) { }
 }
 
 // Dữ liệu Thiên Can & Địa Chi
@@ -18,7 +18,7 @@ const DIA_CHI = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mù
 
 // Danh sách tháng âm lịch
 const LUNAR_MONTHS = [
-  'Giêng', 'Hai', 'Ba', 'Tư', 'Năm', 'Sáu', 
+  'Giêng', 'Hai', 'Ba', 'Tư', 'Năm', 'Sáu',
   'Bảy', 'Tám', 'Chín', 'Mười', 'Mười một', 'Chạp'
 ];
 
@@ -342,21 +342,21 @@ function render12Palaces(userData) {
   };
   const displayHour = formatDisplayHour(thienBan.hourText);
 
-  const displayCuc = thienBan.cucName 
+  const displayCuc = thienBan.cucName
     ? (thienBan.cucName.charAt(0).toUpperCase() + thienBan.cucName.slice(1).toLowerCase())
     : '';
 
   const displayThanCu = thienBan.thanCu
     ? thienBan.thanCu.replace(/tài bạch/i, 'Tài Bạch')
-                     .replace(/quan lộc/i, 'Quan Lộc')
-                     .replace(/phúc đức/i, 'Phúc Đức')
-                     .replace(/điền trạch/i, 'Điền Trạch')
-                     .replace(/thiên di/i, 'Thiên Di')
-                     .replace(/tử tức/i, 'Tử Tức')
-                     .replace(/huynh đệ/i, 'Huynh Đệ')
-                     .replace(/phụ mẫu/i, 'Phụ Mẫu')
-                     .replace(/nô bộc/i, 'Nô Bộc')
-                     .replace(/tật ách/i, 'Tật Ách')
+      .replace(/quan lộc/i, 'Quan Lộc')
+      .replace(/phúc đức/i, 'Phúc Đức')
+      .replace(/điền trạch/i, 'Điền Trạch')
+      .replace(/thiên di/i, 'Thiên Di')
+      .replace(/tử tức/i, 'Tử Tức')
+      .replace(/huynh đệ/i, 'Huynh Đệ')
+      .replace(/phụ mẫu/i, 'Phụ Mẫu')
+      .replace(/nô bộc/i, 'Nô Bộc')
+      .replace(/tật ách/i, 'Tật Ách')
     : '';
 
   function renderPalaceCell(cell, colStart, rowStart) {
@@ -385,10 +385,10 @@ function render12Palaces(userData) {
     const isTuanOrTrietStar = (s) => {
       if (!s || !s.name) return false;
       const n = s.name.trim().toLowerCase();
-      return n === 'tuần' || n === 'triệt' || 
-             n === 'tuần không' || n === 'triệt không' ||
-             n.startsWith('tuần') || n.startsWith('triệt') ||
-             n === 'tuan' || n === 'triet';
+      return n === 'tuần' || n === 'triệt' ||
+        n === 'tuần không' || n === 'triệt không' ||
+        n.startsWith('tuần') || n.startsWith('triệt') ||
+        n === 'tuan' || n === 'triet';
     };
 
     const chinhTinhHtml = (stars.chinhTinh || [])
@@ -506,7 +506,7 @@ function render12Palaces(userData) {
   };
 
   const findPalaceChi = (targetName) => {
-    const found = Object.values(palaces).find(p => 
+    const found = Object.values(palaces).find(p =>
       (p.palaceName && p.palaceName.trim().toUpperCase().includes(targetName)) ||
       (p.palaceDisplayName && p.palaceDisplayName.toUpperCase().includes(targetName))
     );
@@ -627,7 +627,7 @@ function render12Palaces(userData) {
 
           <div style="padding-bottom: 4px; position: relative; z-index: 10; text-align: center;">
             <div style="font-size: 14.5px; font-weight: 700; color: #1A3DB5; text-transform: uppercase; letter-spacing: 0.8px; font-family: sans-serif;">DIỄN ĐÀN TỬ VI THUẬT SỐ</div>
-            <div style="font-size: 14px; color: #C81500; font-weight: 600; font-family: monospace; padding-bottom: 2px; letter-spacing: 0.5px;">http://www.thuatsohuyenhoc.com.vn</div>
+            <div style="font-size: 14px; color: #C81500; font-weight: 600; font-family: monospace; padding-bottom: 2px; letter-spacing: 0.5px;">https://thuatsohuyenhoc.com.vn</div>
             <h2 style="font-family: sans-serif; font-weight: 800; font-size: 22px; color: #1A3DB5; letter-spacing: 1px; margin: 2px 0 0 0;">LÁ SỐ TỬ VI</h2>
           </div>
 
@@ -793,12 +793,12 @@ function render12Palaces(userData) {
 
   if (typeof window.fitTuViModalLiveBoard === "function") {
     window.fitTuViModalLiveBoard();
-    requestAnimationFrame(function() { window.fitTuViModalLiveBoard(); });
-    setTimeout(function() { if (typeof window.fitTuViModalLiveBoard === "function") window.fitTuViModalLiveBoard(); }, 50);
+    requestAnimationFrame(function () { window.fitTuViModalLiveBoard(); });
+    setTimeout(function () { if (typeof window.fitTuViModalLiveBoard === "function") window.fitTuViModalLiveBoard(); }, 50);
   }
   // Tu dong ket xuat anh ngam thong minh khi trinh duyet ranh de cap src cho the img overlay
   // Giup khi nguoi dung chuot phai (PC) hoac cham giu (Mobile) la hien ngay Menu Hinh Anh (nhu Anh 2)
-    // Tự động kết xuất ảnh ngầm siêu tốc (40ms) ngay khi mở lá số
+  // Tự động kết xuất ảnh ngầm siêu tốc (40ms) ngay khi mở lá số
   // Phục vụ chuột phải trên PC và chạm giữ ngón tay trên Mobile hiện ngay Menu Hình Ảnh (Lưu / Tải / Sao chép)
   clearTimeout(window.__tuviPreRenderTimer);
   window.__tuviPreRenderTimer = setTimeout(function () {
@@ -874,7 +874,7 @@ function drawTuViBadgesOnCanvas(canvas, positions) {
 
   function drawBadge(posPair, text, offsetDir = 0) {
     if (!Array.isArray(posPair) || posPair.length < 2) return;
-    const coords = typeof window.getTuViBoundaryCoords === 'function' 
+    const coords = typeof window.getTuViBoundaryCoords === 'function'
       ? window.getTuViBoundaryCoords(posPair[0], posPair[1])
       : null;
     if (!coords) return;
@@ -935,7 +935,7 @@ function drawTuViBadgesOnCanvas(canvas, positions) {
 /**
  * Kết xuất đồ bản thành hình ảnh PNG độ phân giải cao
  */
-window.fitTuViModalLiveBoard = function() {
+window.fitTuViModalLiveBoard = function () {
   const box = document.getElementById("tuvi-scaler-box") || document.getElementById("tuvi-image-view");
   const inner = document.getElementById("tuvi-scaler-inner");
   const board = document.getElementById("tuvi-live-board");
@@ -952,7 +952,7 @@ window.fitTuViModalLiveBoard = function() {
   inner.style.height = Math.round(origH * scale) + "px";
 };
 if (typeof window !== "undefined") {
-  window.addEventListener("resize", function() { if (typeof window.fitTuViModalLiveBoard === "function") window.fitTuViModalLiveBoard(); });
+  window.addEventListener("resize", function () { if (typeof window.fitTuViModalLiveBoard === "function") window.fitTuViModalLiveBoard(); });
 }
 
 window.renderTuViBoardToImage = async function () {
@@ -1003,10 +1003,10 @@ window.renderTuViBoardToImage = async function () {
       windowWidth: 832,
       windowHeight: 1112,
       onclone: (clonedDoc) => {
-        const targetInClone = clonedDoc.getElementById('tuvi-staging-board') || 
-                              clonedDoc.getElementById('tuvi-live-board') || 
-                              (clonedDoc.getElementById('tuvi-render-staging') && clonedDoc.getElementById('tuvi-render-staging').firstElementChild);
-        
+        const targetInClone = clonedDoc.getElementById('tuvi-staging-board') ||
+          clonedDoc.getElementById('tuvi-live-board') ||
+          (clonedDoc.getElementById('tuvi-render-staging') && clonedDoc.getElementById('tuvi-render-staging').firstElementChild);
+
         if (targetInClone) {
           // Làm sạch hoàn toàn body của clonedDoc để chỉ chứa duy nhất Đồ Bản tại tọa độ gốc (0, 0)
           clonedDoc.body.innerHTML = '';
@@ -1143,7 +1143,7 @@ window.renderTuViBoardToImage = async function () {
     });
 
     // Cập nhật src cho thẻ img overlay trên Live Board phục vụ menu chuột phải
-        // Cập nhật src và chuyển thẻ img overlay thành ảnh thực thể 100% (opacity = 1)
+    // Cập nhật src và chuyển thẻ img overlay thành ảnh thực thể 100% (opacity = 1)
     // Phục vụ chuột phải trên PC và chạm giữ ngón tay trên Mobile hiển thị Menu Hình Ảnh
     const overlayImg = document.getElementById('tuvi-board-img');
     if (overlayImg) {
@@ -1440,7 +1440,7 @@ function initModalEvents() {
   if (printBtn) printBtn.addEventListener('click', () => window.print());
 
   if (!window.openTuTruImageZoomModal) {
-    window.openTuTruImageZoomModal = function() {
+    window.openTuTruImageZoomModal = function () {
       if (window.TUTRU_ENGINE && typeof window.TUTRU_ENGINE.openZoom === 'function') {
         window.TUTRU_ENGINE.openZoom();
       }
@@ -1536,13 +1536,13 @@ function initEventHandlers() {
 /* ==========================================================================
    MODULE LỊCH VẠN SỰ & TRẠCH NHẬT CHO TRANG CHỦ
    ========================================================================== */
-(function() {
+(function () {
   const CAN = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
   const CHI = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tị", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
   const THU = ["CHỦ NHẬT", "THỨ HAI", "THỨ BA", "THỨ TƯ", "THỨ NĂM", "THỨ SÁU", "THỨ BẢY"];
 
-  const NGU_HANH_CAN = { "Giáp":"Mộc", "Ất":"Mộc", "Bính":"Hỏa", "Đinh":"Hỏa", "Mậu":"Thổ", "Kỷ":"Thổ", "Canh":"Kim", "Tân":"Kim", "Nhâm":"Thủy", "Quý":"Thủy" };
-  const NGU_HANH_CHI = { "Tý":"Thủy", "Sửu":"Thổ", "Dần":"Mộc", "Mão":"Mộc", "Thìn":"Thổ", "Tị":"Hỏa", "Ngọ":"Hỏa", "Mùi":"Thổ", "Thân":"Kim", "Dậu":"Kim", "Tuất":"Thổ", "Hợi":"Thủy" };
+  const NGU_HANH_CAN = { "Giáp": "Mộc", "Ất": "Mộc", "Bính": "Hỏa", "Đinh": "Hỏa", "Mậu": "Thổ", "Kỷ": "Thổ", "Canh": "Kim", "Tân": "Kim", "Nhâm": "Thủy", "Quý": "Thủy" };
+  const NGU_HANH_CHI = { "Tý": "Thủy", "Sửu": "Thổ", "Dần": "Mộc", "Mão": "Mộc", "Thìn": "Thổ", "Tị": "Hỏa", "Ngọ": "Hỏa", "Mùi": "Thổ", "Thân": "Kim", "Dậu": "Kim", "Tuất": "Thổ", "Hợi": "Thủy" };
 
   const NAP_AM = {
     "Giáp Tý": "Hải Trung Kim", "Ất Sửu": "Hải Trung Kim", "Bính Dần": "Lư Trung Hỏa", "Đinh Mão": "Lư Trung Hỏa",
@@ -1757,16 +1757,16 @@ function initEventHandlers() {
     const chiThangIdx = CHI.indexOf(thangChi);
     const chiNgayIdx = CHI.indexOf(chiNgay);
 
-    const thienDucMap = { "Dần":"Đinh", "Mão":"Thân", "Thìn":"Nhâm", "Tị":"Tân", "Ngọ":"Hợi", "Mùi":"Giáp", "Thân":"Quý", "Dậu":"Dần", "Tuất":"Bính", "Hợi":"Ất", "Tý":"Tị", "Sửu":"Canh" };
+    const thienDucMap = { "Dần": "Đinh", "Mão": "Thân", "Thìn": "Nhâm", "Tị": "Tân", "Ngọ": "Hợi", "Mùi": "Giáp", "Thân": "Quý", "Dậu": "Dần", "Tuất": "Bính", "Hợi": "Ất", "Tý": "Tị", "Sửu": "Canh" };
     if (thienDucMap[thangChi] === canNgay || thienDucMap[thangChi] === chiNgay) cat.push("Thiên Đức");
 
-    const nguyetDucMap = { "Dần":"Bính", "Ngọ":"Bính", "Tuất":"Bính", "Thân":"Nhâm", "Tý":"Nhâm", "Thìn":"Nhâm", "Hợi":"Giáp", "Mão":"Giáp", "Mùi":"Giáp", "Tị":"Canh", "Dậu":"Canh", "Sửu":"Canh" };
+    const nguyetDucMap = { "Dần": "Bính", "Ngọ": "Bính", "Tuất": "Bính", "Thân": "Nhâm", "Tý": "Nhâm", "Thìn": "Nhâm", "Hợi": "Giáp", "Mão": "Giáp", "Mùi": "Giáp", "Tị": "Canh", "Dậu": "Canh", "Sửu": "Canh" };
     if (nguyetDucMap[thangChi] === canNgay) cat.push("Nguyệt Đức");
 
-    if ((["Dần","Mão","Thìn"].includes(thangChi) && canNgay==="Mậu" && chiNgay==="Dần") ||
-        (["Tị","Ngọ","Mùi"].includes(thangChi) && canNgay==="Giáp" && chiNgay==="Ngọ") ||
-        (["Thân","Dậu","Tuất"].includes(thangChi) && canNgay==="Mậu" && chiNgay==="Thân") ||
-        (["Hợi","Tý","Sửu"].includes(thangChi) && canNgay==="Giáp" && chiNgay==="Tý")) {
+    if ((["Dần", "Mão", "Thìn"].includes(thangChi) && canNgay === "Mậu" && chiNgay === "Dần") ||
+      (["Tị", "Ngọ", "Mùi"].includes(thangChi) && canNgay === "Giáp" && chiNgay === "Ngọ") ||
+      (["Thân", "Dậu", "Tuất"].includes(thangChi) && canNgay === "Mậu" && chiNgay === "Thân") ||
+      (["Hợi", "Tý", "Sửu"].includes(thangChi) && canNgay === "Giáp" && chiNgay === "Tý")) {
       cat.push("Thiên Xá");
     }
 
@@ -1781,8 +1781,8 @@ function initEventHandlers() {
     if (["Thìn", "Tuất", "Sửu", "Mùi"].includes(chiNgay)) hung.push("Thổ Kị", "Thổ Phủ", "Hà Khôi");
     if (chiNgay === thangChi) hung.push("Trùng Phục");
     if ((chiThangIdx + 3) % 12 === chiNgayIdx) hung.push("Nguyệt Hình");
-    if (["Dần","Thân","Tị","Hợi"].includes(chiNgay)) hung.push("Kiếp Sát", "Thiên Tặc");
-    if (["Tý","Ngọ","Mão","Dậu"].includes(chiNgay)) hung.push("Hoành Thiên Chu Tước", "Vãng Vong");
+    if (["Dần", "Thân", "Tị", "Hợi"].includes(chiNgay)) hung.push("Kiếp Sát", "Thiên Tặc");
+    if (["Tý", "Ngọ", "Mão", "Dậu"].includes(chiNgay)) hung.push("Hoành Thiên Chu Tước", "Vãng Vong");
     if (["Phá", "Bế", "Nguy"].includes(trucTen)) hung.push("Cửu Xú", "La Thiên Đại Thoái");
 
     return {
@@ -1811,8 +1811,8 @@ function initEventHandlers() {
       "Dần": 0, "Thân": 0,
       "Mão": 2, "Dậu": 2,
       "Thìn": 4, "Tuất": 4,
-      "Tị": 6,  "Hợi": 6,
-      "Tý": 8,  "Ngọ": 8,
+      "Tị": 6, "Hợi": 6,
+      "Tý": 8, "Ngọ": 8,
       "Sửu": 10, "Mùi": 10
     };
 
@@ -1838,7 +1838,7 @@ function initEventHandlers() {
     };
   }
 
-          function tinhNgayHoangHacDao(lMonth, chiNgay) {
+  function tinhNgayHoangHacDao(lMonth, chiNgay) {
     const CHI_MAP = {
       "T\u00FD": 0, "S\u1EEDu": 1, "D\u1EA7n": 2, "M\u00E3o": 3, "Th\u00ECn": 4, "T\u1ECB": 5, "T\u1EF5": 5,
       "Ng\u1ECD": 6, "M\u00F9i": 7, "Th\u00E2n": 8, "D\u1EADu": 9, "Tu\u1EA5t": 10, "H\u1EE3i": 11
@@ -1961,7 +1961,7 @@ function initEventHandlers() {
     const elNapAmNam = document.getElementById("main-txt-nap-am-nam");
     if (elNapAmNam) elNapAmNam.innerText = napAmNam;
 
-        // 6. Tiết Khí (Row 14 - Lấy chuẩn theo THÁNG DƯƠNG LỊCH của năm từ Tiết Khí.docx)
+    // 6. Tiết Khí (Row 14 - Lấy chuẩn theo THÁNG DƯƠNG LỊCH của năm từ Tiết Khí.docx)
     let tietKhiStr = "Bạch Lộ: 21h 41 Ngày 7 - 8/9 - Thu Phân: 07h 05 Ngày 23 - 24/9";
     if (window.TRACH_NHAT_DATA && window.TRACH_NHAT_DATA.TIET_KHI_THEO_THANG) {
       const tkObj = window.TRACH_NHAT_DATA.TIET_KHI_THEO_THANG[m];
@@ -1985,7 +1985,7 @@ function initEventHandlers() {
     if (elTietKhi) elTietKhi.innerText = tietKhiStr;
 
 
-        // 7. Sao Tốt, Sao Xấu, Nên Làm, Kiêng Cữ (Row 15, 16, 22, 23) - Lấy theo THÁNG ÂM LỊCH và ĐỊA CHI NGÀY từ Sao Tốt - Sao Xấu.docx
+    // 7. Sao Tốt, Sao Xấu, Nên Làm, Kiêng Cữ (Row 15, 16, 22, 23) - Lấy theo THÁNG ÂM LỊCH và ĐỊA CHI NGÀY từ Sao Tốt - Sao Xấu.docx
     let saoTotStr = "Thanh Long, Thiên Đức, Giải Thần";
     let nenLamStr = "Khởi sự việc lớn, tế tự cầu phúc, giải hạn, kiện tụng giải oan.";
     let saoXauStr = "Kiếp Sát, Hoàng Sa";
@@ -2056,7 +2056,7 @@ function initEventHandlers() {
     if (elKyTuoi) elKyTuoi.innerHTML = `<strong style="color: #333333;">${kyTuoiStr}</strong>`;
 
 
-        // 11. Bách Kỵ (Row 24)
+    // 11. Bách Kỵ (Row 24)
     let danhSachBachKy = [];
     const nk = (window.TRACH_NHAT_DATA && window.TRACH_NHAT_DATA.NGAY_KY) ? window.TRACH_NHAT_DATA.NGAY_KY : null;
 
@@ -2149,7 +2149,7 @@ function initEventHandlers() {
         .trim();
     }
 
-        // 14. Tam Sát (Row 27-29)
+    // 14. Tam Sát (Row 27-29)
     let tsNamStr = `<strong>N\u0103m:</strong> ${chiNam} t\u1EA1i ph\u00EDa B\u1EAFc (H\u1EE3i, T\u00FD, S\u1EEDu).`;
     let tsThangStr = `<strong>Th\u00E1ng:</strong> ${lMonth} t\u1EA1i ph\u00EDa \u0110\u00F4ng (D\u1EA7n, M\u00E3o, Th\u00ECn)`;
     let tsToiKyStr = `<strong>T\u1ED1i K\u1EF5:</strong> \u0110\u1ED9ng th\u1ED5, \u0111\u00E0o m\u00F3ng, \u0111\u1EADp ph\u00E1, s\u1EEDa ch\u1EEFa, nh\u1EADp tr\u1EA1ch : "Tam S\u00E1t kh\u1EA3 h\u01B0\u1EDBng b\u1EA5t kh\u1EA3 t\u1ECD\u0061" C\u00F3 th\u1EC3 h\u01B0\u1EDBng m\u1EB7t v\u1EC1 ph\u01B0\u01A1ng Tam S\u00E1t, nh\u01B0ng tuy\u1EC7t \u0111\u1ED1i kh\u00F4ng \u0111\u01B0\u1EE3c \u0111\u1EC3 l\u01B0ng nh\u00E0 (t\u1ECD\u0061) ho\u1EB7c kh\u1EDFi c\u00F4ng cu\u1ED1c \u0111\u1EA5t t\u1EA1i ph\u01B0\u01A1ng Tam S\u00E1t.`;
@@ -2246,7 +2246,7 @@ function initEventHandlers() {
         ? gioData.hoangDaoStr.split("&nbsp;&nbsp; - &nbsp;&nbsp;").map(s => s.split(" ")[0].trim()).filter(Boolean)
         : [];
       const strGioTot = listGioTot.length > 0 ? listGioTot.join(", ") : "Dần, Thìn, Tị, Thân, Dậu, Hợi";
-      const kyTuoiClean = kyTuoiStr ? kyTuoiStr.replace(/<[^>]*>/g, "").replace(/^Tuổi kỵ:\s*/i, "").replace(/^Kỵ tuổi:\s*/i, "").trim() : "";
+      const kyTuoiClean = kyTuoiStr ? kyTuoiStr.replace(/<[^>]*>/g, "").replace(/^Tuổi kỵ:\s*/i, "").replace(/^Kỵ tuổi:\s*/i, "").replace(/\.+$/, "").trim() : "";
 
       let danhGiaNgay = "";
       if (daoNgay && daoNgay.isHoangDao) {
@@ -2270,13 +2270,13 @@ function initEventHandlers() {
         + `${khuyenNen}${khuyenTranh}`
         + `Giờ tốt trong ngày là ${strGioTot}. `
         + `Các tuổi kỵ: ${kyTuoiClean || (chiXung + ' (tương xung)')}. `
-        + `Cần lưu ý hướng Tam Sát (${tsThangClean}), kiêng các việc phạm tuổi, phạm ngày và tránh động công lớn.`;
+        + `Cần lưu ý hướng Tam Sát (${tsThangClean}), kiêng các việc phạm tuổi, phạm ngày và tránh động thổ, khởi công lớn.`;
 
       elTongQuanNgay.textContent = tqText;
     }
   }
 
-  window.khoiTaoBoChonNgayMain = function() {
+  window.khoiTaoBoChonNgayMain = function () {
     const selNgay = document.getElementById("main-selNgay");
     const selThang = document.getElementById("main-selThang");
     const selNam = document.getElementById("main-selNam");
@@ -2310,7 +2310,7 @@ function initEventHandlers() {
     selNam.value = curY;
   };
 
-  window.xuLyChonNgayMain = function() {
+  window.xuLyChonNgayMain = function () {
     const selNgay = document.getElementById("main-selNgay");
     const selThang = document.getElementById("main-selThang");
     const selNam = document.getElementById("main-selNam");
@@ -2349,7 +2349,7 @@ function initEventHandlers() {
     }
   };
 
-  window.chonHomNayMain = function(offsetDays = 0) {
+  window.chonHomNayMain = function (offsetDays = 0) {
     const target = new Date();
     target.setDate(target.getDate() + offsetDays);
     const radDuong = document.querySelector('input[name="loaiLichMain"][value="duong"]');
@@ -2503,7 +2503,7 @@ function initEventHandlers() {
     // Tự động xóa sạch mọi cookie lỗi thời hoặc bên thứ ba để đảm bảo không bị xung đột
     try {
       if (typeof document !== "undefined" && document.cookie) {
-        document.cookie.split(";").forEach(function(c) {
+        document.cookie.split(";").forEach(function (c) {
           var eq = c.indexOf("=");
           var name = eq > -1 ? c.substring(0, eq).trim() : c.trim();
           if (name) {
@@ -2512,13 +2512,13 @@ function initEventHandlers() {
           }
         });
       }
-    } catch(e) {}
+    } catch (e) { }
 
     // LUÔN NẠP TRỌN VẸN TOÀN BỘ KHO GỐC TRƯỚC (ĐẢM BẢO 100% ĐẦY ĐỦ TẤT CẢ CHUYÊN MỤC VÀ KHÔNG BỊ MẤT BÀI)
     const masterMap = {};
     const fallbackMaster = window.ORIGINAL_RECOVERED_ARTICLES_BACKUP || window.DEFAULT_RECOVERED_ARTICLES_FALLBACK;
     if (fallbackMaster) {
-      ["TUVI_BAI_VIET_CUSTOM", "XEMNGAY_BAI_VIET_CUSTOM", "XEMTUOI_BAI_VIET_CUSTOM", "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM", "KIENTHUC_BAI_VIET_CUSTOM", "TUONGSO_BAI_VIET_CUSTOM", "BAI_VIET_CHUYEN_MUC_CUSTOM"].forEach(function(k) {
+      ["TUVI_BAI_VIET_CUSTOM", "XEMNGAY_BAI_VIET_CUSTOM", "XEMTUOI_BAI_VIET_CUSTOM", "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM", "KIENTHUC_BAI_VIET_CUSTOM", "TUONGSO_BAI_VIET_CUSTOM", "BAI_VIET_CHUYEN_MUC_CUSTOM"].forEach(function (k) {
         var fbList = fallbackMaster[k];
         if (Array.isArray(fbList)) {
           fbList.forEach(p => {
@@ -2529,7 +2529,7 @@ function initEventHandlers() {
     }
 
     // SAU ĐÓ GHI ĐÈ BẤT KỲ BÀI VIẾT NÀO ĐÃ ĐƯỢC CHỈNH SỬA / LƯU MỚI TỪ LOCALSTORAGE
-    ["BAI_VIET_CHUYEN_MUC_CUSTOM", "XEMNGAY_BAI_VIET_CUSTOM", "TUVI_BAI_VIET_CUSTOM", "XEMTUOI_BAI_VIET_CUSTOM", "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM", "KIENTHUC_BAI_VIET_CUSTOM", "TUONGSO_BAI_VIET_CUSTOM"].forEach(function(k) {
+    ["BAI_VIET_CHUYEN_MUC_CUSTOM", "XEMNGAY_BAI_VIET_CUSTOM", "TUVI_BAI_VIET_CUSTOM", "XEMTUOI_BAI_VIET_CUSTOM", "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM", "KIENTHUC_BAI_VIET_CUSTOM", "TUONGSO_BAI_VIET_CUSTOM"].forEach(function (k) {
       try {
         var stored = localStorage.getItem(k);
         if (stored) {
@@ -2549,18 +2549,18 @@ function initEventHandlers() {
             });
           }
         }
-      } catch(e) {}
+      } catch (e) { }
     });
 
     let customPosts = Object.values(masterMap);
 
     // Đồng bộ tác giả bài viết trong localStorage về Thầy Duy Tâm Phúc
-    ["BAI_VIET_CHUYEN_MUC_CUSTOM", "XEMNGAY_BAI_VIET_CUSTOM", "TUVI_BAI_VIET_CUSTOM", "XEMTUOI_BAI_VIET_CUSTOM", "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM", "KIENTHUC_BAI_VIET_CUSTOM", "TUONGSO_BAI_VIET_CUSTOM"].forEach(function(k) {
+    ["BAI_VIET_CHUYEN_MUC_CUSTOM", "XEMNGAY_BAI_VIET_CUSTOM", "TUVI_BAI_VIET_CUSTOM", "XEMTUOI_BAI_VIET_CUSTOM", "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM", "KIENTHUC_BAI_VIET_CUSTOM", "TUONGSO_BAI_VIET_CUSTOM"].forEach(function (k) {
       try {
         var arr = JSON.parse(localStorage.getItem(k) || "[]");
         if (Array.isArray(arr) && arr.length > 0) {
           var changed = false;
-          arr.forEach(function(item) {
+          arr.forEach(function (item) {
             if (item && item.tacGia !== "Thầy Duy Tâm Phúc") {
               item.tacGia = "Thầy Duy Tâm Phúc";
               changed = true;
@@ -2595,7 +2595,7 @@ function initEventHandlers() {
             localStorage.setItem(k, JSON.stringify(arr));
           }
         }
-      } catch(e) {}
+      } catch (e) { }
     });
 
     let hiddenIds = [];
@@ -2616,7 +2616,7 @@ function initEventHandlers() {
       if (hKT) hiddenIds = hiddenIds.concat(JSON.parse(hKT));
       const hTS = localStorage.getItem("TUONGSO_HIDDEN_IDS");
       if (hTS) hiddenIds = hiddenIds.concat(JSON.parse(hTS));
-    } catch (e) {}
+    } catch (e) { }
 
     const unwantedPostIds = new Set([
       "bai-kham-thien-thien-tuong",
@@ -2746,13 +2746,13 @@ function initEventHandlers() {
           const tt = (p.tieuDe || "").toLowerCase();
           const nd = (p.noiDung || p.tomTat || "").toLowerCase();
           if ((cm.indexOf("xem ngày") !== -1 && cm.indexOf("tử vi") === -1) ||
-              tt.indexOf("ngày lành tháng tốt") !== -1 ||
-              (nd.indexOf("trạch nhật") !== -1 && nd.indexOf("12 con giáp") === -1)) {
+            tt.indexOf("ngày lành tháng tốt") !== -1 ||
+            (nd.indexOf("trạch nhật") !== -1 && nd.indexOf("12 con giáp") === -1)) {
             return;
           }
         }
-        if (p.id === "post-trach-nhat-la-gi-nguyen-tac-chon-ng-mulpzbi0" || 
-            (p.id.indexOf("trach-nhat") !== -1 && ((p.tieuDe || "").indexOf("?") !== -1 || (p.tieuDe || "").indexOf("\uFFFD") !== -1))) {
+        if (p.id === "post-trach-nhat-la-gi-nguyen-tac-chon-ng-mulpzbi0" ||
+          (p.id.indexOf("trach-nhat") !== -1 && ((p.tieuDe || "").indexOf("?") !== -1 || (p.tieuDe || "").indexOf("\uFFFD") !== -1))) {
           return;
         }
 
@@ -3338,7 +3338,7 @@ function initEventHandlers() {
 
   let lastModalOpenTime = 0;
   let lastModalOpenId = "";
-  window.openArticleModal = function(postId, directPost) {
+  window.openArticleModal = function (postId, directPost) {
     let post = directPost;
     const now = Date.now();
     const targetIdStr = String(postId || (directPost && directPost.id) || "");
@@ -3355,7 +3355,7 @@ function initEventHandlers() {
         try {
           const list = JSON.parse(localStorage.getItem(k) || "[]");
           if (Array.isArray(list)) customList = customList.concat(list);
-        } catch(e) {}
+        } catch (e) { }
       }
       if (customList.length === 0) {
         const fallbackMaster = window.ORIGINAL_RECOVERED_ARTICLES_BACKUP || window.DEFAULT_RECOVERED_ARTICLES_FALLBACK;
@@ -3384,10 +3384,10 @@ function initEventHandlers() {
     }
     if (!post) {
       post = (window.XEMNGAY_BAI_VIET_DATA && window.XEMNGAY_BAI_VIET_DATA.find(p => p.id === postId)) ||
-             (window.XEMTUOI_BAI_VIET_DATA && window.XEMTUOI_BAI_VIET_DATA.find(p => p.id === postId)) ||
-             (window.TUVI_BAI_VIET_DATA && window.TUVI_BAI_VIET_DATA.find(p => p.id === postId)) ||
-             (window.TAMLINH_LENGHI_DATA && window.TAMLINH_LENGHI_DATA.find(p => p.id === postId)) ||
-             (window.BAI_VIET_CHUYEN_MUC && window.BAI_VIET_CHUYEN_MUC.find(p => p.id === postId));
+        (window.XEMTUOI_BAI_VIET_DATA && window.XEMTUOI_BAI_VIET_DATA.find(p => p.id === postId)) ||
+        (window.TUVI_BAI_VIET_DATA && window.TUVI_BAI_VIET_DATA.find(p => p.id === postId)) ||
+        (window.TAMLINH_LENGHI_DATA && window.TAMLINH_LENGHI_DATA.find(p => p.id === postId)) ||
+        (window.BAI_VIET_CHUYEN_MUC && window.BAI_VIET_CHUYEN_MUC.find(p => p.id === postId));
     }
     if (!post) {
       const fbSources = [window.ORIGINAL_RECOVERED_ARTICLES_BACKUP, window.DEFAULT_RECOVERED_ARTICLES_FALLBACK, window.DULIEU_CHUYENMUC_MASTER];
@@ -3400,7 +3400,7 @@ function initEventHandlers() {
           for (const k in fb) {
             let list = fb[k];
             if (typeof list === 'string') {
-              try { list = JSON.parse(list); } catch(e) { list = []; }
+              try { list = JSON.parse(list); } catch (e) { list = []; }
             } else if (list && list.value) {
               list = list.value;
             }
@@ -3421,7 +3421,7 @@ function initEventHandlers() {
         if (!src) continue;
         for (const k in src) {
           let list = src[k];
-          if (typeof list === 'string') { try { list = JSON.parse(list); } catch(e) { list = []; } }
+          if (typeof list === 'string') { try { list = JSON.parse(list); } catch (e) { list = []; } }
           else if (list && list.value) { list = list.value; }
           if (Array.isArray(list)) {
             post = list.find(p => p && (p.id === postId || (p.id && (p.id.indexOf(postId) !== -1 || postId.indexOf(p.id) !== -1))));
@@ -3452,7 +3452,7 @@ function initEventHandlers() {
         const bData = backupMaster[bk];
         let list = [];
         if (typeof bData === 'string') {
-          try { list = JSON.parse(bData); } catch(e) { list = []; }
+          try { list = JSON.parse(bData); } catch (e) { list = []; }
         } else if (bData && bData.value) {
           list = bData.value;
         } else if (Array.isArray(bData)) {
@@ -3475,8 +3475,8 @@ function initEventHandlers() {
       const ttCheck = (post.tieuDe || "").toLowerCase();
       const ndCheck = (post.noiDung || post.tomTat || "").toLowerCase();
       if ((cmCheck.indexOf("xem ngày") !== -1 && cmCheck.indexOf("tử vi") === -1) ||
-          ttCheck.indexOf("ngày lành tháng tốt") !== -1 ||
-          (ndCheck.indexOf("trạch nhật") !== -1 && ndCheck.indexOf("12 con giáp") === -1)) {
+        ttCheck.indexOf("ngày lành tháng tốt") !== -1 ||
+        (ndCheck.indexOf("trạch nhật") !== -1 && ndCheck.indexOf("12 con giáp") === -1)) {
         post = (window.TUVI_BAI_VIET_DATA && window.TUVI_BAI_VIET_DATA.find(p => p.id === "tuvi-ngay-12-con-giap")) || post;
       }
     }
@@ -3521,7 +3521,7 @@ function initEventHandlers() {
     if (author) author.textContent = "Thầy Duy Tâm Phúc";
     const date = document.getElementById("modal-post-date");
     if (date) date.textContent = post.ngayDang || "";
-    
+
     let modalImgSrc = post.hinhAnh;
     if (typeof window.resolveArticleImageHelper === 'function') {
       modalImgSrc = window.resolveArticleImageHelper(post);
@@ -3538,11 +3538,11 @@ function initEventHandlers() {
         if (_cm.includes("tuần") || _pid.includes("tuan")) {
           cursorStyle = "pointer";
           titleAttr = "Bấm để sang tra cứu tử vi theo tháng / tuần";
-          clickHandler = function() { window.location.href = "XEM TỬ VI & XÔNG ĐẤT ĐẦU NĂM/tu-vi-theo-thang.html?from=tuan"; };
+          clickHandler = function () { window.location.href = "XEM TỬ VI & XÔNG ĐẤT ĐẦU NĂM/tu-vi-theo-thang.html?from=tuan"; };
         } else if (_cm.includes("tháng") || _pid.includes("thang")) {
           cursorStyle = "pointer";
           titleAttr = "Bấm để sang tra cứu tử vi theo tháng";
-          clickHandler = function() { window.location.href = "XEM TỬ VI & XÔNG ĐẤT ĐẦU NĂM/tu-vi-theo-thang.html"; };
+          clickHandler = function () { window.location.href = "XEM TỬ VI & XÔNG ĐẤT ĐẦU NĂM/tu-vi-theo-thang.html"; };
         }
 
         const safeImgSrc = modalImgSrc.trim();
@@ -3553,7 +3553,7 @@ function initEventHandlers() {
         const newImg = document.getElementById("modal-post-img");
         if (newImg) {
           if (clickHandler) newImg.onclick = clickHandler;
-          newImg.onerror = function() {
+          newImg.onerror = function () {
             var curr = this.getAttribute("src") || "";
             if (!this.dataset.triedFallback1) {
               this.dataset.triedFallback1 = "1";
@@ -3592,7 +3592,7 @@ function initEventHandlers() {
       content.style.textAlign = "justify";
       try {
         content.innerHTML = formatArticleContentForModal(dispContent);
-      } catch(errFmt) {
+      } catch (errFmt) {
         console.warn("Lỗi định dạng nội dung modal:", errFmt);
         content.innerHTML = dispContent || "<p>Nội dung đang được cập nhật...</p>";
       }
@@ -3615,7 +3615,7 @@ function initEventHandlers() {
             }
           });
         }
-      } catch (err) {}
+      } catch (err) { }
     }
 
     const actionBtn = document.getElementById("modal-action-btn");
@@ -3674,7 +3674,7 @@ function initEventHandlers() {
     }
   };
 
-  window.closeArticleModal = function() {
+  window.closeArticleModal = function () {
     const modal = document.getElementById("article-reader-modal");
     if (modal) modal.classList.remove("active");
     const actionBtn = document.getElementById("modal-action-btn");
@@ -3683,7 +3683,7 @@ function initEventHandlers() {
   };
 
   // Đảm bảo mọi cú click vào bài viết (ảnh, tiêu đề, thẻ) đều mở modal đọc bài mượt mà
-  document.addEventListener("click", function(e) {
+  document.addEventListener("click", function (e) {
     const card = e.target.closest(".featured-article-card, .side-article-item, .bottom-article-card, .article-card-item, [data-post-id]");
     if (card && typeof window.openArticleModal === "function") {
       const onclickAttr = card.getAttribute("onclick") || "";
@@ -4077,7 +4077,7 @@ function initEventHandlers() {
 
     const subBtns = subList.querySelectorAll(".filter-subcat-pill");
     subBtns.forEach(btn => {
-      btn.onclick = function() {
+      btn.onclick = function () {
         subBtns.forEach(b => b.classList.remove("active"));
         this.classList.add("active");
         const sVal = this.getAttribute("data-sub");
@@ -4091,7 +4091,7 @@ function initEventHandlers() {
     });
   }
 
-  window.renderChuyenMucTab = function() {
+  window.renderChuyenMucTab = function () {
     const allSorted = getSortedArticles();
     if (allSorted.length === 0) return;
 
@@ -4273,18 +4273,21 @@ function initEventHandlers() {
     let html = "";
     filtered.forEach(p => {
       let cm = p.chuyenMuc || "";
+      let cmLower = cm.toLowerCase();
       let shortCat = "Tử Vi";
-      if (cm.includes("Kiến Thức") || cm.includes("Công Thức")) shortCat = "Kiến Thức";
-      else if (cm.includes("Tâm Linh")) shortCat = "Tâm Linh";
-      else if (cm.includes("Lễ Nghi") || cm.includes("Văn Khấn")) shortCat = "Lễ Nghi";
-      else if (cm.includes("Xem Ngày") || cm.includes("Đổng Công")) shortCat = "Xem Ngày";
-      else if (cm.indexOf("Phong") >= 0) shortCat = "Phong Thủy";
-      else if (cm.indexOf("Dịch") >= 0 || cm.indexOf("Dich") >= 0) shortCat = "Kinh Dịch";
-      else if (cm.indexOf("Tướng") >= 0 || cm.indexOf("Tuong") >= 0) shortCat = "Tướng Số";
-      else if (cm.indexOf("Sim") >= 0) shortCat = "Bói Sim";
-      else if (cm.indexOf("Khóa Học") >= 0) shortCat = "Khóa Học";
-      else if (cm.indexOf("Diễn Đàn") >= 0) shortCat = "Diễn Đàn";
-      else if (cm) shortCat = cm.length > 14 ? cm.substring(0, 12) + ".." : cm;
+      if (cmLower.includes("kiến thức") || cmLower.includes("công thức")) shortCat = "Kiến Thức";
+      else if (cmLower.includes("tâm linh")) shortCat = "Tâm Linh";
+      else if (cmLower.includes("lễ nghi") || cmLower.includes("văn khấn")) shortCat = "Lễ Nghi";
+      else if (cmLower.includes("xem ngày") || cmLower.includes("đổng công") || cmLower.includes("ngày tốt") || cmLower.includes("ngày lành")) shortCat = "Xem Ngày";
+      else if (cmLower.includes("xem tuổi") || cmLower.includes("tuổi hợp")) shortCat = "Xem Tuổi";
+      else if (cmLower.includes("phong thủy") || cmLower.includes("phong thuy") || cmLower.includes("địa lý")) shortCat = "Phong Thủy";
+      else if (cmLower.includes("dịch") || cmLower.includes("dich")) shortCat = "Kinh Dịch";
+      else if (cmLower.includes("tướng") || cmLower.includes("tuong")) shortCat = "Tướng Số";
+      else if (cmLower.includes("sim")) shortCat = "Bói Sim";
+      else if (cmLower.includes("khóa học")) shortCat = "Khóa Học";
+      else if (cmLower.includes("diễn đàn")) shortCat = "Diễn Đàn";
+      else if (cmLower.includes("tử vi") || cmLower.includes("tu vi") || cmLower.includes("cân xương") || cmLower.includes("xông đất")) shortCat = "Tử Vi";
+      else if (cm) shortCat = cm.length > 24 ? cm.substring(0, 22) + ".." : cm;
       else shortCat = "Tử Vi";
 
       const hasCardImg = Boolean(p.hinhAnh && p.hinhAnh.trim());
@@ -4307,7 +4310,6 @@ function initEventHandlers() {
             <h4 class="article-card-title">${p.tieuDe}</h4>
             <div class="article-card-meta">
               <span class="article-card-meta-info"><strong class="article-card-meta-author">${p.tacGia || "Thầy Duy Tâm Phúc"}</strong> <span class="article-card-meta-date">- ${p.ngayDang || "15/09/2026"}</span></span>
-              <span class="article-comment-badge">0</span>
             </div>
           </div>
         </article>
@@ -4317,7 +4319,7 @@ function initEventHandlers() {
   }
 
   window.renderTabCmFeed = renderTabCmFeed;
-  window.setTabCmSearch = function(val) {
+  window.setTabCmSearch = function (val) {
     tabCmCurrentSearch = val || "";
     window.tabCmCurrentSearch = tabCmCurrentSearch;
   };
@@ -4328,12 +4330,18 @@ function initEventHandlers() {
     if (catGroup) {
       const catBtns = catGroup.querySelectorAll(".filter-cat-pill");
       catBtns.forEach(btn => {
-        btn.onclick = function() {
+        btn.onclick = function () {
           catBtns.forEach(b => b.classList.remove("active"));
           this.classList.add("active");
           const selCat = this.getAttribute("data-cat") || "all";
           tabCmCurrentCategory = selCat;
           tabCmCurrentSubCategory = null;
+          tabCmCurrentSearch = "";
+          window.tabCmCurrentSearch = "";
+          const cmSearchEl = document.getElementById("tab-cm-search");
+          if (cmSearchEl) cmSearchEl.value = "";
+          const navSearchEl = document.getElementById("search-input");
+          if (navSearchEl) navSearchEl.value = "";
 
           // Đồng bộ trạng thái đỏ cho quick-pill và thanh navbar
           document.querySelectorAll(".quick-pill").forEach(p => p.classList.remove("active"));
@@ -4385,7 +4393,7 @@ function initEventHandlers() {
 
     const searchBox = document.getElementById("tab-cm-search");
     if (searchBox) {
-      searchBox.oninput = function() {
+      searchBox.oninput = function () {
         tabCmCurrentSearch = this.value;
         window.tabCmCurrentSearch = this.value;
         renderTabCmFeed();
@@ -4394,14 +4402,14 @@ function initEventHandlers() {
 
     const modal = document.getElementById("article-reader-modal");
     if (modal) {
-      modal.onclick = function(e) {
+      modal.onclick = function (e) {
         if (e.target === modal) window.closeArticleModal();
       };
     }
   }
 
   // Lắng nghe sự kiện lưu/sửa bài từ trang viet-bai.html để đồng bộ tức thì sang trang chủ
-  window.addEventListener("storage", function(e) {
+  window.addEventListener("storage", function (e) {
     if (e.key === "BAI_VIET_SYNC_TRIGGER" || (e.key && e.key.includes("BAI_VIET"))) {
       if (typeof window.renderChuyenMucTab === "function") {
         window.renderChuyenMucTab();
@@ -4412,7 +4420,7 @@ function initEventHandlers() {
   // =========================================================================
   // CHUYỂN ĐỔI TAB MƯỢT MÀ: TRANG CHỦ <-> LỊCH VẠN SỰ <-> CHUYÊN MỤC
   // =========================================================================
-  window.chuyenTab = function(tabName, targetCategory) {
+  window.chuyenTab = function (tabName, targetCategory) {
     const tabTrangChu = document.getElementById("tab-trangchu");
     const tabLich = document.getElementById("tab-lich");
     const tabChuyenMuc = document.getElementById("tab-chuyenmuc");
@@ -4534,6 +4542,14 @@ function initEventHandlers() {
 
       tabCmCurrentCategory = activeParent;
       tabCmCurrentSubCategory = activeSub;
+      tabCmCurrentSearch = "";
+      window.tabCmCurrentSearch = "";
+      const cmSearchInputEl = document.getElementById("tab-cm-search");
+      if (cmSearchInputEl) cmSearchInputEl.value = "";
+      if (targetCategory) {
+        const navSearchInputEl = document.getElementById("search-input");
+        if (navSearchInputEl) navSearchInputEl.value = "";
+      }
 
       // Cập nhật nút active trên thanh Chuyên Mục (#tab-cm-cat-filters)
       const catGroup = document.getElementById("tab-cm-cat-filters");
@@ -4599,7 +4615,7 @@ function initEventHandlers() {
         window.renderChuyenMucTab();
       }
 
-      setTimeout(function() {
+      setTimeout(function () {
         const target = tabChuyenMuc;
         if (target) {
           const navEl = document.querySelector(".main-nav");
@@ -4768,7 +4784,7 @@ function initEventHandlers() {
   };
 
   // Lắng nghe sự kiện click trên toàn trang để chuyển tab
-  document.addEventListener("click", function(e) {
+  document.addEventListener("click", function (e) {
     const el = e.target.closest("a, button, li");
     if (!el) return;
 
@@ -4842,18 +4858,18 @@ function initEventHandlers() {
       } else if (window.performance && window.performance.navigation && window.performance.navigation.type === 1) {
         isReload = true;
       }
-    } catch(e) {}
+    } catch (e) { }
     try {
       if (sessionStorage.getItem('PAGE_RELOADED_FLAG') === '1') {
         isReload = true;
       }
-    } catch(e) {}
+    } catch (e) { }
 
     if (isReload) {
       if (window.location.hash && window.location.hash !== '#trangchu') {
         try {
           history.replaceState(null, null, window.location.pathname);
-        } catch(err) {
+        } catch (err) {
           window.location.hash = '';
         }
       }
@@ -4865,33 +4881,33 @@ function initEventHandlers() {
     if (h === "#kinhdich" || h === "#tab-kinhdich") {
       window.chuyenTab("kinhdich");
     } else
-    if (h === "#chuyenmuc" || h === "#tab-chuyenmuc" || h === "#kienthuc" || h === "#tab-kienthuc") {
-      window.chuyenTab(h === "#kienthuc" || h === "#tab-kienthuc" ? "kienthuc" : "chuyenmuc");
-    } else if (h === "#lich" || h === "#lich-van-su" || h === "#tab-lich") {
-      window.chuyenTab("lich");
-    } else if (h === "#lich-am-duong" || h === "#lich-amduong" || h === "#am-duong") {
-      window.chuyenTab("lich-amduong");
-    } else if (h === "#lich-hom-nay" || h === "#lich-homnay" || h === "#hom-nay") {
-      window.chuyenTab("lich-homnay");
-    } else if (h === "#lich-thang") {
-      window.chuyenTab("lich-thang");
-    } else if (h === "#tamlinh" || h === "#tab-tamlinh") {
-      window.chuyenTab("chuyenmuc", "Tâm Linh");
-    } else if (h === "#lenghi" || h === "#tab-lenghi") {
-      window.chuyenTab("chuyenmuc", "Lễ Nghi");
-    } else if (h === "#tuvi" || h === "#tab-tuvi" || h === "#cm-tuvi") {
-      window.chuyenTab("chuyenmuc", "Tử Vi");
-    } else if (h === "#xemngay" || h === "#tab-xemngay") {
-      window.chuyenTab("chuyenmuc", "Xem Ngày");
-    } else if (h === "#xemtuoi" || h === "#tab-xemtuoi") {
-      window.chuyenTab("chuyenmuc", "Xem Tuổi");
-    } else if (h === "#tutru" || h === "#tab-tutru") {
-      window.chuyenTab("tutru");
-    } else if (h === "#tuongso" || h === "#tab-tuongso") {
-      window.chuyenTab("chuyenmuc", "Tướng Số");
-    } else if (h === "#boisim" || h === "#tab-boisim") {
-      window.chuyenTab("boisim");
-    }
+      if (h === "#chuyenmuc" || h === "#tab-chuyenmuc" || h === "#kienthuc" || h === "#tab-kienthuc") {
+        window.chuyenTab(h === "#kienthuc" || h === "#tab-kienthuc" ? "kienthuc" : "chuyenmuc");
+      } else if (h === "#lich" || h === "#lich-van-su" || h === "#tab-lich") {
+        window.chuyenTab("lich");
+      } else if (h === "#lich-am-duong" || h === "#lich-amduong" || h === "#am-duong") {
+        window.chuyenTab("lich-amduong");
+      } else if (h === "#lich-hom-nay" || h === "#lich-homnay" || h === "#hom-nay") {
+        window.chuyenTab("lich-homnay");
+      } else if (h === "#lich-thang") {
+        window.chuyenTab("lich-thang");
+      } else if (h === "#tamlinh" || h === "#tab-tamlinh") {
+        window.chuyenTab("chuyenmuc", "Tâm Linh");
+      } else if (h === "#lenghi" || h === "#tab-lenghi") {
+        window.chuyenTab("chuyenmuc", "Lễ Nghi");
+      } else if (h === "#tuvi" || h === "#tab-tuvi" || h === "#cm-tuvi") {
+        window.chuyenTab("chuyenmuc", "Tử Vi");
+      } else if (h === "#xemngay" || h === "#tab-xemngay") {
+        window.chuyenTab("chuyenmuc", "Xem Ngày");
+      } else if (h === "#xemtuoi" || h === "#tab-xemtuoi") {
+        window.chuyenTab("chuyenmuc", "Xem Tuổi");
+      } else if (h === "#tutru" || h === "#tab-tutru") {
+        window.chuyenTab("tutru");
+      } else if (h === "#tuongso" || h === "#tab-tuongso") {
+        window.chuyenTab("chuyenmuc", "Tướng Số");
+      } else if (h === "#boisim" || h === "#tab-boisim") {
+        window.chuyenTab("boisim");
+      }
   }
 
   if (document.readyState === "loading") {
@@ -4900,49 +4916,49 @@ function initEventHandlers() {
     khoiDongTabTrang();
   }
 
-  window.addEventListener("hashchange", function() {
+  window.addEventListener("hashchange", function () {
     const h = window.location.hash;
     if (h === "#kinhdich" || h === "#tab-kinhdich") {
       window.chuyenTab("kinhdich");
     } else
-    if (h === "#chuyenmuc" || h === "#tab-chuyenmuc" || h === "#kienthuc" || h === "#tab-kienthuc") {
-      window.chuyenTab(h === "#kienthuc" || h === "#tab-kienthuc" ? "kienthuc" : "chuyenmuc");
-    } else if (h === "#tuvi" || h === "#tab-tuvi" || h === "#cm-tuvi") {
-      window.chuyenTab("chuyenmuc", "Tử Vi");
-    } else if (h === "#xemngay" || h === "#tab-xemngay") {
-      window.chuyenTab("chuyenmuc", "Xem Ngày");
-    } else if (h === "#xemtuoi" || h === "#tab-xemtuoi") {
-      window.chuyenTab("chuyenmuc", "Xem Tuổi");
-    } else if (h === "#tamlinh" || h === "#tab-tamlinh") {
-      window.chuyenTab("chuyenmuc", "Tâm Linh");
-    } else if (h === "#lenghi" || h === "#tab-lenghi") {
-      window.chuyenTab("chuyenmuc", "Lễ Nghi");
-    } else if (h === "#phongthuy" || h === "#tab-phongthuy") {
-      window.chuyenTab("chuyenmuc", "Phong Thủy");
-    } else if (h === "#lich" || h === "#lich-van-su" || h === "#tab-lich") {
-      window.chuyenTab("lich");
-    } else if (h === "#lich-am-duong" || h === "#lich-amduong" || h === "#am-duong") {
-      window.chuyenTab("lich-amduong");
-    } else if (h === "#lich-hom-nay" || h === "#lich-homnay" || h === "#hom-nay") {
-      window.chuyenTab("lich-homnay");
-    } else if (h === "#lich-thang") {
-      window.chuyenTab("lich-thang");
-    } else if (h === "#tutru" || h === "#tab-tutru") {
-      window.chuyenTab("tutru");
-    } else if (h === "#tuongso" || h === "#tab-tuongso") {
-      window.chuyenTab("chuyenmuc", "Tướng Số");
-    } else if (h === "#boisim" || h === "#tab-boisim") {
-      window.chuyenTab("boisim");
-    } else if (h === "#trangchu" || h === "" || h === "#") {
-      window.chuyenTab("trangchu");
-    }
+      if (h === "#chuyenmuc" || h === "#tab-chuyenmuc" || h === "#kienthuc" || h === "#tab-kienthuc") {
+        window.chuyenTab(h === "#kienthuc" || h === "#tab-kienthuc" ? "kienthuc" : "chuyenmuc");
+      } else if (h === "#tuvi" || h === "#tab-tuvi" || h === "#cm-tuvi") {
+        window.chuyenTab("chuyenmuc", "Tử Vi");
+      } else if (h === "#xemngay" || h === "#tab-xemngay") {
+        window.chuyenTab("chuyenmuc", "Xem Ngày");
+      } else if (h === "#xemtuoi" || h === "#tab-xemtuoi") {
+        window.chuyenTab("chuyenmuc", "Xem Tuổi");
+      } else if (h === "#tamlinh" || h === "#tab-tamlinh") {
+        window.chuyenTab("chuyenmuc", "Tâm Linh");
+      } else if (h === "#lenghi" || h === "#tab-lenghi") {
+        window.chuyenTab("chuyenmuc", "Lễ Nghi");
+      } else if (h === "#phongthuy" || h === "#tab-phongthuy") {
+        window.chuyenTab("chuyenmuc", "Phong Thủy");
+      } else if (h === "#lich" || h === "#lich-van-su" || h === "#tab-lich") {
+        window.chuyenTab("lich");
+      } else if (h === "#lich-am-duong" || h === "#lich-amduong" || h === "#am-duong") {
+        window.chuyenTab("lich-amduong");
+      } else if (h === "#lich-hom-nay" || h === "#lich-homnay" || h === "#hom-nay") {
+        window.chuyenTab("lich-homnay");
+      } else if (h === "#lich-thang") {
+        window.chuyenTab("lich-thang");
+      } else if (h === "#tutru" || h === "#tab-tutru") {
+        window.chuyenTab("tutru");
+      } else if (h === "#tuongso" || h === "#tab-tuongso") {
+        window.chuyenTab("chuyenmuc", "Tướng Số");
+      } else if (h === "#boisim" || h === "#tab-boisim") {
+        window.chuyenTab("boisim");
+      } else if (h === "#trangchu" || h === "" || h === "#") {
+        window.chuyenTab("trangchu");
+      }
   });
 })();
 /* ==========================================================================
    MODULE KINH DỊCH & 64 QUẺ DỊCH - GIAO DIỆN CHÍNH TÔNG
    ========================================================================== */
 
-(function(window) {
+(function (window) {
   // Trạng thái hiện tại
   let isKdInitialized = false;
   let currentKdSubtab = 'maihoa';
@@ -4958,7 +4974,7 @@ function initEventHandlers() {
   // ==========================================================================
 
   // Chuyển đổi giữa các Subtabs trong Kinh Dịch
-  window.switchKdSubTab = function(subtab) {
+  window.switchKdSubTab = function (subtab) {
     currentKdSubtab = subtab;
     const setupBox = document.getElementById('kd-hinh-1-container');
     const xuatQuePanel = document.getElementById('view-xuat-que');
@@ -5020,7 +5036,7 @@ function initEventHandlers() {
   };
 
   // Quay lại giao diện thiết lập lập quẻ (Hình 1)
-  window.quayLaiLapQue = function() {
+  window.quayLaiLapQue = function () {
     if (typeof window.closeKinhDichModal === 'function') {
       window.closeKinhDichModal();
     }
@@ -5062,7 +5078,7 @@ function initEventHandlers() {
   }
 
   // Khởi tạo toàn bộ module Kinh Dịch
-  window.initKinhDichTab = function() {
+  window.initKinhDichTab = function () {
     if (isKdInitialized) return;
     isKdInitialized = true;
 
@@ -5078,7 +5094,7 @@ function initEventHandlers() {
   function initQuickQuestionButtons() {
     const quickSelect = document.getElementById('kd-quick-select');
     if (quickSelect) {
-      quickSelect.addEventListener('change', function() {
+      quickSelect.addEventListener('change', function () {
         const mainInput = document.getElementById('kd-noidung-input');
         if (mainInput && this.value) {
           mainInput.value = this.value;
@@ -5087,7 +5103,7 @@ function initEventHandlers() {
     }
 
     document.querySelectorAll('.quick-question-btn').forEach(btn => {
-      btn.addEventListener('click', function(e) {
+      btn.addEventListener('click', function (e) {
         e.preventDefault();
         const text = this.getAttribute('data-text');
         const mainInput = document.getElementById('kd-noidung-input');
@@ -5189,7 +5205,7 @@ function initEventHandlers() {
 
     // Chuyển đổi qua lại giữa Dương lịch và Âm lịch
     if (typeDuongRadio) {
-      typeDuongRadio.addEventListener('change', function() {
+      typeDuongRadio.addEventListener('change', function () {
         if (this.checked) {
           if (lastEditedCal === 'am') syncSolarFromAmLichInputs();
           if (duongBox) duongBox.style.display = 'block';
@@ -5198,7 +5214,7 @@ function initEventHandlers() {
       });
     }
     if (typeAmRadio) {
-      typeAmRadio.addEventListener('change', function() {
+      typeAmRadio.addEventListener('change', function () {
         if (this.checked) {
           if (lastEditedCal === 'duong') syncAmLichFromSolarInputs();
           if (duongBox) duongBox.style.display = 'none';
@@ -5209,7 +5225,7 @@ function initEventHandlers() {
 
     // Toggle khung nhập 3 số tâm khởi
     if (btnToggleNum && numBox) {
-      btnToggleNum.addEventListener('click', function() {
+      btnToggleNum.addEventListener('click', function () {
         const isHidden = numBox.style.display === 'none' || !numBox.style.display;
         numBox.style.display = isHidden ? 'block' : 'none';
         this.textContent = isHidden ? '✕ Đóng Khung 3 Số Tâm Khởi' : '🎲 Hoặc Khởi Quẻ Bằng 3 Số Tâm Khởi';
@@ -5325,7 +5341,7 @@ function initEventHandlers() {
 
     // Nút random 3 số tâm khởi
     if (btnRandom) {
-      btnRandom.addEventListener('click', function() {
+      btnRandom.addEventListener('click', function () {
         const n1 = document.getElementById('maihoa-num-1');
         const n2 = document.getElementById('maihoa-num-2');
         const n3 = document.getElementById('maihoa-num-3');
@@ -5337,7 +5353,7 @@ function initEventHandlers() {
 
     // Nút thực thi Lập Quẻ Mai Hoa
     if (btnExec) {
-      btnExec.addEventListener('click', function() {
+      btnExec.addEventListener('click', function () {
         if (!window.DICH_QUAI_ENGINE) {
           alert('Lỗi: Chưa tải xong thư viện Kinh Dịch!');
           return;
@@ -5386,7 +5402,7 @@ function initEventHandlers() {
   }
 
   // 3. Lục Hào Dự Trắc Events (Bảng 6 Hào Dương/Âm & Động chuẩn tuvivietnam.vn/boidich1/)
-    function getQueKep64List() {
+  function getQueKep64List() {
     if (!window.DICH_QUAI_ENGINE || !window.DICH_QUAI_ENGINE.QUE_KEP_INFO) return [];
     const raw = window.DICH_QUAI_ENGINE.QUE_KEP_INFO;
     if (Array.isArray(raw)) return raw;
@@ -5425,7 +5441,7 @@ function initEventHandlers() {
       });
 
       // Khi chọn 1 quẻ từ 64 quẻ, tự động đồng bộ 6 hào Dương/Âm trên bảng
-      sel64.addEventListener('change', function() {
+      sel64.addEventListener('change', function () {
         const idx = parseInt(this.value, 10);
         if (!idx) return;
         const q = list64.find(item => item.index === idx);
@@ -5446,7 +5462,7 @@ function initEventHandlers() {
 
     // Nút thực thi Lập Quẻ Lục Hào
     if (btnExec) {
-      btnExec.addEventListener('click', function() {
+      btnExec.addEventListener('click', function () {
         if (!window.DICH_QUAI_ENGINE) {
           alert('Lỗi: Chưa tải xong thư viện Kinh Dịch!');
           return;
@@ -5483,7 +5499,7 @@ function initEventHandlers() {
   function initNgauNhienEvents() {
     const btnExec = document.getElementById('btn-execute-ngaunhien');
     if (btnExec) {
-      btnExec.addEventListener('click', function() {
+      btnExec.addEventListener('click', function () {
         if (!window.DICH_QUAI_ENGINE) {
           alert('Lỗi: Chưa tải xong thư viện Kinh Dịch!');
           return;
@@ -5767,7 +5783,7 @@ function initEventHandlers() {
     }
 
     if (btnTossStep) {
-      btnTossStep.addEventListener('click', function() {
+      btnTossStep.addEventListener('click', function () {
         if (dongXuTossIndex > 6) {
           alert('Bạn đã gieo đủ 6 lần! Vui lòng bấm nút "HOÀN TẤT GIEO ĐỒNG XU & XUẤT QUẺ DỊCH QUÁI" bên dưới.');
           return;
@@ -5777,7 +5793,7 @@ function initEventHandlers() {
     }
 
     if (btnTossAuto) {
-      btnTossAuto.addEventListener('click', function() {
+      btnTossAuto.addEventListener('click', function () {
         if (dongXuTossIndex > 6) {
           alert('Bạn đã gieo đủ 6 lần! Vui lòng bấm nút "HOÀN TẤT GIEO ĐỒNG XU & XUẤT QUẺ DỊCH QUÁI" bên dưới.');
           return;
@@ -5804,7 +5820,7 @@ function initEventHandlers() {
     }
 
     if (btnExec) {
-      btnExec.addEventListener('click', function() {
+      btnExec.addEventListener('click', function () {
         if (!window.DICH_QUAI_ENGINE) return;
         if (dongXuHistory.length < 6) {
           while (dongXuHistory.length < 6) {
@@ -5840,7 +5856,7 @@ function initEventHandlers() {
     }
   }
 
-// Module Co Bảng Xuất Quẻ & Cập nhật tên Subtab 5 động
+  // Module Co Bảng Xuất Quẻ & Cập nhật tên Subtab 5 động
   let isFitOnePageEnabled = true;
 
   function updateSubtab5Name(methodName) {
@@ -5851,12 +5867,12 @@ function initEventHandlers() {
   }
   window.updateSubtab5Name = updateSubtab5Name;
 
-  window.toggleFitOnePage = function() {
+  window.toggleFitOnePage = function () {
     isFitOnePageEnabled = !isFitOnePageEnabled;
     applyFitOnePage(isFitOnePageEnabled);
   };
 
-  window.applyFitOnePage = function(enable) {
+  window.applyFitOnePage = function (enable) {
     isFitOnePageEnabled = (typeof enable === 'boolean') ? enable : isFitOnePageEnabled;
     const fitWrapper = document.getElementById('dq-fit-wrapper');
     const captureEl = document.getElementById('trang-dich-quai-capture');
@@ -5907,17 +5923,17 @@ function initEventHandlers() {
     }
   };
 
-  window.addEventListener('resize', function() {
+  window.addEventListener('resize', function () {
     if (isFitOnePageEnabled) {
       window.applyFitOnePage(true);
     }
   });
 
-  window.printTrangDichQuai = function() {
+  window.printTrangDichQuai = function () {
     window.print();
   };
 
-  window.toggleFullScreenQue = function() {
+  window.toggleFullScreenQue = function () {
     const target = document.getElementById('xuat-que-container') || document.getElementById('kinhdich-result') || document.getElementById('view-xuat-que');
     if (!target) return;
     if (!document.fullscreenElement) {
@@ -6015,14 +6031,14 @@ function initEventHandlers() {
         </div>
       `;
       modalView.style.cursor = 'pointer';
-      modalView.onclick = function(e) {
+      modalView.onclick = function (e) {
         if (typeof window.openKinhDichImageZoomModal === 'function') {
           window.openKinhDichImageZoomModal();
         }
       };
-            if (typeof window.fitKinhDichModalLiveBoard === 'function') {
+      if (typeof window.fitKinhDichModalLiveBoard === 'function') {
         window.fitKinhDichModalLiveBoard();
-        requestAnimationFrame(function() { window.fitKinhDichModalLiveBoard(); });
+        requestAnimationFrame(function () { window.fitKinhDichModalLiveBoard(); });
       }
 
       // Tự động kết xuất ảnh ngầm siêu tốc (40ms) ngay khi mở Quẻ Dịch
@@ -6057,7 +6073,7 @@ function initEventHandlers() {
     }
 
     // Giữ nguyên đồ bản Quẻ Dịch Live Card 0 giây, hoàn toàn không chạy tác vụ nén ảnh ngầm để máy mượt mà 100%
-  
+
   }
 
   // 7. Tra Cứu 64 Quẻ Grid & Search
@@ -6082,11 +6098,11 @@ function initEventHandlers() {
         <div class="kd-que-cung">Cung ${q.cung} • ${q.nguHanh || ''}</div>
       `;
 
-      card.addEventListener('click', function() {
+      card.addEventListener('click', function () {
         if (confirm(`Bạn muốn lập quẻ và xem đồ bản Trang Dịch Quái quẻ "${q.name}" (${q.thoanTu || ''})?`)) {
           const shared = getKdSharedParams();
           const trig = window.DICH_QUAI_ENGINE.TRIGRAMS_INFO;
-          const sixLines = (trig && trig[q.ha] && trig[q.thuong]) ? [...trig[q.ha].lines, ...trig[q.thuong].lines] : [1,1,1,1,1,1];
+          const sixLines = (trig && trig[q.ha] && trig[q.thuong]) ? [...trig[q.ha].lines, ...trig[q.thuong].lines] : [1, 1, 1, 1, 1, 1];
           const res = window.DICH_QUAI_ENGINE.lapQueLucHao(`Tra cứu quẻ ${q.name}: ${shared.question}`, {
             sixLines: sixLines,
             dongList: [5],
@@ -6107,13 +6123,13 @@ function initEventHandlers() {
     let currentCung = 'all';
 
     if (searchInput) {
-      searchInput.addEventListener('input', function() {
+      searchInput.addEventListener('input', function () {
         render64QueGrid(currentCung, this.value);
       });
     }
 
     document.querySelectorAll('.filter-que-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
+      btn.addEventListener('click', function () {
         document.querySelectorAll('.filter-que-btn').forEach(b => {
           b.style.background = '#FFF';
           b.style.color = '#55483C';
@@ -6131,7 +6147,7 @@ function initEventHandlers() {
   }
 
   // 8. Tải ảnh bản đồ quẻ dịch (html2canvas)
-  window.downloadTrangDichQuai = function() {
+  window.downloadTrangDichQuai = function () {
     const target = document.getElementById('trang-dich-quai-capture');
     if (!target) {
       alert('Không tìm thấy đồ bản quẻ dịch để tải!');
@@ -6156,10 +6172,10 @@ function initEventHandlers() {
 
 })(window);
 
-  // =========================================================================
-  // XUẤT QUẺ KINH DỊCH THÀNH ẢNH & MODAL POPUP (CHUẨN TỬ VI & TỨ TRỤ)
-  // =========================================================================
-window.fitKinhDichModalLiveBoard = function() {
+// =========================================================================
+// XUẤT QUẺ KINH DỊCH THÀNH ẢNH & MODAL POPUP (CHUẨN TỬ VI & TỨ TRỤ)
+// =========================================================================
+window.fitKinhDichModalLiveBoard = function () {
   const box = document.getElementById("kinhdich-scaler-box") || document.getElementById("kinhdich-image-view");
   const inner = document.getElementById("kinhdich-scaler-inner");
   const card = document.getElementById("kinhdich-live-card");
@@ -6177,292 +6193,294 @@ window.fitKinhDichModalLiveBoard = function() {
   inner.style.height = Math.round(origH * scale) + "px";
 };
 if (typeof window !== "undefined") {
-  window.addEventListener("resize", function() { if (typeof window.fitKinhDichModalLiveBoard === "function") window.fitKinhDichModalLiveBoard(); });
+  window.addEventListener("resize", function () { if (typeof window.fitKinhDichModalLiveBoard === "function") window.fitKinhDichModalLiveBoard(); });
 }
 
-  async function renderKinhDichBoardToImage() {
-    const modalView = document.getElementById('kinhdich-image-view');
-    const staging = document.getElementById('kinhdich-render-staging');
-    const sheet = (staging && (staging.querySelector('#trang-dich-quai-card') || staging.querySelector('.dichquai-export-board')))
-               || document.getElementById('trang-dich-quai-card');
+async function renderKinhDichBoardToImage() {
+  const modalView = document.getElementById('kinhdich-image-view');
+  const staging = document.getElementById('kinhdich-render-staging');
+  const sheet = (staging && (staging.querySelector('#trang-dich-quai-card') || staging.querySelector('.dichquai-export-board')))
+    || document.getElementById('trang-dich-quai-card');
 
-    if (!sheet) {
-      console.warn('Không tìm thấy element đồ bản để chụp ảnh');
-      return;
+  if (!sheet) {
+    console.warn('Không tìm thấy element đồ bản để chụp ảnh');
+    return;
+  }
+
+  if (typeof html2canvas === 'undefined') {
+    console.warn('html2canvas chưa sẵn sàng, hiển thị DOM dự phòng');
+    if (modalView) {
+      modalView.innerHTML = `<div style="width:100%; height:100%; overflow-y:auto; padding: 6px;">${sheet.outerHTML}</div>`;
     }
+    return;
+  }
 
-    if (typeof html2canvas === 'undefined') {
-      console.warn('html2canvas chưa sẵn sàng, hiển thị DOM dự phòng');
-      if (modalView) {
-        modalView.innerHTML = `<div style="width:100%; height:100%; overflow-y:auto; padding: 6px;">${sheet.outerHTML}</div>`;
-      }
-      return;
-    }
+  try {
+    const targetWidth = 1150;
+    const targetHeight = sheet.scrollHeight || sheet.offsetHeight || 1200;
 
-    try {
-      const targetWidth = 1150;
-      const targetHeight = sheet.scrollHeight || sheet.offsetHeight || 1200;
+    const uaKD = navigator.userAgent || '';
+    const isIOSKD = /iPad|iPhone|iPod/.test(uaKD) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroidKD = /Android/i.test(uaKD);
+    const canvasScale = isIOSKD ? 1.4 : (isAndroidKD || window.innerWidth <= 768 ? 1.3 : 1.5);
 
-      const uaKD = navigator.userAgent || '';
-      const isIOSKD = /iPad|iPhone|iPod/.test(uaKD) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isAndroidKD = /Android/i.test(uaKD);
-      const canvasScale = isIOSKD ? 1.4 : (isAndroidKD || window.innerWidth <= 768 ? 1.3 : 1.5);
-
-      const canvas = await html2canvas(sheet, {
-        scale: canvasScale,
-        useCORS: true,
-        backgroundColor: '#F5F2EB',
-        scrollX: 0,
-        scrollY: 0,
-        x: 0,
-        y: 0,
-        width: targetWidth,
-        height: targetHeight,
-        windowWidth: 1150,
-        windowHeight: Math.max(targetHeight + 200, 1600),
-        logging: false,
-        onclone: (clonedDoc) => {
-          if (clonedDoc.body) {
-            clonedDoc.body.style.zoom = '1';
-            clonedDoc.body.style.transform = 'none';
-          }
-          if (clonedDoc.documentElement) {
-            clonedDoc.documentElement.style.zoom = '1';
-            clonedDoc.documentElement.style.transform = 'none';
-          }
-          const s = clonedDoc.getElementById('kinhdich-render-staging');
-          if (s) {
-            s.style.position = 'static';
-            s.style.left = '0';
-            s.style.top = '0';
-            s.style.opacity = '1';
-            s.style.width = '1150px';
-            s.style.maxWidth = '1150px';
-            s.style.backgroundColor = '#F5F2EB';
-            s.style.backgroundImage = 'none';
-            s.style.margin = '0';
-            s.style.padding = '0';
-          }
-          const wrapper = clonedDoc.querySelector('.dq-export-wrapper');
-          if (wrapper) {
-            wrapper.style.width = '1150px';
-            wrapper.style.maxWidth = '1150px';
-            wrapper.style.margin = '0';
-            wrapper.style.padding = '0';
-          }
-          const card = clonedDoc.querySelector('#trang-dich-quai-card') || clonedDoc.querySelector('.dichquai-export-board');
-          if (card) {
-            card.style.zoom = '1';
-            card.style.transform = 'none';
-            card.style.width = '1150px';
-            card.style.maxWidth = '1150px';
-            card.style.margin = '0';
-            card.style.boxShadow = 'none';
-            card.style.borderRadius = '2px';
-            card.style.backgroundColor = '#FFFFFF';
-            card.style.backgroundImage = 'none';
-          }
-          // Đảm bảo logo và ấn triện dùng trực tiếp base64 data URL để không bao giờ bị lỗi tainted canvas trên file:///
-          const imgBatquai = clonedDoc.querySelector('.dq-header-logo');
-          if (imgBatquai && window.TUTRU_BATQUAI_DATA_URL) {
-            imgBatquai.src = window.TUTRU_BATQUAI_DATA_URL;
-          }
-          const imgTrien = clonedDoc.querySelector('.dq-seal-img');
-          if (imgTrien && window.AN_TRIEN_DATA_URL) {
-            imgTrien.src = window.AN_TRIEN_DATA_URL;
-          }
-          const tb = clonedDoc.querySelector('.dq-download-toolbar');
-          if (tb) tb.style.display = 'none';
+    const canvas = await html2canvas(sheet, {
+      scale: canvasScale,
+      useCORS: true,
+      backgroundColor: '#F5F2EB',
+      scrollX: 0,
+      scrollY: 0,
+      x: 0,
+      y: 0,
+      width: targetWidth,
+      height: targetHeight,
+      windowWidth: 1150,
+      windowHeight: Math.max(targetHeight + 200, 1600),
+      logging: false,
+      onclone: (clonedDoc) => {
+        if (clonedDoc.body) {
+          clonedDoc.body.style.zoom = '1';
+          clonedDoc.body.style.transform = 'none';
         }
-      });
-
-      cachedKinhDichDataUrl = canvas.toDataURL('image/png');
-      canvas.toBlob((blob) => { cachedKinhDichBlob = blob; }, 'image/png');
-
-      const overlayImg = document.getElementById('kinhdich-board-img');
-      if (overlayImg) {
-        overlayImg.src = cachedKinhDichDataUrl;
-        overlayImg.style.opacity = '1';
-        overlayImg.style.webkitTouchCallout = 'default';
-        overlayImg.style.pointerEvents = 'auto';
+        if (clonedDoc.documentElement) {
+          clonedDoc.documentElement.style.zoom = '1';
+          clonedDoc.documentElement.style.transform = 'none';
+        }
+        const s = clonedDoc.getElementById('kinhdich-render-staging');
+        if (s) {
+          s.style.position = 'static';
+          s.style.left = '0';
+          s.style.top = '0';
+          s.style.height = 'auto';
+          s.style.overflow = 'visible';
+          s.style.opacity = '1';
+          s.style.width = '1150px';
+          s.style.maxWidth = '1150px';
+          s.style.backgroundColor = '#F5F2EB';
+          s.style.backgroundImage = 'none';
+          s.style.margin = '0';
+          s.style.padding = '0';
+        }
+        const wrapper = clonedDoc.querySelector('.dq-export-wrapper');
+        if (wrapper) {
+          wrapper.style.width = '1150px';
+          wrapper.style.maxWidth = '1150px';
+          wrapper.style.margin = '0';
+          wrapper.style.padding = '0';
+        }
+        const card = clonedDoc.querySelector('#trang-dich-quai-card') || clonedDoc.querySelector('.dichquai-export-board');
+        if (card) {
+          card.style.zoom = '1';
+          card.style.transform = 'none';
+          card.style.width = '1150px';
+          card.style.maxWidth = '1150px';
+          card.style.margin = '0';
+          card.style.boxShadow = 'none';
+          card.style.borderRadius = '2px';
+          card.style.backgroundColor = '#FFFFFF';
+          card.style.backgroundImage = 'none';
+        }
+        // Đảm bảo logo và ấn triện dùng trực tiếp base64 data URL để không bao giờ bị lỗi tainted canvas trên file:///
+        const imgBatquai = clonedDoc.querySelector('.dq-header-logo');
+        if (imgBatquai && window.TUTRU_BATQUAI_DATA_URL) {
+          imgBatquai.src = window.TUTRU_BATQUAI_DATA_URL;
+        }
+        const imgTrien = clonedDoc.querySelector('.dq-seal-img');
+        if (imgTrien && window.AN_TRIEN_DATA_URL) {
+          imgTrien.src = window.AN_TRIEN_DATA_URL;
+        }
+        const tb = clonedDoc.querySelector('.dq-download-toolbar');
+        if (tb) tb.style.display = 'none';
       }
-      if (typeof window.fitKinhDichModalLiveBoard === 'function') {
-        window.fitKinhDichModalLiveBoard();
-      }
+    });
 
-      const zoomModal = document.getElementById('modal-image-zoom');
-      const zoomImg = document.getElementById('modal-zoom-img');
-      if (zoomModal && !zoomModal.classList.contains('hidden') && window.currentZoomType === 'kinhdich' && zoomImg) {
-        zoomImg.src = cachedKinhDichDataUrl;
-      }
-    } catch (err) {
-      console.error('Lỗi khi chụp ảnh đồ bản quẻ dịch:', err);
-      if (modalView) {
-        modalView.innerHTML = `<div style="width:100%; height:100%; overflow-y:auto; padding: 6px;">${sheet.outerHTML}</div>`;
-      }
+    cachedKinhDichDataUrl = canvas.toDataURL('image/png');
+    canvas.toBlob((blob) => { cachedKinhDichBlob = blob; }, 'image/png');
+
+    const overlayImg = document.getElementById('kinhdich-board-img');
+    if (overlayImg) {
+      overlayImg.src = cachedKinhDichDataUrl;
+      overlayImg.style.opacity = '1';
+      overlayImg.style.webkitTouchCallout = 'default';
+      overlayImg.style.pointerEvents = 'auto';
     }
-  }
-
-  // Tự động căn chỉnh khung ngoài của popup ôm sát ảnh quẻ dịch, cách ảnh đúng 1cm mỗi bên
-  function adjustKinhDichModalWidth() {
-    const modal = document.getElementById('kinhdich-modal');
-    if (!modal || modal.classList.contains('hidden')) return;
-    const dialog = modal.querySelector('.tuvi-modal-dialog');
-    const img = modal.querySelector('#kinhdich-board-img');
-    if (!dialog || !img) return;
-
-    const imgWidth = img.clientWidth || img.getBoundingClientRect().width;
-    if (imgWidth > 100) {
-      // 1cm = 37.8px; khoảng cách khung viền trái và phải cách mép ảnh đúng 1cm (2 bên là 2cm ≈ 76px)
-      const targetWidth = Math.round(imgWidth + 76);
-      dialog.style.width = targetWidth + 'px';
-      dialog.style.maxWidth = '96vw';
+    if (typeof window.fitKinhDichModalLiveBoard === 'function') {
+      window.fitKinhDichModalLiveBoard();
     }
-  }
-  window.addEventListener('resize', adjustKinhDichModalWidth);
 
-  // Đảm bảo sự kiện chuột phải / chạm giữ trên ảnh đồ bản (Tử Vi, Tứ Trụ, Kinh Dịch) luôn hiển thị menu ngữ cảnh của trình duyệt (Copy image, Save image as...)
-  document.addEventListener('contextmenu', function(e) {
-    if (e.target && (e.target.classList.contains('tuvi-board-img') || e.target.closest('#kinhdich-image-view img, #tuvi-image-view img, #tutru-image-view img, #kinhdich-board-img, #modal-zoom-img, .tt-laso-card img, .tuvi-sheet-wrapper img'))) {
-      e.stopPropagation();
-      return true;
-    }
-  }, true);
-
-  window.openKinhDichModal = function() {
-    const modal = document.getElementById('kinhdich-modal');
-    if (modal) {
-      modal.classList.remove('hidden');
-      if (typeof window.fitPageToWindow === 'function') window.fitPageToWindow();
-      if (typeof window.fitKinhDichModalLiveBoard === 'function') {
-        window.fitKinhDichModalLiveBoard();
-        requestAnimationFrame(window.fitKinhDichModalLiveBoard);
-      }
-      requestAnimationFrame(adjustKinhDichModalWidth);
-      setTimeout(adjustKinhDichModalWidth, 60);
-    }
-  };
-
-  window.closeKinhDichModal = function() {
-    const modal = document.getElementById('kinhdich-modal');
-    if (modal) {
-      modal.classList.add('hidden');
-    }
-  };
-
-  window.openKinhDichImageZoomModal = async function() {
     const zoomModal = document.getElementById('modal-image-zoom');
     const zoomImg = document.getElementById('modal-zoom-img');
-    const zoomTitle = document.getElementById('modal-zoom-title');
-    if (!zoomModal || !zoomImg) return;
-
-    window.currentZoomType = 'kinhdich';
-    if (zoomTitle) {
-      zoomTitle.textContent = 'Bức Ảnh Bản Đồ Quẻ Dịch (Độ Nét Cao)';
+    if (zoomModal && !zoomModal.classList.contains('hidden') && window.currentZoomType === 'kinhdich' && zoomImg) {
+      zoomImg.src = cachedKinhDichDataUrl;
     }
+  } catch (err) {
+    console.error('Lỗi khi chụp ảnh đồ bản quẻ dịch:', err);
+    if (modalView) {
+      modalView.innerHTML = `<div style="width:100%; height:100%; overflow-y:auto; padding: 6px;">${sheet.outerHTML}</div>`;
+    }
+  }
+}
 
+// Tự động căn chỉnh khung ngoài của popup ôm sát ảnh quẻ dịch, cách ảnh đúng 1cm mỗi bên
+function adjustKinhDichModalWidth() {
+  const modal = document.getElementById('kinhdich-modal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  const dialog = modal.querySelector('.tuvi-modal-dialog');
+  const img = modal.querySelector('#kinhdich-board-img');
+  if (!dialog || !img) return;
+
+  const imgWidth = img.clientWidth || img.getBoundingClientRect().width;
+  if (imgWidth > 100) {
+    // 1cm = 37.8px; khoảng cách khung viền trái và phải cách mép ảnh đúng 1cm (2 bên là 2cm ≈ 76px)
+    const targetWidth = Math.round(imgWidth + 76);
+    dialog.style.width = targetWidth + 'px';
+    dialog.style.maxWidth = '96vw';
+  }
+}
+window.addEventListener('resize', adjustKinhDichModalWidth);
+
+// Đảm bảo sự kiện chuột phải / chạm giữ trên ảnh đồ bản (Tử Vi, Tứ Trụ, Kinh Dịch) luôn hiển thị menu ngữ cảnh của trình duyệt (Copy image, Save image as...)
+document.addEventListener('contextmenu', function (e) {
+  if (e.target && (e.target.classList.contains('tuvi-board-img') || e.target.closest('#kinhdich-image-view img, #tuvi-image-view img, #tutru-image-view img, #kinhdich-board-img, #modal-zoom-img, .tt-laso-card img, .tuvi-sheet-wrapper img'))) {
+    e.stopPropagation();
+    return true;
+  }
+}, true);
+
+window.openKinhDichModal = function () {
+  const modal = document.getElementById('kinhdich-modal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    if (typeof window.fitPageToWindow === 'function') window.fitPageToWindow();
+    if (typeof window.fitKinhDichModalLiveBoard === 'function') {
+      window.fitKinhDichModalLiveBoard();
+      requestAnimationFrame(window.fitKinhDichModalLiveBoard);
+    }
+    requestAnimationFrame(adjustKinhDichModalWidth);
+    setTimeout(adjustKinhDichModalWidth, 60);
+  }
+};
+
+window.closeKinhDichModal = function () {
+  const modal = document.getElementById('kinhdich-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+  }
+};
+
+window.openKinhDichImageZoomModal = async function () {
+  const zoomModal = document.getElementById('modal-image-zoom');
+  const zoomImg = document.getElementById('modal-zoom-img');
+  const zoomTitle = document.getElementById('modal-zoom-title');
+  if (!zoomModal || !zoomImg) return;
+
+  window.currentZoomType = 'kinhdich';
+  if (zoomTitle) {
+    zoomTitle.textContent = 'Bức Ảnh Bản Đồ Quẻ Dịch (Độ Nét Cao)';
+  }
+
+  if (cachedKinhDichDataUrl) {
+    zoomImg.src = cachedKinhDichDataUrl;
+  } else {
+    if (typeof showToast === 'function') showToast('Đang kết xuất ảnh Quẻ Dịch sắc nét...');
+    if (typeof renderKinhDichBoardToImage === 'function') {
+      await renderKinhDichBoardToImage();
+    }
     if (cachedKinhDichDataUrl) {
       zoomImg.src = cachedKinhDichDataUrl;
-    } else {
-      if (typeof showToast === 'function') showToast('Đang kết xuất ảnh Quẻ Dịch sắc nét...');
-      if (typeof renderKinhDichBoardToImage === 'function') {
-        await renderKinhDichBoardToImage();
+    }
+  }
+  zoomModal.classList.remove('hidden');
+  if (typeof window.fitPageToWindow === 'function') window.fitPageToWindow();
+};
+
+window.copyKinhDichImage = async function () {
+  if (typeof showToast === 'function') showToast('Đang sao chép hình ảnh Quẻ Dịch...');
+  const fileName = `Bang_Xuat_Que_Dich_${cachedKinhDichName || 'Que'}_${Date.now()}.png`;
+
+  let blob = cachedKinhDichBlob;
+  if (!blob && cachedKinhDichDataUrl) {
+    try {
+      const res = await fetch(cachedKinhDichDataUrl);
+      blob = await res.blob();
+      cachedKinhDichBlob = blob;
+    } catch (e) { }
+  }
+
+  // 1. Thử ghi Clipboard API
+  if (blob && navigator.clipboard && window.ClipboardItem) {
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({ 'image/png': blob })
+      ]);
+      if (typeof showToast === 'function') {
+        showToast('Đã sao chép hình ảnh Quẻ Dịch vào Clipboard! (Mẹo: Có thể chạm giữ vào ảnh để lưu)');
+      } else {
+        alert('Đã sao chép ảnh Quẻ Dịch vào Clipboard!');
       }
-      if (cachedKinhDichDataUrl) {
-        zoomImg.src = cachedKinhDichDataUrl;
-      }
-    }
-    zoomModal.classList.remove('hidden');
-    if (typeof window.fitPageToWindow === 'function') window.fitPageToWindow();
-  };
-
-  window.copyKinhDichImage = async function() {
-    if (typeof showToast === 'function') showToast('Đang sao chép hình ảnh Quẻ Dịch...');
-    const fileName = `Bang_Xuat_Que_Dich_${cachedKinhDichName || 'Que'}_${Date.now()}.png`;
-
-    let blob = cachedKinhDichBlob;
-    if (!blob && cachedKinhDichDataUrl) {
-      try {
-        const res = await fetch(cachedKinhDichDataUrl);
-        blob = await res.blob();
-        cachedKinhDichBlob = blob;
-      } catch (e) {}
-    }
-
-    // 1. Thử ghi Clipboard API
-    if (blob && navigator.clipboard && window.ClipboardItem) {
-      try {
-        await navigator.clipboard.write([
-          new ClipboardItem({ 'image/png': blob })
-        ]);
-        if (typeof showToast === 'function') {
-          showToast('Đã sao chép hình ảnh Quẻ Dịch vào Clipboard! (Mẹo: Có thể chạm giữ vào ảnh để lưu)');
-        } else {
-          alert('Đã sao chép ảnh Quẻ Dịch vào Clipboard!');
-        }
-        return;
-      } catch (err) {
-        console.warn('Lỗi copy clipboard:', err);
-      }
-    }
-
-    // 2. Thử Web Share API trên Mobile
-    if (blob && navigator.share && navigator.canShare) {
-      try {
-        const file = new File([blob], fileName, { type: 'image/png' });
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: 'Bản Đồ Quẻ Dịch',
-            files: [file]
-          });
-          return;
-        }
-      } catch (e) {
-        if (e.name === 'AbortError') return;
-      }
-    }
-
-    window.downloadKinhDichImage();
-  };
-
-  window.downloadKinhDichImage = async function() {
-    if (!cachedKinhDichDataUrl && !cachedKinhDichBlob) {
-      if (typeof renderKinhDichBoardToImage === "function") {
-        if (typeof showToast === "function") showToast("Đang tạo ảnh chất lượng cao để tải về...");
-        await renderKinhDichBoardToImage();
-      }
-    }
-    const queName = cachedKinhDichName || 'Que_Dich';
-    const fileName = `Bang_Xuat_Que_Dich_${queName.replace(/\s+/g, '_')}.png`;
-
-    let blob = cachedKinhDichBlob;
-    if (!blob && cachedKinhDichDataUrl && typeof window.tuviDataURLtoBlob === 'function') {
-      blob = window.tuviDataURLtoBlob(cachedKinhDichDataUrl);
-    }
-
-    if (typeof window.saveImageFileWithPicker === 'function') {
-      await window.saveImageFileWithPicker(blob || cachedKinhDichDataUrl, fileName, 'Đã tải thành công ảnh Quẻ Dịch!');
-    } else {
-      const url = blob ? URL.createObjectURL(blob) : cachedKinhDichDataUrl;
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      if (blob) setTimeout(() => URL.revokeObjectURL(url), 5000);
-      if (typeof showToast === 'function') showToast('Đã tải thành công ảnh Quẻ Dịch!');
-    }
-  };
-
-  window.printKinhDichImage = function() {
-    if (!cachedKinhDichDataUrl) {
-      window.print();
       return;
+    } catch (err) {
+      console.warn('Lỗi copy clipboard:', err);
     }
-    const win = window.open('', '_blank');
-    if (win) {
-      win.document.write(`
+  }
+
+  // 2. Thử Web Share API trên Mobile
+  if (blob && navigator.share && navigator.canShare) {
+    try {
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: 'Bản Đồ Quẻ Dịch',
+          files: [file]
+        });
+        return;
+      }
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  }
+
+  window.downloadKinhDichImage();
+};
+
+window.downloadKinhDichImage = async function () {
+  if (!cachedKinhDichDataUrl && !cachedKinhDichBlob) {
+    if (typeof renderKinhDichBoardToImage === "function") {
+      if (typeof showToast === "function") showToast("Đang tạo ảnh chất lượng cao để tải về...");
+      await renderKinhDichBoardToImage();
+    }
+  }
+  const queName = cachedKinhDichName || 'Que_Dich';
+  const fileName = `Bang_Xuat_Que_Dich_${queName.replace(/\s+/g, '_')}.png`;
+
+  let blob = cachedKinhDichBlob;
+  if (!blob && cachedKinhDichDataUrl && typeof window.tuviDataURLtoBlob === 'function') {
+    blob = window.tuviDataURLtoBlob(cachedKinhDichDataUrl);
+  }
+
+  if (typeof window.saveImageFileWithPicker === 'function') {
+    await window.saveImageFileWithPicker(blob || cachedKinhDichDataUrl, fileName, 'Đã tải thành công ảnh Quẻ Dịch!');
+  } else {
+    const url = blob ? URL.createObjectURL(blob) : cachedKinhDichDataUrl;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    if (blob) setTimeout(() => URL.revokeObjectURL(url), 5000);
+    if (typeof showToast === 'function') showToast('Đã tải thành công ảnh Quẻ Dịch!');
+  }
+};
+
+window.printKinhDichImage = function () {
+  if (!cachedKinhDichDataUrl) {
+    window.print();
+    return;
+  }
+  const win = window.open('', '_blank');
+  if (win) {
+    win.document.write(`
         <!DOCTYPE html>
         <html>
         <head>
@@ -6479,103 +6497,103 @@ if (typeof window !== "undefined") {
         </body>
         </html>
       `);
-      win.document.close();
-    } else {
-      window.print();
+    win.document.close();
+  } else {
+    window.print();
+  }
+};
+
+// Đóng modal khi click ra ngoài hoặc bấm phím Escape
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', function (e) {
+    const modal = document.getElementById('kinhdich-modal');
+    if (modal && !modal.classList.contains('hidden') && e.target === modal) {
+      modal.classList.add('hidden');
     }
-  };
+  });
 
-  // Đóng modal khi click ra ngoài hoặc bấm phím Escape
-  if (typeof document !== 'undefined') {
-    document.addEventListener('click', function(e) {
-      const modal = document.getElementById('kinhdich-modal');
-      if (modal && !modal.classList.contains('hidden') && e.target === modal) {
-        modal.classList.add('hidden');
-      }
-    });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      const zoomModal = document.getElementById('modal-image-zoom');
+      if (zoomModal && !zoomModal.classList.contains('hidden')) return;
+      window.closeKinhDichModal();
+    }
+  });
+}
 
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') {
-        const zoomModal = document.getElementById('modal-image-zoom');
-        if (zoomModal && !zoomModal.classList.contains('hidden')) return;
-        window.closeKinhDichModal();
-      }
-    });
+// Tương thích ngược: Hàm tải xuất quẻ dịch & in quẻ
+window.taiXuatQueDich = function () {
+  if (cachedKinhDichDataUrl) {
+    window.downloadKinhDichImage();
+    return;
+  }
+  const exportCard = document.getElementById('trang-dich-quai-card');
+  if (!exportCard) {
+    alert('Chưa có thông tin quẻ dịch để tải về!');
+    return;
   }
 
-  // Tương thích ngược: Hàm tải xuất quẻ dịch & in quẻ
-  window.taiXuatQueDich = function() {
-    if (cachedKinhDichDataUrl) {
-      window.downloadKinhDichImage();
-      return;
-    }
-    const exportCard = document.getElementById('trang-dich-quai-card');
-    if (!exportCard) {
-      alert('Chưa có thông tin quẻ dịch để tải về!');
-      return;
-    }
+  const btnDownload = document.getElementById('btn-download-dichquai');
+  let originalText = '';
+  if (btnDownload) {
+    originalText = btnDownload.innerHTML;
+    btnDownload.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xuất ảnh...';
+    btnDownload.disabled = true;
+  }
 
-    const btnDownload = document.getElementById('btn-download-dichquai');
-    let originalText = '';
+  if (typeof html2canvas === 'undefined') {
+    alert('Chưa tải xong thư viện tạo ảnh. Vui lòng tải lại trang hoặc thử lại!');
     if (btnDownload) {
-      originalText = btnDownload.innerHTML;
-      btnDownload.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xuất ảnh...';
-      btnDownload.disabled = true;
+      btnDownload.innerHTML = originalText;
+      btnDownload.disabled = false;
     }
+    return;
+  }
 
-    if (typeof html2canvas === 'undefined') {
-      alert('Chưa tải xong thư viện tạo ảnh. Vui lòng tải lại trang hoặc thử lại!');
-      if (btnDownload) {
-        btnDownload.innerHTML = originalText;
-        btnDownload.disabled = false;
-      }
-      return;
+  const prevZoom = exportCard.style.zoom;
+  const prevTransform = exportCard.style.transform;
+  exportCard.style.zoom = '1';
+  exportCard.style.transform = 'none';
+
+  html2canvas(exportCard, {
+    scale: 2,
+    useCORS: true,
+    backgroundColor: '#FFFFFF',
+    scrollX: 0,
+    scrollY: 0,
+    logging: false
+  }).then(function (canvas) {
+    exportCard.style.zoom = prevZoom;
+    exportCard.style.transform = prevTransform;
+    const link = document.createElement('a');
+    const now = new Date();
+    const timeStamp = `${now.getFullYear()}${(now.getMonth() + 1).toString().padStart(2, '0')}${now.getDate().toString().padStart(2, '0')}_${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}`;
+    link.download = `Bang_Xuat_Que_Dich_${timeStamp}.png`;
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    if (btnDownload) {
+      btnDownload.innerHTML = originalText;
+      btnDownload.disabled = false;
     }
-
-    const prevZoom = exportCard.style.zoom;
-    const prevTransform = exportCard.style.transform;
-    exportCard.style.zoom = '1';
-    exportCard.style.transform = 'none';
-
-    html2canvas(exportCard, {
-        scale: 2,
-      useCORS: true,
-      backgroundColor: '#FFFFFF',
-      scrollX: 0,
-      scrollY: 0,
-      logging: false
-    }).then(function(canvas) {
-      exportCard.style.zoom = prevZoom;
-      exportCard.style.transform = prevTransform;
-      const link = document.createElement('a');
-      const now = new Date();
-      const timeStamp = `${now.getFullYear()}${(now.getMonth() + 1).toString().padStart(2, '0')}${now.getDate().toString().padStart(2, '0')}_${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}`;
-      link.download = `Bang_Xuat_Que_Dich_${timeStamp}.png`;
-      link.href = canvas.toDataURL('image/png');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      if (btnDownload) {
-        btnDownload.innerHTML = originalText;
-        btnDownload.disabled = false;
-      }
-    }).catch(function(err) {
-      exportCard.style.zoom = prevZoom;
-      exportCard.style.transform = prevTransform;
-      console.error('Lỗi khi tạo ảnh quẻ dịch:', err);
-      alert('Không thể tạo ảnh tải về: ' + (err ? err.message : ''));
-      if (btnDownload) {
-        btnDownload.innerHTML = originalText;
-        btnDownload.disabled = false;
-      }
-    });
-  };
-
-  window.printTrangDichQuai = function() {
-    if (cachedKinhDichDataUrl) {
-      window.printKinhDichImage();
-    } else {
-      window.print();
+  }).catch(function (err) {
+    exportCard.style.zoom = prevZoom;
+    exportCard.style.transform = prevTransform;
+    console.error('Lỗi khi tạo ảnh quẻ dịch:', err);
+    alert('Không thể tạo ảnh tải về: ' + (err ? err.message : ''));
+    if (btnDownload) {
+      btnDownload.innerHTML = originalText;
+      btnDownload.disabled = false;
     }
-  };
+  });
+};
+
+window.printTrangDichQuai = function () {
+  if (cachedKinhDichDataUrl) {
+    window.printKinhDichImage();
+  } else {
+    window.print();
+  }
+};

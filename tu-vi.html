@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <!-- Google tag (gtag.js) -->
@@ -16,6 +16,18 @@
   <script>
     (function() {
       var hash = window.location.hash || '';
+      if (hash.indexOf('hang-tuan') !== -1 || hash.indexOf('tuvi-tuan') !== -1) {
+        window.location.replace("index.html#hang-tuan");
+        return;
+      }
+      if (hash.indexOf('tron-doi') !== -1 || hash.indexOf('tuvi-trondoi') !== -1) {
+        window.location.replace("index.html#tron-doi");
+        return;
+      }
+      if (hash.indexOf('van-han') !== -1 || hash.indexOf('tuvi-vanhan') !== -1) {
+        window.location.replace("index.html#van-han");
+        return;
+      }
       var target = "XEM TỬ VI & XÔNG ĐẤT ĐẦU NĂM/index.html";
       if (hash.indexOf('hang-ngay') !== -1 || hash.indexOf('tu-vi-theo-ngay') !== -1) {
         target += "#tu-vi-theo-ngay";

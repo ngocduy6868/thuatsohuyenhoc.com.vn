@@ -90,7 +90,7 @@
   // Bảng quy ước ngũ hành từng con số theo Bát Quái Lạc Thư chuẩn ảnh người dùng cung cấp:
   // 1 Là Quẻ Khảm Thuộc Thủy
   // 2 Là Quẻ Cấn Thuộc Thổ
-  // 5 Trung Cung Thuộc thổ
+  // 5 Trung Cung Thuộc Thổ
   // 8 Là Quẻ Khôn Thuộc Thổ
   // 6 Là Quẻ Càn Thuộc Kim
   // 7 Là Quẻ Đoài Thuộc Kim
@@ -101,7 +101,7 @@
     '2': { que: 'Quẻ Cấn', hanh: 'Thổ', text: '2 Là Quẻ Cấn Thuộc Thổ' },
     '3': { que: 'Quẻ Chấn', hanh: 'Mộc', text: '3 Là Quẻ Chấn Thuộc Mộc' },
     '4': { que: 'Quẻ Tốn', hanh: 'Mộc', text: '4 Là Quẻ Tốn Thuộc Mộc' },
-    '5': { que: 'Trung Cung', hanh: 'Thổ', text: '5 Trung Cung Thuộc thổ' },
+    '5': { que: 'Trung Cung', hanh: 'Thổ', text: '5 Trung Cung Thuộc Thổ' },
     '6': { que: 'Quẻ Càn', hanh: 'Kim', text: '6 Là Quẻ Càn Thuộc Kim' },
     '7': { que: 'Quẻ Đoài', hanh: 'Kim', text: '7 Là Quẻ Đoài Thuộc Kim' },
     '8': { que: 'Quẻ Khôn', hanh: 'Thổ', text: '8 Là Quẻ Khôn Thuộc Thổ' },
@@ -1125,11 +1125,27 @@
     if (queChu.han.includes("Cát") || queChu.han.includes("Hanh")) {
       itemsTot.push(`Sim có quẻ chủ là: <strong>${queChu.ten}</strong> ${queChu.chuHan ? `(${queChu.chuHan})` : ""} là quẻ ${queChu.han}`);
     } else if (queChu.han.includes("Hung")) {
-      itemsXau.push(`Quẻ chủ ${queChu.ten} thuộc quẻ hung`);
+      itemsXau.push(`Quẻ chủ <strong>${queChu.ten}</strong> ${queChu.chuHan ? `(${queChu.chuHan})` : ""} thuộc quẻ ${queChu.han}`);
+    } else if (queChu.han.includes("Bình")) {
+      itemsBinh.push(`Quẻ chủ <strong>${queChu.ten}</strong> là quẻ ${queChu.han}`);
     }
 
     if (queHo.info.han.includes("Cát") || queHo.info.han.includes("Hanh")) {
       itemsTot.push(`Sim có quẻ hỗ là: <strong>${queHo.info.ten}</strong> ${queHo.info.chuHan ? `(${queHo.info.chuHan})` : ""} là quẻ ${queHo.info.han}`);
+    } else if (queHo.info.han.includes("Hung")) {
+      itemsXau.push(`Quẻ hỗ <strong>${queHo.info.ten}</strong> ${queHo.info.chuHan ? `(${queHo.info.chuHan})` : ""} thuộc quẻ ${queHo.info.han}`);
+    } else if (queHo.info.han.includes("Bình")) {
+      itemsBinh.push(`Quẻ hỗ <strong>${queHo.info.ten}</strong> là quẻ ${queHo.info.han}`);
+    }
+
+    if (coHaoDong && queChinh) {
+      if (queChinh.han.includes("Hung")) {
+        itemsXau.push(`Quẻ chính <strong>${queChinh.ten}</strong> ${queChinh.chuHan ? `(${queChinh.chuHan})` : ""} thuộc quẻ ${queChinh.han}`);
+      }
+    }
+
+    if (diemNoiTai < 0) {
+      itemsXau.push(`Nội tại dãy số có tương khắc (${countKhacInner}) nhiều hơn tương sinh (${countSinhInner})`);
     }
 
     if (luckyPairsFound.length > 0) {
@@ -1294,7 +1310,7 @@
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 14px; font-size: 13.5px; color: #374151;">
               <div>• <strong>1</strong> Là Quẻ Khảm Thuộc Thủy</div>
               <div>• <strong>2</strong> Là Quẻ Cấn Thuộc Thổ</div>
-              <div>• <strong>5</strong> Trung Cung Thuộc thổ</div>
+              <div>• <strong>5</strong> Trung Cung Thuộc Thổ</div>
               <div>• <strong>8</strong> Là Quẻ Khôn Thuộc Thổ</div>
               <div>• <strong>6</strong> Là Quẻ Càn Thuộc Kim</div>
               <div>• <strong>7</strong> Là Quẻ Đoài Thuộc Kim</div>

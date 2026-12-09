@@ -93,7 +93,7 @@
     'Mộc': '#16A34A',      // Xanh lá chuẩn Ảnh 3 (Tân Mão, Kỷ Mão)
     'Hỏa': '#DC2626',      // Đỏ tươi chuẩn Ảnh 3 (Tân Tỵ, Bính Ngọ)
     'Thổ': '#D97706',      // Nâu vàng / Cam đất chuẩn Ảnh 3 (Tân Mùi, Bính Thìn, Kỷ Sửu)
-    'Kim': '#78909C',      // Xám bạc chuẩn Ảnh 3 (Bính Thân)
+    'Kim': '#475569',      // Xám đậm chuẩn (dễ đọc trên nền trắng)
     'Thủy': '#0284C7'      // Xanh lam chuẩn Ảnh 3 (Kỷ Hợi)
   };
 
@@ -105,7 +105,7 @@
     'Câu Trận': '#D97706',   // Màu vàng cam đất giống hệt Đằng Xà
     'Câu Trấn': '#D97706',   // Màu vàng cam đất giống hệt Đằng Xà
     'Đằng Xà': '#D97706',    // Nâu cam
-    'Bạch Hổ': '#78909C',    // Xám bạc
+    'Bạch Hổ': '#475569',    // Xám đậm dễ đọc trên nền trắng
     'Huyền Vũ': '#111111'    // Đen
   };
 
@@ -1229,7 +1229,7 @@
                 <th style="width: 8%;">Thế Ứng</th>
                 <th style="width: 13%;">Lục Thân</th>
                 <th style="width: 13%;">Lục Thú</th>
-                <th style="width: 13%;">Lục Thần</th>
+                <th style="width: 13%;">Vòng Tràng Sinh</th>
                 <th style="width: 12%;">Không Vong</th>
                 <th style="width: 17%;">Phục Thần</th>
               </tr>
@@ -1253,7 +1253,7 @@
                 <th style="width: 8%;">Thế Ứng</th>
                 <th style="width: 13%;">Lục Thân</th>
                 <th style="width: 13%;">Lục Thú</th>
-                <th style="width: 13%;">Lục Thần</th>
+                <th style="width: 13%;">Vòng Tràng Sinh</th>
                 <th style="width: 12%;">Không Vong</th>
                 <th style="width: 17%;">Phục Thần</th>
               </tr>

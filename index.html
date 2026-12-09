@@ -161,17 +161,12 @@
       background: #FFFFFF !important;
     }
   </style>
+  <link rel="stylesheet" href="css/mobile.css?v=20261209_clean_v5" media="(max-width: 900px)">
   <script>
     (function () {
-      var ua = navigator.userAgent || '';
-      var isDesktop = /Windows NT|Macintosh|X11|Linux x86/i.test(ua);
-      var isRealMobile = !isDesktop && (/Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || ('ontouchstart' in window && screen.width <= 900));
-      if (isRealMobile) {
+      var w = document.documentElement.clientWidth || window.innerWidth || 1240;
+      if (w <= 900) {
         document.documentElement.classList.add('is-mobile-device');
-        var l = document.createElement('link');
-        l.rel = 'stylesheet';
-        l.href = 'css/mobile.css?v=20261209_clean_v4';
-        document.head.appendChild(l);
       } else {
         document.documentElement.classList.add('is-desktop-pc');
       }
@@ -220,11 +215,10 @@
         html.style.overflowY = 'auto';
         body.style.overflowY = 'auto';
 
-        var ua = navigator.userAgent || '';
-        var isRealMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) && !/Windows NT|Macintosh|X11/i.test(ua);
-
-        if (isRealMobile && clientWidth > 0 && clientWidth <= 900) {
-          // CHẾ ĐỘ MOBILE ĐIỆN THOẠI: Kích hoạt giao diện Responsive CSS native, không ép zoom PC
+        if (clientWidth > 0 && clientWidth <= 900) {
+          html.classList.add('is-mobile-device');
+          html.classList.remove('is-desktop-pc');
+          // CHẾ ĐỘ MOBILE / MÀN HÌNH NHỎ (<= 900px): Kích hoạt giao diện Responsive CSS native, không ép zoom PC
           html.style.overflowX = 'hidden';
           body.style.overflowX = 'hidden';
           body.style.width = '100%';
@@ -236,7 +230,9 @@
             overlays[i].style.zoom = '1';
           }
         } else if (clientWidth < baseWidth) {
-          // CHẾ ĐỘ PC / MÁY TÍNH THU NHỎ CỬA SỔ: Giữ nguyên 100% tỷ lệ chuẩn PC
+          html.classList.add('is-desktop-pc');
+          html.classList.remove('is-mobile-device');
+          // CHẾ ĐỘ PC / MÁY TÍNH THU NHỎ CỬA SỔ (901px..1239px): Giữ nguyên 100% tỷ lệ chuẩn PC
           var scale = clientWidth / baseWidth;
           html.style.overflowX = 'hidden';
           body.style.overflowX = 'hidden';
@@ -250,6 +246,8 @@
             overlays[i].style.zoom = invZoom;
           }
         } else {
+          html.classList.add('is-desktop-pc');
+          html.classList.remove('is-mobile-device');
           // CHẾ ĐỘ PC ĐẦY ĐỦ (>= 1240px): Giữ nguyên 100% tỷ lệ chuẩn PC
           html.style.overflowX = 'hidden';
           body.style.overflowX = 'hidden';
@@ -304,7 +302,7 @@
       <div class="top-bar-left">
         <span class="top-slogan">✦ TRI THỨC CỔ XƯA - ỨNG DỤNG HIỆN ĐẠI ✦</span>
         <div class="top-hotline">
-          <img src="assets/icon_phone.png" alt="Phone">
+          <i class="fa-solid fa-phone" aria-hidden="true" style="font-size: 13px; color: #FFF;"></i>
           <span>Hotline/Zalo: 0705806666</span>
         </div>
       </div>
@@ -324,7 +322,7 @@
         <div class="brand-text">
           <span class="brand-badge">DIỄN ĐÀN</span>
           <h1 class="brand-title">THUẬT SỐ HUYỀN HỌC</h1>
-          <span class="brand-subtitle">http://www.thuatsohuyenhoc.com.vn</span>
+          <span class="brand-subtitle">https://thuatsohuyenhoc.com.vn</span>
         </div>
       </div>
 
@@ -502,7 +500,7 @@
       </ul>
 
       <div class="nav-search">
-        <input type="text" placeholder="Tìm kiếm kiến thức..." class="nav-search-input" id="search-input">
+        <input type="text" placeholder="Tìm kiếm kiến thức..." class="nav-search-input" id="search-input" aria-label="Tìm kiếm kiến thức">
         <button type="button" class="nav-search-btn" id="btn-search">Tìm</button>
       </div>
     </div>
@@ -574,11 +572,11 @@
                         placeholder="Group FB Tử Vi Việt Nam" value="Nguyễn Văn An">
                       <div class="radio-group" style="margin-left: 8px;">
                         <label class="radio-item">
-                          <input type="radio" name="gender" value="nam" checked>
+                          <input type="radio" name="gender" value="nam" checked aria-label="Giới tính Nam">
                           <span>Nam</span>
                         </label>
                         <label class="radio-item">
-                          <input type="radio" name="gender" value="nu">
+                          <input type="radio" name="gender" value="nu" aria-label="Giới tính Nữ">
                           <span>Nữ</span>
                         </label>
                       </div>
@@ -589,11 +587,11 @@
                     <div class="form-field-row">
                       <div class="radio-group">
                         <label class="radio-item">
-                          <input type="radio" name="calendar_type" value="duong" checked>
+                          <input type="radio" name="calendar_type" value="duong" checked aria-label="Dương lịch">
                           <span>Dương lịch</span>
                         </label>
                         <label class="radio-item">
-                          <input type="radio" name="calendar_type" value="am">
+                          <input type="radio" name="calendar_type" value="am" aria-label="Âm lịch">
                           <span>Âm lịch</span>
                         </label>
                       </div>
@@ -684,7 +682,7 @@
                       <label for="select-lunar-can" class="form-label">Năm sinh:</label>
                       <div class="form-field-row select-inline-group">
                         <select id="select-lunar-can" class="form-select sel-can" title="Thiên Can"></select>
-                        <select id="select-lunar-chi" class="form-select sel-chi" title="Địa Chi"></select>
+                        <select id="select-lunar-chi" class="form-select sel-chi" title="Địa Chi" aria-label="Địa Chi năm sinh âm lịch"></select>
                       </div>
 
                       <label for="select-lunar-month" class="form-label">Tháng:</label>
@@ -692,7 +690,7 @@
                         <select id="select-lunar-month" class="form-select sel-lunar-month"
                           title="Tháng âm lịch"></select>
                         <label class="checkbox-item" style="margin-left: 10px;" title="Tháng nhuận âm lịch">
-                          <input type="checkbox" id="check-lunar-leap">
+                          <input type="checkbox" id="check-lunar-leap" aria-label="Tháng nhuận âm lịch">
                           <span>Tháng nhuận</span>
                         </label>
                       </div>
@@ -710,7 +708,7 @@
                       <div></div>
                       <div class="form-field-row">
                         <label class="checkbox-item" title="Đánh dấu nếu đương số trên 60 tuổi">
-                          <input type="checkbox" id="check-over-60">
+                          <input type="checkbox" id="check-over-60" aria-label="Trên 60 tuổi">
                           <span>Lớn hơn 60 tuổi ?</span>
                         </label>
                       </div>
@@ -732,11 +730,11 @@
                     <div class="form-field-row">
                       <div class="radio-group">
                         <label class="radio-item">
-                          <input type="radio" name="export_type" value="color" checked>
+                          <input type="radio" name="export_type" value="color" checked aria-label="Xuất ảnh màu">
                           <span>Ảnh màu</span>
                         </label>
                         <label class="radio-item">
-                          <input type="radio" name="export_type" value="bw">
+                          <input type="radio" name="export_type" value="bw" aria-label="Xuất ảnh đen trắng">
                           <span>Đen trắng</span>
                         </label>
                       </div>
@@ -1259,15 +1257,15 @@
               <div class="lvs-picker-topbar">
                 <div class="lvs-radio-group">
                   <label class="lvs-radio-label">
-                    <input type="radio" name="loaiLichMain" value="duong" checked onchange="xuLyChonNgayMain()">
+                    <input type="radio" name="loaiLichMain" value="duong" checked onchange="xuLyChonNgayMain()" aria-label="Dương lịch">
                     <span>Dương lịch</span>
                   </label>
                   <label class="lvs-radio-label">
-                    <input type="radio" name="loaiLichMain" value="am" onchange="xuLyChonNgayMain()">
+                    <input type="radio" name="loaiLichMain" value="am" onchange="xuLyChonNgayMain()" aria-label="Âm lịch">
                     <span>Âm lịch</span>
                   </label>
                   <label id="lvs-nhuan-wrap" class="lvs-radio-label" style="display:none; color:#7A1414; font-weight:700;">
-                    <input type="checkbox" id="main-chkNhuan" onchange="xuLyChonNgayMain()">
+                    <input type="checkbox" id="main-chkNhuan" onchange="xuLyChonNgayMain()" aria-label="Tháng nhuận Lịch Vạn Sự">
                     <span>Nhuận</span>
                   </label>
                 </div>
@@ -1291,7 +1289,7 @@
                     </svg>
                     Ngày
                   </span>
-                  <select id="main-selNgay" class="lvs-select" onchange="xuLyChonNgayMain()"></select>
+                  <select id="main-selNgay" class="lvs-select" onchange="xuLyChonNgayMain()" aria-label="Chọn ngày Lịch Vạn Sự"></select>
                   <span id="lvs-picker-sub-ngay" class="lvs-pill-sublabel">(Tháng 9)</span>
                 </div>
 
@@ -1307,7 +1305,7 @@
                     </svg>
                     Tháng
                   </span>
-                  <select id="main-selThang" class="lvs-select" onchange="xuLyChonNgayMain()"></select>
+                  <select id="main-selThang" class="lvs-select" onchange="xuLyChonNgayMain()" aria-label="Chọn tháng Lịch Vạn Sự"></select>
                   <span id="lvs-picker-sub-thang" class="lvs-pill-sublabel">(Năm 2026)</span>
                 </div>
 
@@ -1323,7 +1321,7 @@
                     </svg>
                     Năm
                   </span>
-                  <select id="main-selNam" class="lvs-select" onchange="xuLyChonNgayMain()"></select>
+                  <select id="main-selNam" class="lvs-select" onchange="xuLyChonNgayMain()" aria-label="Chọn năm Lịch Vạn Sự"></select>
                   <span id="lvs-picker-sub-nam" class="lvs-pill-sublabel">(Bính Ngọ)</span>
                 </div>
 
@@ -1651,7 +1649,7 @@
                       <path d="M3 21h18M5 21V11l7-4 7 4v10M9 21v-6h6v6M12 3v4"></path>
                     </svg>
                   </span>
-                  Nhị Thập
+                  <span>Nhị Thập Bát Tú</span>
                 </div>
                 <div class="lvs-content-cell">
                   <div class="lvs-content-inner" id="main-txt-nhi-thap">
@@ -1832,7 +1830,7 @@
                   Ngày 27/8 Âm lịch (07/10/2026) là ngày Hoàng Đạo - Thanh Long, cát lành và thuận lợi cho việc xuất
                   hành, giao dịch, mưu sự và tế tự. Nên ưu tiên: Làm gì cũng được: TB. Tránh / kiêng cữ: Giờ đoản mệnh.
                   Giờ tốt trong ngày là Tý, Sửu, Thìn, Tị, Mùi, Tuất. Các tuổi kỵ: Thân (Canh Thân, Bính Thân). Cần lưu
-                  ý hướng Tam Sát, kiêng các việc phạm tuổi, phạm ngày và tránh động công lớn.
+                  ý hướng Tam Sát, kiêng các việc phạm tuổi, phạm ngày và tránh động thổ, khởi công lớn.
                 </div>
 
                 <!-- Hoa sen góc phải -->
@@ -1880,15 +1878,15 @@
                 <div class="lad-modal-select-grid">
                   <div class="lad-modal-field">
                     <label>Ngày:</label>
-                    <select id="lad-sel-day"></select>
+                    <select id="lad-sel-day" aria-label="Chọn ngày đổi lịch âm dương"></select>
                   </div>
                   <div class="lad-modal-field">
                     <label>Tháng:</label>
-                    <select id="lad-sel-month"></select>
+                    <select id="lad-sel-month" aria-label="Chọn tháng đổi lịch âm dương"></select>
                   </div>
                   <div class="lad-modal-field">
                     <label>Năm:</label>
-                    <select id="lad-sel-year"></select>
+                    <select id="lad-sel-year" aria-label="Chọn năm đổi lịch âm dương"></select>
                   </div>
                 </div>
                 <div class="lad-modal-actions">
@@ -1951,8 +1949,8 @@
                   title="Tháng sau">▶</button>
               </div>
               <div class="lt-header-right">
-                <select id="lt-sel-month" class="lt-header-select"></select>
-                <select id="lt-sel-year" class="lt-header-select"></select>
+                <select id="lt-sel-month" class="lt-header-select" aria-label="Chọn tháng lịch tháng"></select>
+                <select id="lt-sel-year" class="lt-header-select" aria-label="Chọn năm lịch tháng"></select>
                 <button type="button" class="lt-btn-view" onclick="window.xuLyChonThangNamDropdown()">Xem</button>
                 <button type="button" class="lt-btn-current" onclick="window.veThangHienTaiLichThang()">Về tháng
                   này</button>
@@ -2005,10 +2003,10 @@
                     <label class="tutru-field-label">Giới tính:</label>
                     <div class="tutru-radio-group">
                       <label class="tutru-radio-item">
-                        <input type="radio" name="tt_gioitinh" value="1" checked> <span>Nam</span>
+                        <input type="radio" name="tt_gioitinh" value="1" checked aria-label="Giới tính Nam Tứ Trụ"> <span>Nam</span>
                       </label>
                       <label class="tutru-radio-item">
-                        <input type="radio" name="tt_gioitinh" value="0"> <span>Nữ</span>
+                        <input type="radio" name="tt_gioitinh" value="0" aria-label="Giới tính Nữ Tứ Trụ"> <span>Nữ</span>
                       </label>
                     </div>
                   </div>
@@ -2018,13 +2016,13 @@
                     <label class="tutru-field-label">Loại lịch:</label>
                     <div class="tutru-radio-group">
                       <label class="tutru-radio-item">
-                        <input type="radio" name="tt_loailich" value="1" checked> <span>Dương lịch</span>
+                        <input type="radio" name="tt_loailich" value="1" checked aria-label="Dương lịch Tứ Trụ"> <span>Dương lịch</span>
                       </label>
                       <label class="tutru-radio-item">
-                        <input type="radio" name="tt_loailich" value="0"> <span>Âm lịch</span>
+                        <input type="radio" name="tt_loailich" value="0" aria-label="Âm lịch Tứ Trụ"> <span>Âm lịch</span>
                       </label>
                       <label id="tt-nhuan-wrap" class="tutru-radio-item" style="display:none; color:#7A1414; font-weight:700;">
-                        <input type="checkbox" id="tt-nhuan"> <span>Tháng nhuận</span>
+                        <input type="checkbox" id="tt-nhuan" aria-label="Tháng nhuận Tứ Trụ"> <span>Tháng nhuận</span>
                       </label>
                     </div>
                   </div>
@@ -2036,9 +2034,9 @@
                   <div class="tutru-field-group">
                     <label class="tutru-field-label">Ngày sinh:</label>
                     <div class="tutru-datetime-row">
-                      <select id="tt-ngay" class="tutru-select" title="Ngày sinh"></select>
-                      <select id="tt-thang" class="tutru-select" title="Tháng sinh"></select>
-                      <select id="tt-nam" class="tutru-select" title="Năm sinh"></select>
+                      <select id="tt-ngay" class="tutru-select" title="Ngày sinh" aria-label="Ngày sinh Tứ Trụ"></select>
+                      <select id="tt-thang" class="tutru-select" title="Tháng sinh" aria-label="Tháng sinh Tứ Trụ"></select>
+                      <select id="tt-nam" class="tutru-select" title="Năm sinh" aria-label="Năm sinh Tứ Trụ"></select>
                     </div>
                   </div>
 
@@ -2046,8 +2044,8 @@
                   <div class="tutru-field-group">
                     <label class="tutru-field-label">Giờ sinh:</label>
                     <div class="tutru-time-row">
-                      <select id="tt-gio" class="tutru-select" title="Giờ sinh"></select>
-                      <select id="tt-phut" class="tutru-select" title="Phút sinh"></select>
+                      <select id="tt-gio" class="tutru-select" title="Giờ sinh" aria-label="Giờ sinh Tứ Trụ"></select>
+                      <select id="tt-phut" class="tutru-select" title="Phút sinh" aria-label="Phút sinh Tứ Trụ"></select>
                     </div>
                   </div>
                 </div>
@@ -2191,7 +2189,7 @@
           <section class="lich-section-card" id="kinhdich">
             <div class="lich-section-header">
               <span class="lich-header-badge">✦ BÁT QUÁI HUYỀN CƠ ✦</span>
-              <h2 class="lich-section-title">KINH DỊCH &amp; BỐI DỊCH MAI HOA LỤC HÀO</h2>
+              <h2 class="lich-section-title">KINH DỊCH &amp; BÓI DỊCH MAI HOA LỤC HÀO</h2>
               <p class="lich-section-subtitle">Phương pháp lấy quẻ Mai Hoa, Lục Hào, Ngẫu Nhiên, Gieo Tiền Cổ &amp; Đồ
                 Bản Trang Dịch Quái Chính Tông</p>
             </div>
@@ -2251,7 +2249,7 @@
                         <select id="kd-dungthan-select"
                           style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #D8CCB7; font-weight: 700; color: #7A1414; background: #FFF;">
                           <option value="1">1. Phụ Mẫu (Cha mẹ, sếp, nhà đất, giấy tờ, thi cử, đơn từ)</option>
-                          <option value="2">2. Huynh Đệ (Anh em, bạn bè, đối tượng cạnh tranh, mai phục)</option>
+                          <option value="2">2. Huynh Đệ (Anh em, bạn bè, đồng nghiệp, đối tác cạnh tranh)</option>
                           <option value="3">3. Tử Tôn (Con cháu, phúc đức, giải hạn, y dược, tâm linh)</option>
                           <option value="4">4. Thê Tài (Vợ, người yêu, tiền tài, của cải, hàng hóa)</option>
                           <option value="5" selected>5. Quan Quỷ (Công danh, chức quyền, thăng chức, việc quan sự)
@@ -2266,14 +2264,14 @@
                           <label
                             style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer;">
                             <input type="radio" name="kd-cach-tinhtoan" id="kd-theo-tietkhi" value="1" checked
-                              style="accent-color: #7A1414;" />
+                              style="accent-color: #7A1414;"  aria-label="Tính theo Tiết Khí" />
                             <strong>Theo tiết khí</strong> <span style="font-size: 11px; color: #7A1414;">(Khuyên
                               dùng)</span>
                           </label>
                           <label
                             style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer;">
                             <input type="radio" name="kd-cach-tinhtoan" id="kd-theo-licham" value="0"
-                              style="accent-color: #7A1414;" />
+                              style="accent-color: #7A1414;"  aria-label="Tính theo Lịch Âm" />
                             <span>Theo lịch âm</span>
                           </label>
                         </div>
@@ -2328,13 +2326,13 @@
                         <label
                           style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #7A1414; cursor: pointer;">
                           <input type="radio" name="maihoa-cal-type" id="maihoa-type-duong" value="duong" checked
-                            style="accent-color: #7A1414;" />
+                            style="accent-color: #7A1414;"  aria-label="Lập quẻ Mai Hoa theo Dương Lịch" />
                           Dương lịch
                         </label>
                         <label
                           style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #7A1414; cursor: pointer;">
                           <input type="radio" name="maihoa-cal-type" id="maihoa-type-am" value="am"
-                            style="accent-color: #7A1414;" />
+                            style="accent-color: #7A1414;"  aria-label="Lập quẻ Mai Hoa theo Âm Lịch" />
                           Âm lịch
                         </label>
                       </div>
@@ -2351,31 +2349,31 @@
                             <label
                               style="display: block; font-size: 11px; color: #6B5E52; margin-bottom: 3px;">Năm:</label>
                             <select id="maihoa-nam-duong"
-                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;"></select>
+                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;" aria-label="Năm dương lịch Mai Hoa"></select>
                           </div>
                           <div>
                             <label
                               style="display: block; font-size: 11px; color: #6B5E52; margin-bottom: 3px;">Tháng:</label>
                             <select id="maihoa-thang-duong"
-                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;"></select>
+                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;" aria-label="Tháng dương lịch Mai Hoa"></select>
                           </div>
                           <div>
                             <label
                               style="display: block; font-size: 11px; color: #6B5E52; margin-bottom: 3px;">Ngày:</label>
                             <select id="maihoa-ngay-duong"
-                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;"></select>
+                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;" aria-label="Ngày dương lịch Mai Hoa"></select>
                           </div>
                           <div>
                             <label
                               style="display: block; font-size: 11px; color: #6B5E52; margin-bottom: 3px;">Giờ:</label>
                             <select id="maihoa-gio-duong"
-                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;"></select>
+                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;" aria-label="Giờ dương lịch Mai Hoa"></select>
                           </div>
                           <div>
                             <label
                               style="display: block; font-size: 11px; color: #6B5E52; margin-bottom: 3px;">Phút:</label>
                             <select id="maihoa-phut-duong"
-                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;"></select>
+                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;" aria-label="Phút dương lịch Mai Hoa"></select>
                           </div>
                         </div>
                       </div>
@@ -2392,7 +2390,7 @@
                             <label style="display: block; font-size: 11px; color: #6B5E52; margin-bottom: 3px;">Can
                               Năm:</label>
                             <select id="maihoa-can-nam-am"
-                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;">
+                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;" aria-label="Thiên Can năm âm lịch Mai Hoa">
                               <option value="Giáp">Giáp</option>
                               <option value="Ất">Ất</option>
                               <option value="Bính">Bính</option>
@@ -2409,7 +2407,7 @@
                             <label style="display: block; font-size: 11px; color: #6B5E52; margin-bottom: 3px;">Chi
                               Năm:</label>
                             <select id="maihoa-chi-nam-am"
-                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;">
+                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;" aria-label="Địa Chi năm âm lịch Mai Hoa">
                               <option value="Tý">Tý</option>
                               <option value="Sửu">Sửu</option>
                               <option value="Dần">Dần</option>
@@ -2428,7 +2426,7 @@
                             <label style="display: block; font-size: 11px; color: #6B5E52; margin-bottom: 3px;">Tháng
                               Âm:</label>
                             <select id="maihoa-thang-am"
-                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;">
+                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;" aria-label="Tháng âm lịch Mai Hoa">
                               <option value="1">Giêng (01)</option>
                               <option value="2">Hai (02)</option>
                               <option value="3">Ba (03)</option>
@@ -2447,13 +2445,13 @@
                             <label style="display: block; font-size: 11px; color: #6B5E52; margin-bottom: 3px;">Ngày Âm
                               (01-30):</label>
                             <select id="maihoa-ngay-am"
-                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;"></select>
+                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;" aria-label="Ngày âm lịch Mai Hoa"></select>
                           </div>
                           <div>
                             <label style="display: block; font-size: 11px; color: #6B5E52; margin-bottom: 3px;">Giờ
                               Âm:</label>
                             <select id="maihoa-chi-gio-am"
-                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;">
+                              style="width: 100%; padding: 7px 8px; border: 1px solid #D8CCB7; border-radius: 6px; font-weight: 700;" aria-label="Giờ âm lịch Mai Hoa">
                               <option value="Tý">Tý (23h - 01h)</option>
                               <option value="Sửu">Sửu (01h - 03h)</option>
                               <option value="Dần">Dần (03h - 05h)</option>
@@ -2495,19 +2493,19 @@
                             <label style="display: block; font-size: 11px; color: #6B5E52; margin-bottom: 3px;">Số 1
                               (Thượng Quái):</label>
                             <input type="number" id="maihoa-num-1" min="1" max="999" value="1"
-                              style="width: 100%; padding: 6px 10px; border: 1px solid #D8CCB7; border-radius: 6px; text-align: center; font-weight: 700;" />
+                              style="width: 100%; padding: 6px 10px; border: 1px solid #D8CCB7; border-radius: 6px; text-align: center; font-weight: 700;"  aria-label="Số thứ nhất tâm khởi" />
                           </div>
                           <div>
                             <label style="display: block; font-size: 11px; color: #6B5E52; margin-bottom: 3px;">Số 2 (Hạ
                               Quái):</label>
                             <input type="number" id="maihoa-num-2" min="1" max="999" value="4"
-                              style="width: 100%; padding: 6px 10px; border: 1px solid #D8CCB7; border-radius: 6px; text-align: center; font-weight: 700;" />
+                              style="width: 100%; padding: 6px 10px; border: 1px solid #D8CCB7; border-radius: 6px; text-align: center; font-weight: 700;"  aria-label="Số thứ hai tâm khởi" />
                           </div>
                           <div>
                             <label style="display: block; font-size: 11px; color: #6B5E52; margin-bottom: 3px;">Số 3
                               (Hào Động):</label>
                             <input type="number" id="maihoa-num-3" min="1" max="999" value="2"
-                              style="width: 100%; padding: 6px 10px; border: 1px solid #D8CCB7; border-radius: 6px; text-align: center; font-weight: 700;" />
+                              style="width: 100%; padding: 6px 10px; border: 1px solid #D8CCB7; border-radius: 6px; text-align: center; font-weight: 700;"  aria-label="Số thứ ba tâm khởi" />
                           </div>
                         </div>
                         <button type="button" id="btn-random-maihoa-numbers"
@@ -2553,15 +2551,15 @@
                             <span style="font-weight: 700; width: 100px; color: #2C241E;">Hào 6:</span>
                             <div style="display: flex; align-items: center; gap: 16px;">
                               <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
-                                <input type="radio" name="hao_6" value="1" /> Dương
+                                <input type="radio" name="hao_6" value="1"  aria-label="Hào 6 Dương" /> Dương
                               </label>
                               <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
-                                <input type="radio" name="hao_6" value="0" checked /> Âm
+                                <input type="radio" name="hao_6" value="0" checked  aria-label="Hào 6 Âm" /> Âm
                               </label>
                               <label
                                 style="cursor: pointer; display: flex; align-items: center; gap: 4px; color: #D81E05; font-weight: 700; margin-left: 8px;">
                                 <input type="checkbox" name="Bien6" id="Bien6" value="1"
-                                  style="accent-color: #D81E05;" /> Động
+                                  style="accent-color: #D81E05;"  aria-label="Hào 6 động" /> Động
                               </label>
                             </div>
                           </div>
@@ -2572,15 +2570,15 @@
                             <span style="font-weight: 700; width: 100px; color: #2C241E;">Hào 5:</span>
                             <div style="display: flex; align-items: center; gap: 16px;">
                               <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
-                                <input type="radio" name="hao_5" value="1" checked /> Dương
+                                <input type="radio" name="hao_5" value="1" checked  aria-label="Hào 5 Dương" /> Dương
                               </label>
                               <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
-                                <input type="radio" name="hao_5" value="0" /> Âm
+                                <input type="radio" name="hao_5" value="0"  aria-label="Hào 5 Âm" /> Âm
                               </label>
                               <label
                                 style="cursor: pointer; display: flex; align-items: center; gap: 4px; color: #D81E05; font-weight: 700; margin-left: 8px;">
                                 <input type="checkbox" name="Bien5" id="Bien5" value="1" checked
-                                  style="accent-color: #D81E05;" /> Động
+                                  style="accent-color: #D81E05;"  aria-label="Hào 5 động" /> Động
                               </label>
                             </div>
                           </div>
@@ -2591,15 +2589,15 @@
                             <span style="font-weight: 700; width: 100px; color: #2C241E;">Hào 4:</span>
                             <div style="display: flex; align-items: center; gap: 16px;">
                               <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
-                                <input type="radio" name="hao_4" value="1" /> Dương
+                                <input type="radio" name="hao_4" value="1"  aria-label="Hào 4 Dương" /> Dương
                               </label>
                               <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
-                                <input type="radio" name="hao_4" value="0" checked /> Âm
+                                <input type="radio" name="hao_4" value="0" checked  aria-label="Hào 4 Âm" /> Âm
                               </label>
                               <label
                                 style="cursor: pointer; display: flex; align-items: center; gap: 4px; color: #D81E05; font-weight: 700; margin-left: 8px;">
                                 <input type="checkbox" name="Bien4" id="Bien4" value="1"
-                                  style="accent-color: #D81E05;" /> Động
+                                  style="accent-color: #D81E05;"  aria-label="Hào 4 động" /> Động
                               </label>
                             </div>
                           </div>
@@ -2610,15 +2608,15 @@
                             <span style="font-weight: 700; width: 100px; color: #2C241E;">Hào 3:</span>
                             <div style="display: flex; align-items: center; gap: 16px;">
                               <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
-                                <input type="radio" name="hao_3" value="1" checked /> Dương
+                                <input type="radio" name="hao_3" value="1" checked  aria-label="Hào 3 Dương" /> Dương
                               </label>
                               <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
-                                <input type="radio" name="hao_3" value="0" /> Âm
+                                <input type="radio" name="hao_3" value="0"  aria-label="Hào 3 Âm" /> Âm
                               </label>
                               <label
                                 style="cursor: pointer; display: flex; align-items: center; gap: 4px; color: #D81E05; font-weight: 700; margin-left: 8px;">
                                 <input type="checkbox" name="Bien3" id="Bien3" value="1"
-                                  style="accent-color: #D81E05;" /> Động
+                                  style="accent-color: #D81E05;"  aria-label="Hào 3 động" /> Động
                               </label>
                             </div>
                           </div>
@@ -2629,15 +2627,15 @@
                             <span style="font-weight: 700; width: 100px; color: #2C241E;">Hào 2:</span>
                             <div style="display: flex; align-items: center; gap: 16px;">
                               <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
-                                <input type="radio" name="hao_2" value="1" /> Dương
+                                <input type="radio" name="hao_2" value="1"  aria-label="Hào 2 Dương" /> Dương
                               </label>
                               <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
-                                <input type="radio" name="hao_2" value="0" checked /> Âm
+                                <input type="radio" name="hao_2" value="0" checked  aria-label="Hào 2 Âm" /> Âm
                               </label>
                               <label
                                 style="cursor: pointer; display: flex; align-items: center; gap: 4px; color: #D81E05; font-weight: 700; margin-left: 8px;">
                                 <input type="checkbox" name="Bien2" id="Bien2" value="1"
-                                  style="accent-color: #D81E05;" /> Động
+                                  style="accent-color: #D81E05;"  aria-label="Hào 2 động" /> Động
                               </label>
                             </div>
                           </div>
@@ -2648,15 +2646,15 @@
                             <span style="font-weight: 700; width: 100px; color: #2C241E;">Hào 1:</span>
                             <div style="display: flex; align-items: center; gap: 16px;">
                               <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
-                                <input type="radio" name="hao_1" value="1" checked /> Dương
+                                <input type="radio" name="hao_1" value="1" checked  aria-label="Hào 1 Dương" /> Dương
                               </label>
                               <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
-                                <input type="radio" name="hao_1" value="0" /> Âm
+                                <input type="radio" name="hao_1" value="0"  aria-label="Hào 1 Âm" /> Âm
                               </label>
                               <label
                                 style="cursor: pointer; display: flex; align-items: center; gap: 4px; color: #D81E05; font-weight: 700; margin-left: 8px;">
                                 <input type="checkbox" name="Bien1" id="Bien1" value="1"
-                                  style="accent-color: #D81E05;" /> Động
+                                  style="accent-color: #D81E05;"  aria-label="Hào 1 động" /> Động
                               </label>
                             </div>
                           </div>
@@ -2700,7 +2698,7 @@
                           Quẻ:</span>
                         <div style="display: flex; gap: 10px; flex-wrap: wrap; flex: 1; justify-content: flex-end;">
                           <select id="luchao-64-select"
-                            style="min-width: 200px; padding: 6px 10px; border: 1px solid #D8CCB7; border-radius: 6px; font-size: 12px; font-weight: 700; color: #7A1414;">
+                            style="min-width: 200px; padding: 6px 10px; border: 1px solid #D8CCB7; border-radius: 6px; font-size: 12px; font-weight: 700; color: #7A1414;" aria-label="Chọn tên quẻ trong 64 quẻ">
                             <!-- JS sẽ điền danh sách 64 quẻ -->
                           </select>
                         </div>
@@ -3090,11 +3088,11 @@
                       <label class="boisim-field-label">Giới tính:</label>
                       <div class="boisim-gender-toggle">
                         <label class="boisim-gender-label">
-                          <input type="radio" name="boisim-gender" id="boisim-gender-nam" value="nam" checked>
+                          <input type="radio" name="boisim-gender" id="boisim-gender-nam" value="nam" checked aria-label="Giới tính Nam xem bói sim">
                           <span>Nam</span>
                         </label>
                         <label class="boisim-gender-label">
-                          <input type="radio" name="boisim-gender" id="boisim-gender-nu" value="nu">
+                          <input type="radio" name="boisim-gender" id="boisim-gender-nu" value="nu" aria-label="Giới tính Nữ xem bói sim">
                           <span>Nữ</span>
                         </label>
                       </div>
@@ -3148,7 +3146,7 @@
                       <label class="boisim-field-label" for="boisim-sel-goiy">Gợi ý xem sim:</label>
                       <select id="boisim-sel-goiy" class="boisim-select" style="font-weight: 700; color: #7A1414;">
                         <option value="1">1. Phụ Mẫu (Cha mẹ, sếp, nhà đất, giấy tờ, thi cử, đơn từ)</option>
-                        <option value="2" selected>2. Huynh Đệ (Anh em, bạn bè, đối tượng cạnh tranh, mai phục)</option>
+                        <option value="2" selected>2. Huynh Đệ (Anh em, bạn bè, đồng nghiệp, đối tác cạnh tranh)</option>
                         <option value="3">3. Tử Tôn (Con cháu, phúc đức, giải hạn, y dược, tâm linh)</option>
                         <option value="4">4. Thê Tài (Vợ, người yêu, tiền tài, của cải, hàng hóa)</option>
                         <option value="5">5. Quan Quỷ (Công danh, chức quyền, thăng chức, việc quan sự)</option>
@@ -3179,15 +3177,12 @@
 
         <!-- WIDGET 1: TỬ VI -->
         <div class="sidebar-widget">
-          <div class="widget-header-banner widget-header-marquee" title="Tử Vi">
-            <div class="marquee-ltr-track">
-              <h3 class="widget-header-text" style="margin: 0;"><a
-                  href="XEM TỬ VI & XÔNG ĐẤT ĐẦU NĂM/index.html#tu-vi-dau-nam"
-                  style="color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;"><span
-                    style="color: #DFBA73; font-size: 11px;">✦</span> <span>BẤM</span> <i
-                    class="fa-solid fa-arrow-right" style="color: #DFBA73; margin: 0 4px; font-size: 13px;"></i>
-                  <span>TỬ VI</span> <span style="color: #DFBA73; font-size: 11px;">✦</span></a></h3>
-            </div>
+          <div class="widget-header-banner" title="Tử Vi">
+            <h3 class="widget-header-text" style="margin: 0;"><a
+                href="XEM TỬ VI & XÔNG ĐẤT ĐẦU NĂM/index.html#tu-vi-dau-nam"
+                style="color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;"><span>BẤM</span> <i
+                  class="fa-solid fa-arrow-right" style="color: #DFBA73; margin: 0 4px; font-size: 13px;"></i>
+                <span>TỬ VI</span></a></h3>
           </div>
           <ul class="widget-menu-list">
             <li class="widget-menu-item">
@@ -3416,7 +3411,7 @@
     </div>
 
     <div class="container footer-bottom">
-      <p>© 2026 Bản quyền thuộc về THUẬT SỐ HUYỀN HỌC (http://www.thuatsohuyenhoc.com.vn). Mọi quyền được bảo lưu.</p>
+      <p>© 2026 Bản quyền thuộc về THUẬT SỐ HUYỀN HỌC (https://thuatsohuyenhoc.com.vn). Mọi quyền được bảo lưu.</p>
     </div>
   </footer>
 
@@ -3607,7 +3602,7 @@
 
   <!-- VÙNG ĐỆM RENDER ĐỒ BẢN ĐỂ HTML2CANVAS CHỤP LẠI (FIXED WIDTH 1150px) -->
   <div id="kinhdich-render-staging" class="tt-render-staging" aria-hidden="true"
-    style="position: absolute; left: -9999px; top: 0; width: 1150px; opacity: 0; pointer-events: none; z-index: -9999; background: #FFFFFF;">
+    style="position: fixed; left: -99999px; top: 0; width: 1150px; height: 0; overflow: hidden; opacity: 0; pointer-events: none; z-index: -9999; background: #FFFFFF;">
   </div>
 
   <!-- MODAL: PHÓNG TO ẢNH LÁ SỐ (ZOOM) -->
@@ -3794,6 +3789,8 @@
 
         // TỰ ĐỘNG ĐỒNG BỘ THÔNG MINH DỮ LIỆU BÀI VIẾT (BẢO TOÀN 100% BÀI MỚI SỬA CỦA NGƯỜI DÙNG & TÔN TRỌNG LỆNH XÓA)
         (function autoSyncFromCloud() {
+          if (window.__dataBaiVietSyncStarted) return;
+          window.__dataBaiVietSyncStarted = true;
           try {
             fetch('data-baiviet.json?v=' + Date.now())
               .then(function (res) { if (res.ok) return res.json(); })
@@ -5105,6 +5102,10 @@
     function kiemTraVaVeTrangChuKhiF5() {
       if (daKiemTraReload) return false;
       daKiemTraReload = true;
+      if (/[?&](search|openArticle)=/i.test(window.location.search || '')) {
+        try { sessionStorage.removeItem('PAGE_RELOADED_FLAG'); } catch (e) { }
+        return false;
+      }
       var isReload = false;
       try {
         var navEntries = performance.getEntriesByType('navigation');
@@ -5140,14 +5141,7 @@
       return false;
     }
 
-    // Đánh dấu trước khi trang reload / thoát
-    window.addEventListener('beforeunload', function () {
-      try {
-        sessionStorage.setItem('PAGE_RELOADED_FLAG', '1');
-      } catch (e) { }
-    });
-
-    // Bắt phím F5 hoặc Ctrl+R để xóa hash và reload về trang chủ
+    // Bắt phím F5 hoặc Ctrl+R để xóa hash và reload về trang chủ (không dùng beforeunload để tránh làm mất ?search= / #hash khi chuyển giữa các trang)
     window.addEventListener('keydown', function (e) {
       if (e.key === 'F5' || e.keyCode === 116 || ((e.ctrlKey || e.metaKey) && (e.key === 'r' || e.keyCode === 82))) {
         try {
@@ -5166,9 +5160,12 @@
         return;
       }
       const h = window.location.hash;
-      if (h === '#phongthuy') {
-        if (typeof chuyenTab === 'function') chuyenTab('chuyenmuc');
-        chonkhamChuyenMuc('Phong Thủy Địa Lý');
+      if (h === '#phongthuy' || h === '#tab-phongthuy') {
+        if (typeof chuyenTab === 'function') chuyenTab('chuyenmuc', 'Phong Thủy');
+      } else if (h === '#tamlinh' || h === '#tab-tamlinh') {
+        if (typeof chuyenTab === 'function') chuyenTab('chuyenmuc', 'Tâm Linh');
+      } else if (h === '#lenghi' || h === '#tab-lenghi') {
+        if (typeof chuyenTab === 'function') chuyenTab('chuyenmuc', 'Lễ Nghi');
       } else if (h === '#tab-tuvi' || h === '#cm-tuvi') {
         if (typeof chuyenTab === 'function') chuyenTab('chuyenmuc', 'Tử Vi');
       } else if (h === '#xemngay' || h === '#tab-xemngay') {
