@@ -282,8 +282,22 @@
     };
   }
 
-  function getTietKhiByJd(jdn, timeZone = 7) {
-    const sunLong = getSunLongitude(jdn, timeZone);
+  function getSunLongitude24(jdn, timeZone = 7, hourOffset = 12) {
+    const T = (jdn - 2451545.5 + (hourOffset - timeZone) / 24.0) / 36525.0;
+    const T2 = T * T;
+    const dr = PI / 180;
+    const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+    const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+    let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+    DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+    let L = L0 + DL;
+    L = L * dr;
+    L = L - Math.PI * 2 * Math.floor(L / (Math.PI * 2));
+    return Math.floor(L / (Math.PI / 12));
+  }
+
+  function getTietKhiByJd(jdn, timeZone = 7, hourOffset = 12) {
+    const sunLong = getSunLongitude24(jdn, timeZone, hourOffset);
     return TIET_KHI[sunLong] || 'Bạch Lộ';
   }
 

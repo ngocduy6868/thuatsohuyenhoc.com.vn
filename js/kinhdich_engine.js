@@ -1373,11 +1373,12 @@
     const canNam = CAN[(amNam + 6) % 10];
     const chiNam = CHI[(amNam + 8) % 12];
 
-    // 6. Tiết Khí
+    // 6. Tiết Khí (tính chuẩn 24 Tiết Khí theo đúng giờ phút của thời điểm lập quẻ)
+    const hourFloat = h + min / 60;
     let tietKhi = 'Bạch Lộ';
     const lvn = (typeof window !== 'undefined') ? (window.LICH_VAN_NIEN_ENGINE || window.LICH_VAN_NIEN) : null;
     if (lvn && typeof lvn.getTietKhiByJd === 'function') {
-      tietKhi = lvn.getTietKhiByJd(jdn, 7);
+      tietKhi = lvn.getTietKhiByJd(jdn, 7, hourFloat);
     } else {
       const TIET_KHI_LIST = [
         'Xuân Phân', 'Thanh Minh', 'Cốc Vũ', 'Lập Hạ', 'Tiểu Mãn', 'Mang Chủng',
@@ -1385,7 +1386,7 @@
         'Thu Phân', 'Hàn Lộ', 'Sương Giáng', 'Lập Đông', 'Tiểu Tuyết', 'Đại Tuyết',
         'Đông Chí', 'Tiểu Hàn', 'Đại Hàn', 'Lập Xuân', 'Vũ Thủy', 'Kinh Trập'
       ];
-      const T = (jdn - 2451545.5 - 7.0 / 24) / 36525;
+      const T = (jdn - 2451545.5 + (hourFloat - 7.0) / 24.0) / 36525.0;
       const dr = Math.PI / 180;
       const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T * T;
       const M = 357.52910 + 35999.05030 * T - 0.0001559 * T * T - 0.00000048 * T * T * T;
@@ -1393,7 +1394,7 @@
       C += (0.019993 - 0.000101 * T) * Math.sin(2 * M * dr) + 0.000290 * Math.sin(3 * M * dr);
       let theta = (L0 + C) * dr;
       theta = theta - Math.PI * 2 * Math.floor(theta / (Math.PI * 2));
-      const sunLong = Math.floor(theta / Math.PI * 6);
+      const sunLong = Math.floor(theta / Math.PI * 12);
       tietKhi = TIET_KHI_LIST[sunLong] || 'Bạch Lộ';
     }
 
