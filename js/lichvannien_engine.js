@@ -345,7 +345,7 @@
 
   // Nhị Thập Bát Tú
   function getNhiThapBatTu(jdn) {
-    const starIdx = (jdn + 17) % 28;
+    const starIdx = (jdn + 11) % 28;
     return SAO_28[starIdx] || SAO_28[0];
   }
 

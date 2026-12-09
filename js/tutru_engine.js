@@ -178,9 +178,9 @@
   /**
    * Tính kinh độ Mặt Trời chuẩn thiên văn học (0..23, mỗi cung 15 độ tương ứng 24 Tiết Khí)
    */
-  function tinhKinhDoMatTroi(jdn, timeZone = 7) {
+  function tinhKinhDoMatTroi(jdn, timeZone = 7, hourFloat = 12) {
     const PI = Math.PI;
-    const T = (jdn - 2451545.0 + 0.5 - timeZone / 24.0) / 36525.0;
+    const T = (jdn - 2451545.5 + (hourFloat - timeZone) / 24.0) / 36525.0;
     const dr = PI / 180;
     const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T * T;
     const M = 357.52910 + 35999.05030 * T - 0.0001559 * T * T - 0.00000048 * T * T * T;
@@ -194,28 +194,29 @@
   /**
    * Xác định Tiết Khí và Trụ Tháng theo Tiết Lệnh của ngày/tháng/năm Dương lịch
    */
-  function layThongTinTietKhiVaThang(d, m, y) {
+  function layThongTinTietKhiVaThang(d, m, y, gio = 12, phut = 30) {
     const jdCurrent = jdFromDate(d, m, y);
-    const sunLong = tinhKinhDoMatTroi(jdCurrent, 7);
+    const hourFloat = gio + phut / 60;
+    const sunLong = tinhKinhDoMatTroi(jdCurrent, 7, hourFloat);
     const tietHienTai = TIET_KHI_24[sunLong] || 'Lập Xuân';
     const chiThangIdx = SUN_TO_CHI[sunLong] !== undefined ? SUN_TO_CHI[sunLong] : 2;
 
-    // Tìm khoảng cách tới Tiết Lệnh kế tiếp (ranh giới sang Chi tháng sau, quét tới tối đa 35 ngày)
+    // Tìm khoảng cách tới Tiết Lệnh kế tiếp (ranh giới sang Chi tháng sau, quét theo từng giờ tới tối đa 35 ngày)
     let distNext = 15;
-    for (let step = 1; step <= 35; step++) {
-      const s = tinhKinhDoMatTroi(jdCurrent + step, 7);
+    for (let stepH = 1; stepH <= 840; stepH++) {
+      const s = tinhKinhDoMatTroi(jdCurrent, 7, hourFloat + stepH);
       if (SUN_TO_CHI[s] !== undefined && SUN_TO_CHI[s] !== chiThangIdx) {
-        distNext = step;
+        distNext = Math.max(1, Math.round(stepH / 24));
         break;
       }
     }
 
     // Tìm khoảng cách lùi về Tiết Lệnh của tháng hiện tại (ranh giới lùi sang Chi tháng trước)
     let distPrev = 15;
-    for (let step = 1; step <= 35; step++) {
-      const s = tinhKinhDoMatTroi(jdCurrent - step, 7);
+    for (let stepH = 1; stepH <= 840; stepH++) {
+      const s = tinhKinhDoMatTroi(jdCurrent, 7, hourFloat - stepH);
       if (SUN_TO_CHI[s] !== undefined && SUN_TO_CHI[s] !== chiThangIdx) {
-        distPrev = Math.max(1, step - 1);
+        distPrev = Math.max(1, Math.round((stepH - 1) / 24));
         break;
       }
     }
@@ -250,7 +251,7 @@
    *  - chiNamIdx: Chi Năm
    *  - chiThangIdx: Chi Tháng (Nguyệt Lệnh)
    */
-  function layThanSat(canTruIdx, chiTruIdx, canNgayIdx, chiNgayIdx, canNamIdx, chiNamIdx, chiThangIdx) {
+  function layThanSat(canTruIdx, chiTruIdx, canNgayIdx, chiNgayIdx, canNamIdx, chiNamIdx, chiThangIdx, gioiTinh = 1) {
     const list = [];
     const added = new Set();
     function addStar(name) {
@@ -602,7 +603,7 @@
     }
 
     // 35. Câu Sát & Giảo Sát
-    const isDuongNamAmNu = (canNamIdx % 2 === 0);
+    const isDuongNamAmNu = (gioiTinh === 1 && canNamIdx % 2 === 0) || (gioiTinh === 0 && canNamIdx % 2 === 1);
     const couChi = isDuongNamAmNu ? (chiNamIdx + 3) % 12 : (chiNamIdx + 9) % 12;
     const giaoChi = isDuongNamAmNu ? (chiNamIdx + 9) % 12 : (chiNamIdx + 3) % 12;
     if (chiTruIdx === couChi) {
@@ -665,7 +666,7 @@
     }
 
     // 1. TRỤ NĂM & TRỤ THÁNG (HOÀN TOÀN TÍNH THEO TIẾT LỆNH THIÊN VĂN BÁT TỰ)
-    const tkInfo = layThongTinTietKhiVaThang(d, m, y);
+    const tkInfo = layThongTinTietKhiVaThang(d, m, y, gio, phut);
     const namBatTu = tkInfo.namBatTu;
     const canNamIdx = (namBatTu - 4 + 120) % 10;
     const chiNamIdx = (namBatTu - 4 + 120) % 12;
@@ -736,7 +737,7 @@
         };
       });
 
-      const thanSatList = layThanSat(canI, chiI, canNgayIdx, chiNgayIdx, canNamIdx, chiNamIdx, chiThangIdx);
+      const thanSatList = layThanSat(canI, chiI, canNgayIdx, chiNgayIdx, canNamIdx, chiNamIdx, chiThangIdx, gioiTinh);
 
       return {
         label: labelHeader,

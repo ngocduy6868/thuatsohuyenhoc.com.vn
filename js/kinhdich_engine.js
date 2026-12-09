@@ -1369,9 +1369,9 @@
       }
     }
 
-    // 5. Can Chi Năm (theo Âm Lịch)
-    const canNam = CAN[(amNam + 6) % 10];
-    const chiNam = CHI[(amNam + 8) % 12];
+    // 5. Can Chi Năm (theo Âm Lịch, và cập nhật theo Tiết Lập Xuân nếu tính theo Tiết Khí)
+    let canNam = CAN[(amNam + 6) % 10];
+    let chiNam = CHI[(amNam + 8) % 12];
 
     // 6. Tiết Khí (tính chuẩn 24 Tiết Khí theo đúng giờ phút của thời điểm lập quẻ)
     const hourFloat = h + min / 60;
@@ -1418,6 +1418,10 @@
     let chiThangIdx = (amThang + 1) % 12; // Mặc định theo Âm Lịch: Tháng 1 là Dần (idx 2)... Tháng 8 là Dậu (idx 9)
     if (cachTinhToan === 1 && mapTietKhiToChi[tietKhi]) {
       chiThangIdx = CHI.indexOf(mapTietKhiToChi[tietKhi]);
+      // Nếu tính theo Tiết Khí: năm mới bắt đầu từ Tiết Lập Xuân
+      const tietKhiYear = (m === 1 || (m === 2 && ['Đông Chí', 'Tiểu Hàn', 'Đại Hàn'].includes(tietKhi))) ? (y - 1) : y;
+      canNam = CAN[(tietKhiYear + 6) % 10];
+      chiNam = CHI[(tietKhiYear + 8) % 12];
     }
     const chiThang = CHI[chiThangIdx];
 

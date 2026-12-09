@@ -5071,7 +5071,13 @@ function initEventHandlers() {
     const selCanNamAm = document.getElementById('maihoa-can-nam-am');
     const selChiNamAm = document.getElementById('maihoa-chi-nam-am');
     const selThangAm = document.getElementById('maihoa-thang-am');
+    const selNgayAm = document.getElementById('maihoa-ngay-am');
     const selChiGioAm = document.getElementById('maihoa-chi-gio-am');
+    const selNam = document.getElementById('maihoa-nam-duong');
+    const selThang = document.getElementById('maihoa-thang-duong');
+    const selNgay = document.getElementById('maihoa-ngay-duong');
+    const selGio = document.getElementById('maihoa-gio-duong');
+    const selPhut = document.getElementById('maihoa-phut-duong');
     let lastEditedCal = 'duong';
 
     function resolveLunarYearFromCanChi(canNamStr, chiNamStr, refYear) {
@@ -5163,12 +5169,6 @@ function initEventHandlers() {
     }
 
     // Điền dữ liệu vào các dropdown Dương lịch
-    const selNam = document.getElementById('maihoa-nam-duong');
-    const selThang = document.getElementById('maihoa-thang-duong');
-    const selNgay = document.getElementById('maihoa-ngay-duong');
-    const selGio = document.getElementById('maihoa-gio-duong');
-    const selPhut = document.getElementById('maihoa-phut-duong');
-    const selNgayAm = document.getElementById('maihoa-ngay-am');
 
     const now = new Date();
     const curYear = now.getFullYear();
