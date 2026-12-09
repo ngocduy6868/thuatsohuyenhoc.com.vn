@@ -1,4 +1,4 @@
-﻿/**
+/**
  * =========================================================================
  * KINHDICH_ENGINE.JS - HỆ THỐNG DỰ TRẮC KINH DỊCH & BỐC PHỆ LỤC HÀO
  * Thuật Số Huyền Học - Chuẩn hóa theo Đồ Bản Nạp Giáp Bốc Phệ Cổ Truyền
@@ -425,18 +425,60 @@
 
       const dongHao = tongHa % 6 === 0 ? 6 : tongHa % 6;
 
-      // Tính Can Chi cho thời điểm Âm Lịch theo cổ truyền
+      // Quy đổi ngày Âm Lịch sang Dương Lịch chuẩn xác để tính đúng Can Chi Ngày, Giờ & Tiết Khí
+      const chiGioIdx = Math.max(0, CHI.indexOf(chiGio));
+      let resolvedSolar = null;
+      const refYear = parseInt(am.refYear, 10) || new Date().getFullYear();
+      let resolvedLunarYear = null;
+      let bestDist = Infinity;
+      for (let y = 1920; y <= 2050; y++) {
+        if (CAN[(y + 6) % 10] === canNam && CHI[(y + 8) % 12] === chiNam) {
+          const dist = Math.abs(y - refYear);
+          if (dist < bestDist) {
+            bestDist = dist;
+            resolvedLunarYear = y;
+          }
+        }
+      }
+
+      if (resolvedLunarYear !== null && typeof window !== 'undefined') {
+        let sol = null;
+        if (window.LICH_VAN_NIEN_ENGINE && typeof window.LICH_VAN_NIEN_ENGINE.convertLunar2Solar === 'function') {
+          sol = window.LICH_VAN_NIEN_ENGINE.convertLunar2Solar(ngayAm, thangAm, resolvedLunarYear, false, 7);
+        } else if (typeof window.convertLunar2Solar === 'function') {
+          sol = window.convertLunar2Solar(ngayAm, thangAm, resolvedLunarYear, 0, 7);
+        }
+        if (sol) {
+          const sd = Array.isArray(sol) ? sol[0] : sol.day;
+          const sm = Array.isArray(sol) ? sol[1] : sol.month;
+          const sy = Array.isArray(sol) ? sol[2] : sol.year;
+          if (sd && sm && sy) {
+            resolvedSolar = { day: sd, month: sm, year: sy };
+          }
+        }
+      }
+
+      let resolvedCC = null;
+      if (resolvedSolar) {
+        const resolvedDate = new Date(resolvedSolar.year, resolvedSolar.month - 1, resolvedSolar.day, chiGioIdx * 2, 0);
+        resolvedCC = getCanChiThoiDiem(resolvedDate, options.cachTinhToan);
+      }
+
+      // Can Chi Tháng: Nếu tính theo Tiết Khí (cachTinhToan === 1) dùng theo Tiết Khí; ngược lại tính Ngũ Hổ Độn theo Tháng Âm
       const canNamIdx = CAN.indexOf(canNam);
       const canDanIdx = ((canNamIdx % 5) * 2 + 2) % 10;
       const chiThangIdx = (thangAm + 1) % 12; // Tháng 1 = Dần (idx 2)
       const stepFromDan = (chiThangIdx - 2 + 12) % 12;
-      const canThang = CAN[(canDanIdx + stepFromDan) % 10];
-      const chiThang = CHI[chiThangIdx];
+      let canThang = CAN[(canDanIdx + stepFromDan) % 10];
+      let chiThang = CHI[chiThangIdx];
+      if (resolvedCC && options.cachTinhToan === 1) {
+        canThang = resolvedCC.canThang;
+        chiThang = resolvedCC.chiThang;
+      }
 
-      // Chi Giờ và Can Giờ
-      const chiGioIdx = CHI.indexOf(chiGio);
-      const canNgay = canChi.canNgay || 'Giáp';
-      const chiNgay = canChi.chiNgay || 'Tý';
+      // Can Chi Ngày & Can Giờ lấy từ ngày Dương lịch đã quy đổi (không lấy nhầm ngày hôm nay)
+      const canNgay = resolvedCC ? resolvedCC.canNgay : (canChi.canNgay || 'Giáp');
+      const chiNgay = resolvedCC ? resolvedCC.chiNgay : (canChi.chiNgay || 'Tý');
       const canNgayIdx = CAN.indexOf(canNgay);
       const canGioStart = (canNgayIdx % 5) * 2;
       const canGio = CAN[(canGioStart + chiGioIdx) % 10];
@@ -446,19 +488,20 @@
         canThang, chiThang,
         canNgay, chiNgay,
         canGio, chiGio,
-        tietKhi: canChi.tietKhi || 'Âm Lịch Cổ Truyền',
+        tietKhi: resolvedCC ? resolvedCC.tietKhi : (canChi.tietKhi || 'Âm Lịch Cổ Truyền'),
         amLichNgay: ngayAm,
         amLichThang: thangAm,
         amLichNam: `${canNam} ${chiNam}`
       };
 
       const pad = n => String(n).padStart(2, '0');
+      const solarSuffix = resolvedSolar ? ` - ${pad(resolvedSolar.day)}/${pad(resolvedSolar.month)}/${resolvedSolar.year} DL` : '';
       return buildDichQuaiFullResult({
         method: 'Mai Hoa Dịch Số (Âm Lịch)',
         methodName: 'Xuất Quẻ Mai Hoa',
         methodTitle: 'PHẦN MỀM LẬP QUẺ DỊCH - XUẤT QUẺ MAI HOA',
         question: question || 'Xem tổng quan sự việc đại sự',
-        timeStr: options.timeStr || `Ngày ${pad(ngayAm)}/${pad(thangAm)} Âm Lịch (Năm ${canNam} ${chiNam} - Giờ ${chiGio})`,
+        timeStr: options.timeStr || `Ngày ${pad(ngayAm)}/${pad(thangAm)} Âm Lịch (Năm ${canNam} ${chiNam} - Giờ ${chiGio}${solarSuffix})`,
         canChi,
         thuongId,
         haId,
