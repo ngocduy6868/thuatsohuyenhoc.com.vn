@@ -226,8 +226,8 @@
     if (['Giáp', 'Ất'].includes(canNgay)) startIdx = 0;
     else if (['Bính', 'Đinh'].includes(canNgay)) startIdx = 1;
     else if (canNgay === 'Mậu') startIdx = 2;
-    else if (canNgay === 'Kỷ') startIdx = 4; // Bạch Hổ khởi hào 1 (như trong mẫu Bảng Xuất Quẻ Dịch Excel)
-    else if (['Canh', 'Tân'].includes(canNgay)) startIdx = 3; // Đằng Xà
+    else if (canNgay === 'Kỷ') startIdx = 3; // Đằng Xà khởi hào 1 (chuẩn Bốc Phệ Chính Tông)
+    else if (['Canh', 'Tân'].includes(canNgay)) startIdx = 4; // Bạch Hổ khởi hào 1 (chuẩn Bốc Phệ Chính Tông)
     else if (['Nhâm', 'Quý'].includes(canNgay)) startIdx = 5; // Huyền Vũ
 
     const res = [];
@@ -257,15 +257,16 @@
   const TRUONG_SINH_START = {
     'Mộc': 'Hợi',
     'Hỏa': 'Dần',
-    'Kim': 'Tỵ',
+    'Kim': 'Tị',
     'Thủy': 'Thân',
     'Thổ': 'Thân'
   };
 
   function getLucThanTruongSinh(cungHanh, chiHao) {
-    const startChi = TRUONG_SINH_START[cungHanh] || 'Hợi';
+    const startChi = (TRUONG_SINH_START[cungHanh] || 'Hợi').replace('Tỵ', 'Tị');
+    const normalizedChiHao = String(chiHao || '').replace('Tỵ', 'Tị');
     const startIdx = CHI.indexOf(startChi);
-    const targetIdx = CHI.indexOf(chiHao);
+    const targetIdx = CHI.indexOf(normalizedChiHao);
     if (startIdx === -1 || targetIdx === -1) return 'Trường Sinh';
     const offset = (targetIdx - startIdx + 12) % 12;
     return TRUONG_SINH_12[offset];
