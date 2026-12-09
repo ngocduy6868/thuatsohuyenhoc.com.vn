@@ -88,15 +88,21 @@
   /**
    * Tính Tiết Khí chuẩn theo ngày Dương Lịch (d, m) từ 'Tiết Khí - Mệnh Ngày.docx'
    */
-  function layTietKhiTheoNgayDuong(d, m) {
-    const val = m * 100 + d;
+  function layTietKhiTheoNgayDuong(d, m, tietKhiExact) {
     let tk = TIET_KHI_24[23]; // Mặc định Đông chí
-    for (let i = TIET_KHI_24.length - 1; i >= 0; i--) {
-      const item = TIET_KHI_24[i];
-      const itemVal = item.startMonth * 100 + item.startDay;
-      if (val >= itemVal) {
-        tk = item;
-        break;
+    if (tietKhiExact && typeof tietKhiExact === 'string') {
+      const targetLower = tietKhiExact.trim().toLowerCase();
+      const matched = TIET_KHI_24.find(item => item.name.toLowerCase() === targetLower);
+      if (matched) tk = matched;
+    } else {
+      const val = m * 100 + d;
+      for (let i = TIET_KHI_24.length - 1; i >= 0; i--) {
+        const item = TIET_KHI_24[i];
+        const itemVal = item.startMonth * 100 + item.startDay;
+        if (val >= itemVal) {
+          tk = item;
+          break;
+        }
       }
     }
     const thangMoTa = TIET_KHI_THEO_THANG[m] ? TIET_KHI_THEO_THANG[m].moTa : '';
@@ -339,8 +345,8 @@
     // LẤY DỮ LIỆU MỆNH NGÀY THEO CAN CHI TỪ 'Tiết Khí - Mệnh Ngày.docx'
     const menhChiTiet = MENH_NGAY_60_DATA[canChiNgay] || null;
 
-    // LẤY TIẾT KHÍ CHUẨN XÁC THEO NGÀY DƯƠNG LỊCH TỪ 'Tiết Khí - Mệnh Ngày.docx'
-    const tkObj = layTietKhiTheoNgayDuong(d, m);
+    // LẤY TIẾT KHÍ CHUẨN XÁC THEO THIÊN VĂN HỌC TỪ LICH_VAN_NIEN_ENGINE
+    const tkObj = layTietKhiTheoNgayDuong(d, m, dayInfo.tietKhi);
 
     // Tìm sự kiện / ngày lễ
     const keyDuong = `${d}/${m}`;

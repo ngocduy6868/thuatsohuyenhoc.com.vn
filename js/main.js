@@ -1709,13 +1709,18 @@ function initEventHandlers() {
       if (Array.isArray(res)) return res;
       return [res.day, res.month, res.year];
     }
-    let a11;
-    if (lunarMonth < 11) a11 = getLunarMonth11(lunarYear - 1, timeZone);
-    else a11 = getLunarMonth11(lunarYear, timeZone);
+    let a11, b11;
+    if (lunarMonth < 11) {
+      a11 = getLunarMonth11(lunarYear - 1, timeZone);
+      b11 = getLunarMonth11(lunarYear, timeZone);
+    } else {
+      a11 = getLunarMonth11(lunarYear, timeZone);
+      b11 = getLunarMonth11(lunarYear + 1, timeZone);
+    }
     let k = Math.floor(0.5 + (a11 - 2415021.0769986) / 29.530588853);
     let off = lunarMonth - 11;
     if (off < 0) off += 12;
-    if (getLunarMonth11(lunarYear, timeZone) - a11 > 365) {
+    if (b11 - a11 > 365) {
       let leapOff = getLeapMonthOffset(a11, timeZone);
       let leapMonth = leapOff - 2;
       if (leapMonth < 0) leapMonth += 12;
@@ -1864,7 +1869,8 @@ function initEventHandlers() {
 
     const canThang = CAN[(lYear * 12 + lMonth + 3) % 10];
     const chiThang = CHI[(lMonth + 1) % 12];
-    const canChiThang = `${canThang} ${chiThang}${isLeap ? ' (Nhuận)' : ''}`;
+    const canChiThangKey = `${canThang} ${chiThang}`;
+    const canChiThang = `${canChiThangKey}${isLeap ? ' (Nhuận)' : ''}`;
 
     // Khởi Giờ Tý theo Can Ngày (Ngũ Thử Độn)
     const mapKhoiCan = {
@@ -1881,7 +1887,7 @@ function initEventHandlers() {
     const ngHanhNam = `${NGU_HANH_CAN[canNam]} - ${NGU_HANH_CHI[chiNam]}`;
 
     const napAmNgay = NAP_AM[canChiNgay] || "Sa Trung Kim";
-    const napAmThang = NAP_AM[canChiThang] || "Sơn Hạ Hỏa";
+    const napAmThang = NAP_AM[canChiThangKey] || "Sơn Hạ Hỏa";
     const napAmNam = NAP_AM[canChiNam] || "Thiên Hà Thủy";
 
     const dateObj = new Date(y, m - 1, d);

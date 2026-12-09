@@ -608,15 +608,16 @@
     const dongList = [];
 
     sixTosses.forEach((toss, idx) => {
-      const haoNum = idx + 1;
-      if (toss === 6) {
+      const val = (typeof toss === 'object' && toss !== null) ? Number(toss.score) : Number(toss);
+      const haoNum = (typeof toss === 'object' && toss !== null && toss.haoNum) ? Number(toss.haoNum) : (idx + 1);
+      if (val === 6) {
         chuLines.push(0);
         dongList.push(haoNum);
-      } else if (toss === 7) {
+      } else if (val === 7) {
         chuLines.push(1);
-      } else if (toss === 8) {
+      } else if (val === 8) {
         chuLines.push(0);
-      } else if (toss === 9) {
+      } else if (val === 9) {
         chuLines.push(1);
         dongList.push(haoNum);
       } else {

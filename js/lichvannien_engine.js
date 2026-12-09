@@ -215,16 +215,18 @@
   }
 
   function convertLunar2Solar(lunarDay, lunarMonth, lunarYear, lunarLeap = false, timeZone = 7) {
-    let a11;
+    let a11, b11;
     if (lunarMonth < 11) {
       a11 = getLunarMonth11(lunarYear - 1, timeZone);
+      b11 = getLunarMonth11(lunarYear, timeZone);
     } else {
       a11 = getLunarMonth11(lunarYear, timeZone);
+      b11 = getLunarMonth11(lunarYear + 1, timeZone);
     }
     let k = Math.floor((a11 - 2415021.0769986) / 29.530588853 + 0.5);
     let off = lunarMonth - 11;
     if (off < 0) off += 12;
-    if (getLunarMonth11(lunarYear, timeZone) - a11 > 365) {
+    if (b11 - a11 > 365) {
       let leapOff = getLeapMonthOffset(a11, timeZone);
       let leapMonth = leapOff - 2;
       if (leapMonth < 0) leapMonth += 12;
