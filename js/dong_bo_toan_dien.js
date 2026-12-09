@@ -1,14 +1,14 @@
 ﻿/**
- * Bá»˜ Äá»’NG Bá»˜ TOÃ€N DIá»†N VÃ€ Tá»° Äá»˜NG CHá»®A LÃ€NH ÄA Ná»€N Táº¢NG (PHIÃŠN Báº¢N TUYá»†T Äá»I V6)
- * Cháº¡y Ä‘á»“ng bá»™ tá»©c thÃ¬ trÃªn: Cá»‘c Cá»‘c, Chrome, Safari, Edge, Android & iOS Mobile
- * Tá»± Ä‘á»™ng loáº¡i bá» triá»‡t Ä‘á»ƒ má»i báº£n nhÃ¡p cÅ©, lá»—i dÃ­nh chá»¯ cá»§a TOÃ€N Bá»˜ CÃC BÃ€I Tá»¬ VI & XÃ”NG Äáº¤T.
+ * BỘ ĐỒNG BỘ TOÀN DIỆN VÀ TỰ ĐỘNG CHỮA LÀNH ĐA NỀN TẢNG (PHIÊN BẢN TUYỆT ĐỐI V6)
+ * Chạy đồng bộ tức thì trên: Cốc Cốc, Chrome, Safari, Edge, Android & iOS Mobile
+ * Tự động loại bỏ triệt để mọi bản nháp cũ, lỗi dính chữ của TOÀN BỘ CÁC BÀI TỬ VI & XÔNG ĐẤT.
  */
 (function() {
   'use strict';
 
   var BAN_CAP_NHAT_ID = "20261018_MASTER_FINAL_CROSS_PLATFORM_V6";
 
-  // Dá»¯ liá»‡u chuáº©n váº­t lÃ½ tuyá»‡t Ä‘á»‘i cá»§a cÃ¡c bÃ i viáº¿t trá»ng Ä‘iá»ƒm
+  // Dữ liệu chuẩn vật lý tuyệt đối của các bài viết trọng điểm
   var MASTER_CLEAN = {
   "tuvi-12-con-giap-dau-nam": {
     "tieuDe": "TỬ VI 2026",
@@ -67,24 +67,24 @@
 }
 ;
 
-  // HÃ m tá»± Ä‘á»™ng chuáº©n hÃ³a tá»«ng bÃ i viáº¿t
+  // Hàm tự động chuẩn hóa từng bài viết
   function chuanHoaItem(item) {
     if (!item || typeof item !== 'object') return item;
 
-    // Sá»­a lá»—i chÃ­nh táº£
+    // Sửa lỗi chính tả
     ['tieuDe', 'chuyenMuc', 'tomTat', 'noiDung'].forEach(function(f) {
-      if (typeof item[f] === 'string' && item[f].indexOf("Äáº¥u NÄƒm") !== -1) {
-        item[f] = item[f].replace(/Äáº¥u NÄƒm/g, "Äáº§u NÄƒm");
+      if (typeof item[f] === 'string' && item[f].indexOf("Đấu Năm") !== -1) {
+        item[f] = item[f].replace(/Đấu Năm/g, "Đầu Năm");
       }
     });
 
-    // Náº¿u bÃ i viáº¿t náº±m trong danh má»¥c trá»ng Ä‘iá»ƒm (Tá»­ Vi, XÃ´ng Äáº¥t, Tá»­ Vi NgÃ y, Tuáº§n, ThÃ¡ng, Váº­n Háº¡n)
-    // Ã‰p buá»™c Ä‘á»“ng bá»™ tuyá»‡t Ä‘á»‘i sang báº£n chuáº©n sáº¡ch Ä‘áº¹p
+    // Nếu bài viết nằm trong danh mục trọng điểm (Tử Vi, Xông Đất, Tử Vi Ngày, Tuần, Tháng, Vận Hạn)
+    // Ép buộc đồng bộ tuyệt đối sang bản chuẩn sạch đẹp
     var master = MASTER_CLEAN[item.id];
     if (master) {
       item.tieuDe = master.tieuDe;
       item.chuyenMuc = master.chuyenMuc;
-      item.tacGia = master.tacGia || "Tháº§y Duy TÃ¢m PhÃºc";
+      item.tacGia = master.tacGia || "Thầy Duy Tâm Phúc";
       item.ngayDang = master.ngayDang || "15/09/2026";
       item.hinhAnh = master.hinhAnh;
       item.tomTat = master.tomTat;
@@ -94,7 +94,7 @@
     return item;
   }
 
-  // Khá»Ÿi cháº¡y tiáº¿n trÃ¬nh Ä‘á»“ng bá»™ toÃ n diá»‡n trÃªn LocalStorage cá»§a má»i trÃ¬nh duyá»‡t
+  // Khởi chạy tiến trình đồng bộ toàn diện trên LocalStorage của mọi trình duyệt
   function thucHienDongBoToanDien() {
     try {
       var storageKeys = [
@@ -135,7 +135,7 @@
         } catch (eStorage) {}
       });
 
-      // Kiá»ƒm tra vÃ  cáº­p nháº­t DOM trang phá»¥ náº¿u cÃ³
+      // Kiểm tra và cập nhật DOM trang phụ nếu có
       var elSubDate = document.getElementById("tuvi-xongdat-date");
       if (elSubDate && (elSubDate.textContent.trim() === "26/09/2026" || elSubDate.textContent.trim() === "29/08/2026")) {
         elSubDate.textContent = "15/09/2026";
@@ -145,7 +145,7 @@
     } catch(errAll) {}
   }
 
-  // KhÃ³a cháº¯n trá»±c tiáº¿p trÆ°á»›c khi Modal hiá»ƒn thá»‹ Ä‘á»ƒ Ä‘áº£m báº£o 100% khÃ´ng bao giá» hiá»ƒn thá»‹ báº£n cÅ©
+  // Khóa chắn trực tiếp trước khi Modal hiển thị để đảm bảo 100% không bao giờ hiển thị bản cũ
   function baoVeModalHienThi() {
     if (typeof window.openArticleModal === 'function' && !window.openArticleModal._healedV6) {
       var origModal = window.openArticleModal;
@@ -158,7 +158,7 @@
         }
         var ret = origModal.apply(this, arguments);
 
-        // Háº­u kiá»ƒm báº£o vá»‡ DOM sau khi modal Ä‘Æ°á»£c dá»±ng
+        // Hậu kiểm bảo vệ DOM sau khi modal được dựng
         setTimeout(function() {
           var curId = tId;
           if (curId && MASTER_CLEAN[curId]) {
@@ -173,7 +173,7 @@
             }
             var elAuthor = document.getElementById("modal-post-author");
             if (elAuthor) {
-              elAuthor.textContent = mObj.tacGia || "Tháº§y Duy TÃ¢m PhÃºc";
+              elAuthor.textContent = mObj.tacGia || "Thầy Duy Tâm Phúc";
             }
             var elContent = document.getElementById("modal-post-content");
             if (elContent) {
@@ -199,7 +199,7 @@
     }
   }
 
-  // Tá»± Ä‘á»™ng kÃ­ch hoáº¡t ngay láº­p tá»©c
+  // Tự động kích hoạt ngay lập tức
   thucHienDongBoToanDien();
   baoVeModalHienThi();
 
@@ -215,7 +215,7 @@
     baoVeModalHienThi();
   });
 
-  // TÃ¡i cháº¡y sau khi cÃ¡c bá»™ mÃ¡y Firestore / Network táº£i xong
+  // Tái chạy sau khi các bộ máy Firestore / Network tải xong
   setTimeout(thucHienDongBoToanDien, 300);
   setTimeout(baoVeModalHienThi, 350);
   setTimeout(thucHienDongBoToanDien, 1000);

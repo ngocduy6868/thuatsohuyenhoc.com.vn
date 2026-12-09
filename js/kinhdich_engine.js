@@ -384,10 +384,13 @@
     let canChi = options.canChi || getCanChiThoiDiem(date, options.cachTinhToan);
 
     // 1. Khởi quẻ theo 3 số tâm khởi
-    if (options.mode === 'number' && options.num1 && options.num2 && options.num3) {
-      const thuongId = options.num1 % 8 === 0 ? 8 : options.num1 % 8;
-      const haId = options.num2 % 8 === 0 ? 8 : options.num2 % 8;
-      const dongHao = options.num3 % 6 === 0 ? 6 : options.num3 % 6;
+    if (options.mode === 'number' && options.num1 !== undefined && options.num2 !== undefined && options.num3 !== undefined) {
+      const n1 = Math.abs(parseInt(options.num1, 10) || 0);
+      const n2 = Math.abs(parseInt(options.num2, 10) || 0);
+      const n3 = Math.abs(parseInt(options.num3, 10) || 0);
+      const thuongId = n1 % 8 === 0 ? 8 : n1 % 8;
+      const haId = n2 % 8 === 0 ? 8 : n2 % 8;
+      const dongHao = n3 % 6 === 0 ? 6 : n3 % 6;
       return buildDichQuaiFullResult({
         method: 'Mai Hoa Dịch Số (3 Số Tâm Khởi)',
         methodName: 'Xuất Quẻ Mai Hoa',

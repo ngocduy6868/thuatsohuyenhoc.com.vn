@@ -272,13 +272,19 @@
     const selYear = document.getElementById('lad-search-year');
     if (!selDay || !selMonth || !selYear || !lastRenderedData) return;
 
+    const nhuanWrap = document.getElementById('lad-nhuan-wrap');
+    const chkNhuan = document.getElementById('lad-chk-nhuan');
+    if (nhuanWrap) nhuanWrap.style.display = (mode === 'am_duong') ? 'inline-flex' : 'none';
+
     if (mode === 'am_duong') {
       const l = lastRenderedData.lunar;
       selYear.value = l.year;
       selMonth.value = l.month;
       capNhatSoNgayTraCuuLichAmDuong();
       selDay.value = l.day;
+      if (chkNhuan) chkNhuan.checked = !!l.isLeap;
     } else {
+      if (chkNhuan) chkNhuan.checked = false;
       const s = lastRenderedData.solar;
       selYear.value = s.year;
       selMonth.value = s.month;
@@ -301,19 +307,24 @@
 
     if (isAmSangDuong) {
       let sol = null;
+      const chkNhuan = document.getElementById('lad-chk-nhuan');
+      const isLeap = !!(chkNhuan && chkNhuan.checked);
       const engine = window.LICH_VAN_NIEN_ENGINE;
       if (engine && typeof engine.convertLunar2Solar === 'function') {
-        sol = engine.convertLunar2Solar(d, m, y, false, 7);
+        sol = engine.convertLunar2Solar(d, m, y, isLeap, 7);
       } else if (typeof window.convertLunar2Solar === 'function') {
-        sol = window.convertLunar2Solar(d, m, y, 0, 7);
+        sol = window.convertLunar2Solar(d, m, y, isLeap ? 1 : 0, 7);
       }
-      if (sol && sol.day && sol.month && sol.year) {
-        hienThiNgay(sol.day, sol.month, sol.year);
+      const sd = Array.isArray(sol) ? sol[0] : (sol && sol.day);
+      const sm = Array.isArray(sol) ? sol[1] : (sol && sol.month);
+      const sy = Array.isArray(sol) ? sol[2] : (sol && sol.year);
+      if (sd && sm && sy) {
+        hienThiNgay(sd, sm, sy);
         if (window.LICH_THANG && typeof window.LICH_THANG.loadThang === 'function') {
-          window.LICH_THANG.loadThang(sol.month, sol.year, sol.day);
+          window.LICH_THANG.loadThang(sm, sy, sd);
         }
         if (typeof window.chonNgayTrachNhatTuLichThang === 'function') {
-          window.chonNgayTrachNhatTuLichThang(sol.day, sol.month, sol.year);
+          window.chonNgayTrachNhatTuLichThang(sd, sm, sy);
         }
       }
     } else {
@@ -339,11 +350,12 @@
 
     const dayInfo = engine.getLichVanNienDayInfo(d, m, y);
     const canChiNgay = dayInfo.canChi.day;
-    const napAm = NAP_AM_60[canChiNgay] || 'Bình Hòa';
+    const canChiNgayTy = canChiNgay.replace(/Tị$/, 'Tỵ');
+    const napAm = NAP_AM_60[canChiNgay] || NAP_AM_60[canChiNgayTy] || 'Bình Hòa';
     const hanhNapAm = napAm.split(' ').pop(); // Lấy hành ngũ hành: Kim, Mộc, Thủy, Hỏa, Thổ
 
     // LẤY DỮ LIỆU MỆNH NGÀY THEO CAN CHI TỪ 'Tiết Khí - Mệnh Ngày.docx'
-    const menhChiTiet = MENH_NGAY_60_DATA[canChiNgay] || null;
+    const menhChiTiet = MENH_NGAY_60_DATA[canChiNgay] || MENH_NGAY_60_DATA[canChiNgayTy] || null;
 
     // LẤY TIẾT KHÍ CHUẨN XÁC THEO THIÊN VĂN HỌC TỪ LICH_VAN_NIEN_ENGINE
     const tkObj = layTietKhiTheoNgayDuong(d, m, dayInfo.tietKhi);
@@ -471,6 +483,10 @@
                   <input type="radio" name="lad_search_type" id="lad-radio-am-duong" value="am_duong" ${traCuuMode === 'am_duong' ? 'checked' : ''} onchange="window.chuyenCheDoTraCuu('am_duong')">
                   <span>Âm → Dương</span>
                 </label>
+                <label id="lad-nhuan-wrap" class="lad-radio-label" style="display:${traCuuMode === 'am_duong' ? 'inline-flex' : 'none'}; color:#7A1414; font-weight:700;">
+                  <input type="checkbox" id="lad-chk-nhuan" ${l.isLeap ? 'checked' : ''}>
+                  <span>Nhuận</span>
+                </label>
               </div>
               <button type="button" class="btn-lad-ketqua" onclick="window.xuLyTraCuuLichAmDuong()">Tra Cứu</button>
             </div>
@@ -591,8 +607,11 @@
     const prev = new Date(currentDate);
     prev.setDate(prev.getDate() - 1);
     hienThiNgay(prev.getDate(), prev.getMonth() + 1, prev.getFullYear());
-    if (window.LICH_THANG && typeof window.LICH_THANG.highlightNgay === 'function') {
-      window.LICH_THANG.highlightNgay(prev.getDate(), prev.getMonth() + 1, prev.getFullYear());
+    if (window.LICH_THANG && typeof window.LICH_THANG.loadThang === 'function') {
+      window.LICH_THANG.loadThang(prev.getMonth() + 1, prev.getFullYear(), prev.getDate());
+    }
+    if (typeof window.chonNgayTrachNhatTuLichThang === 'function') {
+      window.chonNgayTrachNhatTuLichThang(prev.getDate(), prev.getMonth() + 1, prev.getFullYear());
     }
   }
 
@@ -600,8 +619,11 @@
     const next = new Date(currentDate);
     next.setDate(next.getDate() + 1);
     hienThiNgay(next.getDate(), next.getMonth() + 1, next.getFullYear());
-    if (window.LICH_THANG && typeof window.LICH_THANG.highlightNgay === 'function') {
-      window.LICH_THANG.highlightNgay(next.getDate(), next.getMonth() + 1, next.getFullYear());
+    if (window.LICH_THANG && typeof window.LICH_THANG.loadThang === 'function') {
+      window.LICH_THANG.loadThang(next.getMonth() + 1, next.getFullYear(), next.getDate());
+    }
+    if (typeof window.chonNgayTrachNhatTuLichThang === 'function') {
+      window.chonNgayTrachNhatTuLichThang(next.getDate(), next.getMonth() + 1, next.getFullYear());
     }
   }
 
@@ -610,6 +632,9 @@
     hienThiNgay(now.getDate(), now.getMonth() + 1, now.getFullYear());
     if (window.LICH_THANG && typeof window.LICH_THANG.loadThang === 'function') {
       window.LICH_THANG.loadThang(now.getMonth() + 1, now.getFullYear(), now.getDate());
+    }
+    if (typeof window.chonNgayTrachNhatTuLichThang === 'function') {
+      window.chonNgayTrachNhatTuLichThang(now.getDate(), now.getMonth() + 1, now.getFullYear());
     }
   }
 
@@ -637,7 +662,7 @@
             <span class="lad-header-icon">📅</span>
             <span>LỊCH ÂM DƯƠNG NGÀY ${s.dayStr}/${s.monthStr}/${s.year}</span>
           </div>
-          <div class="lad-quick-picker-btn" onclick="window.moPopupChonNgayLichAmDuong()">
+          <div class="lad-quick-picker-btn" onclick="window.moPopupChonNgayLichAmDuong(true)">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:-2px; margin-right:4px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
             Xem nhanh theo ngày
           </div>
@@ -827,14 +852,15 @@
     }
   }
 
-  function moPopupChonNgay() {
+  function moPopupChonNgay(fromHomNay) {
     const modal = document.getElementById('lad-quick-modal');
     if (!modal) return;
     khoiTaoModalSelects();
 
-    const d = currentDate.getDate();
-    const m = currentDate.getMonth() + 1;
-    const y = currentDate.getFullYear();
+    const baseDate = fromHomNay ? currentDateHomNay : currentDate;
+    const d = baseDate.getDate();
+    const m = baseDate.getMonth() + 1;
+    const y = baseDate.getFullYear();
 
     const selDay = document.getElementById('lad-sel-day');
     const selMonth = document.getElementById('lad-sel-month');

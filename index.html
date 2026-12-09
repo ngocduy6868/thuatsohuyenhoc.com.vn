@@ -70,7 +70,6 @@
     rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=20261029_tuvi_f5f2eb_perfect_v3">
   <link rel="stylesheet" href="css/boisim.css">
-  <link rel="stylesheet" href="css/mobile.css?v=20261019_tutru_zoom_v1">
   <style id="header-social-critical-css">
     .header-right {
       display: flex !important;
@@ -171,7 +170,7 @@
         document.documentElement.classList.add('is-mobile-device');
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = 'css/mobile.css?v=' + Date.now();
+        l.href = 'css/mobile.css?v=20261209_clean_v4';
         document.head.appendChild(l);
       } else {
         document.documentElement.classList.add('is-desktop-pc');
@@ -1267,6 +1266,10 @@
                     <input type="radio" name="loaiLichMain" value="am" onchange="xuLyChonNgayMain()">
                     <span>Âm lịch</span>
                   </label>
+                  <label id="lvs-nhuan-wrap" class="lvs-radio-label" style="display:none; color:#7A1414; font-weight:700;">
+                    <input type="checkbox" id="main-chkNhuan" onchange="xuLyChonNgayMain()">
+                    <span>Nhuận</span>
+                  </label>
                 </div>
                 <div class="lvs-quick-links">
                   <button type="button" class="lvs-quick-btn" onclick="chonHomNayMain(-1)">Hôm qua</button>
@@ -2019,6 +2022,9 @@
                       </label>
                       <label class="tutru-radio-item">
                         <input type="radio" name="tt_loailich" value="0"> <span>Âm lịch</span>
+                      </label>
+                      <label id="tt-nhuan-wrap" class="tutru-radio-item" style="display:none; color:#7A1414; font-weight:700;">
+                        <input type="checkbox" id="tt-nhuan"> <span>Tháng nhuận</span>
                       </label>
                     </div>
                   </div>
@@ -3633,31 +3639,27 @@
   <div id="toast-notification" class="toast-popup hidden"></div>
 
   <!-- SCRIPTS -->
-  <script src="js/lichvannien_engine.js?v=20261209_all_fix"></script>
-  <script src="js/lichvannien_engine.js?v=20261209_all_v3"></script>
-  <script src="js/lich_am_duong.js?v=20261209_all_v3"></script>
+  <script src="js/lichvannien_engine.js?v=20261209_clean_v4"></script>
+  <script src="js/lich_am_duong.js?v=20261209_clean_v4"></script>
   <script src="js/lich_thang.js?v=20261017_dot_fix"></script>
   <script src="js/tutru_assets.js"></script>
-  <script src="js/tutru_engine.js?v=20261209_all_fix"></script>
-  <script src="js/tutru_engine.js?v=20261209_all_v2"></script>
-  <script src="js/tuvi_engine.js?v=pub20261126_2334"></script>
+  <script src="js/tutru_engine.js?v=20261209_clean_v4"></script>
+  <script src="js/tuvi_engine.js?v=20261209_clean_v4"></script>
   <script src="js/html2canvas.min.js"></script>
   <script src="js/an_trien_data.js"></script>
   <script src="js/logo_batquai_data.js"></script>
-  <script src="js/xemngay_bai_viet_data.js"></script>
+  <script src="js/xemngay_bai_viet_data.js?v=20261209_clean_v4"></script>
   <script src="js/xemtuoi_bai_viet_data.js"></script>
   <script src="js/tuvi_bai_viet_data.js"></script>
   <script src="js/tamlinh_lenghi_data.js"></script>
-  <script src="js/trachnhat_data.js"></script>
-  <script src="js/bai_viet_data.js"></script>
+  <script src="js/trachnhat_data.js?v=20261209_clean_v4"></script>
+  <script src="js/bai_viet_data.js?v=20261209_clean_v4"></script>
   <script src="js/bai_viet_luu_tru_chuan.js?v=20261127_h3fix"></script>
-  <script src="js/dong_bo_toan_dien.js?v=20261018_v6_final"></script>
+  <script src="js/dong_bo_toan_dien.js?v=20261209_clean_v4"></script>
   <script src="js/kinhdich_tuonghoc_data.js"></script>
-  <script src="js/kinhdich_engine.js?v=20261209_all_fix"></script>
-  <script src="js/kinhdich_engine.js?v=20261209_all_v3"></script>
-  <script src="js/boisim_engine.js"></script>
-  <script src="js/main.js?v=20261209_amlich_v2"></script>
-  <script src="js/main.js?v=20261209_all_v3"></script>
+  <script src="js/kinhdich_engine.js?v=20261209_clean_v4"></script>
+  <script src="js/boisim_engine.js?v=20261209_clean_v4"></script>
+  <script src="js/main.js?v=20261209_clean_v4"></script>
   <!-- SYNC CHUYEN MUC SCRIPT CLEAN -->
   <script>
     (function () {
@@ -5252,7 +5254,7 @@
       }
     };
   </script>
-  <script src="js/nav_search.js"></script>
+  <script src="js/nav_search.js?v=20261209_clean_v4"></script>
 
   <!-- MODAL ĐẶT LỊCH LUẬN GIẢI QUA ZALO THẦY NGỌC DUY (DUY TÂM PHÚC) -->
   <div id="modal-booking-zalo"

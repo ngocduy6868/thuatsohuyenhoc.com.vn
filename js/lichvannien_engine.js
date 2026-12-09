@@ -76,7 +76,7 @@
     { name: 'Thiên Hình', isHoangDao: false, rating: 'Hắc Đạo (Hung)' },
     { name: 'Chu Tước', isHoangDao: false, rating: 'Hắc Đạo (Hung)' },
     { name: 'Kim Quỹ', isHoangDao: true, rating: 'Đại Cát' },
-    { name: 'Thiên Đức', isHoangDao: true, rating: 'Đại Cát' },
+    { name: 'Kim Đường', isHoangDao: true, rating: 'Đại Cát' },
     { name: 'Bạch Hổ', isHoangDao: false, rating: 'Hắc Đạo (Đại Hung)' },
     { name: 'Ngọc Đường', isHoangDao: true, rating: 'Đại Cát' },
     { name: 'Thiên Lao', isHoangDao: false, rating: 'Hắc Đạo (Hung)' },
@@ -229,7 +229,7 @@
     if (b11 - a11 > 365) {
       let leapOff = getLeapMonthOffset(a11, timeZone);
       let leapMonth = leapOff - 2;
-      if (leapMonth < 0) leapMonth += 12;
+      if (leapMonth <= 0) leapMonth += 12;
       if ((lunarLeap === true || lunarLeap === 1) && lunarMonth === leapMonth) {
         off = leapOff;
       } else if (off >= leapOff) {

@@ -80,14 +80,14 @@
       chuyenMuc: "Xem tử vi trọn đời",
       tacGia: "Thầy Duy Tâm Phúc",
       ngayDang: "08/09/2026",
-      hinhAnh: "Ảnh Bài Viết Khung 16-9/Xem Tử Vi Trọn Đời.png",
+      hinhAnh: "Ảnh Bài Viết Khung 16-9/Tử Vi Trọn Đời.png",
       tomTat: "Khám phá cấu trúc cốt lõi của lá số tử vi trọn đời. Phân tích mối tương quan giữa cung Mệnh (tiền định) và cung Thân (hậu thiên lập nghiệp) quyết định họa phúc một kiếp người.",
       noiDung: `
         <h3>1. Cung Mệnh và Cung Thân: Gốc rễ của số phận</h3>
         <p>Trong nghệ thuật dự trắc Tử Vi Đẩu Số, <strong>Cung Mệnh</strong> được coi là gốc rễ, thể hiện hình hài, cốt cách, tính cách thiên bẩm và vận mệnh nửa đầu cuộc đời (từ nhỏ đến khoảng 30 - 32 tuổi). Trong khi đó, <strong>Cung Thân</strong> là nơi nương tựa của hậu thiên, phản ánh hành động, nỗ lực cá nhân và giai đoạn từ tuổi trung niên trở về già.</p>
 
         <p style="text-align: center; margin: 18px 0;">
-          <img src="Ảnh Bài Viết Khung 16-9/Xem Tử Vi Trọn Đời.png" alt="Tử vi trọn đời" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15);">
+          <img src="Ảnh Bài Viết Khung 16-9/Tử Vi Trọn Đời.png" alt="Tử vi trọn đời" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15);">
         </p>
 
         <h3>2. Mối quan hệ giữa Cung Mệnh và Ngũ Hành Bản Mệnh</h3>
@@ -342,7 +342,7 @@
       chuyenMuc: "Phong Thủy",
       tacGia: "Thầy Duy Tâm Phúc",
       ngayDang: "12/09/2026",
-      hinhAnh: "Ảnh Bài Viết Khung 16-9/62c337658a2c9f247cc18cc4fe228bd1_thumb_phongthuy_nhacua.jpg",
+      hinhAnh: "assets/thumb_phongthuy_nhacua.jpg",
       tomTat: "Các nguyên tắc phong thủy phòng khách, hướng ban thờ, bếp nấu tụ tài tụ lộc cho ngôi nhà.",
       noiDung: `
         <h3>1. Ba yếu tố Dương Trạch Tam Yếu</h3>
@@ -415,7 +415,7 @@
     var ids = new Set(result.map(function (p) { return p.id; }));
 
     var defSources = [
-      window.BAI_VIET_CHUYEN_MUC,
+      window.BAI_VIET_CHUYEN_MUC_DATA,
       window.TUVI_BAI_VIET_DATA,
       window.XEMNGAY_BAI_VIET_DATA,
       window.XEMTUOI_BAI_VIET_DATA,

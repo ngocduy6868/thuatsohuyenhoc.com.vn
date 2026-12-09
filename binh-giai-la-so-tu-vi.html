@@ -910,7 +910,7 @@
 
     <!-- Header Bar -->
     <header class="top-header">
-        <a href="tu-vi-than-so.html" class="header-brand">
+        <a href="index.html#tuvi" class="header-brand">
             <span class="header-logo-icon">☯</span>
             <div class="header-title-box">
                 <h1>TỬ VI THUẬT SỐ</h1>
@@ -918,7 +918,7 @@
             </div>
         </a>
         <nav class="header-nav">
-            <a href="tu-vi-than-so.html" class="nav-link">← Về Trang Chủ</a>
+            <a href="index.html#tuvi" class="nav-link">← Về Trang Chủ</a>
             <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" onclick="toggleTheme()" title="Chuyển đổi giao diện Sáng / Tối">
                 <span id="theme-icon">☀️</span> <span id="theme-text">Chế độ Sáng</span>
             </button>
@@ -3729,7 +3729,7 @@ const TuViEngine = (function () {
     if (b11 - a11 > 365) {
       let leapOff = getLeapMonthOffset(a11, timeZone);
       let leapMonth = leapOff - 2;
-      if (leapMonth < 0) leapMonth += 12;
+      if (leapMonth <= 0) leapMonth += 12;
       if ((lunarLeap === true || lunarLeap === 1) && lunarMonth === leapMonth) off = leapOff;
       else if (off >= leapOff) off++;
     }
@@ -4451,7 +4451,7 @@ const TuViEngine = (function () {
         chuThan: chuThanMap[chiYearIdx] || 'Linh Tinh',
         currentAge: (viewYear || 2026) - lunYear + 1,
         viewYear: viewYear || 2026,
-        viewCanChi: CAN[(viewYear - 4) % 10] + ' ' + CHI[(viewYear - 4) % 12]
+        viewCanChi: CAN[((viewYear || 2026) - 4 + 120) % 10] + ' ' + CHI[((viewYear || 2026) - 4 + 120) % 12]
       },
       tuanPositions: tuanPos,
       trietPositions: trietPos,
@@ -100190,7 +100190,7 @@ function convertLaSoToBinhGiaiChart(laSo) {
     'Giáp Dần': 'Đại Khê Thủy', 'Ất Mão': 'Đại Khê Thủy',
     'Nhâm Thân': 'Kiếm Phong Kim', 'Quý Dậu': 'Kiếm Phong Kim'
   };
-  var viewNapAm = viewNapAmMap[tb.viewCanChi] || 'Thiên Hà Thủy';
+  var viewNapAm = HOA_GIAP_NAP_AM[tb.viewCanChi] || viewNapAmMap[tb.viewCanChi] || 'Thiên Hà Thủy';
   var viewHanh = viewNapAm.split(' ').pop();
 
   var cungMenhIdx = 0;
@@ -100337,7 +100337,7 @@ async function downloadTuViImage() {
     return;
   }
   try {
-    var btn = event ? event.target : null;
+    var btn = (typeof event !== 'undefined' && event && event.target) ? (event.target.closest ? (event.target.closest('button') || event.target) : event.target) : null;
     var originalText = btn ? btn.innerText : '';
     if (btn) btn.innerText = '⏳ Đang tạo ảnh...';
 
@@ -100606,7 +100606,7 @@ function runCalculation() {
 
   // 2. Generate and Render 3 Deep Interpretation Sections
   var laSo = TuViEngine.lapLaSo(userData);
-  var chart = convertLaSoToBinhGiaiChart(laSo);
+  var chart = convertLaSoToBinhGiaiChart(laSo); try{window.__binhGiaiChart=chart;}catch(e){}
   chart.gender = gender;
 
   try {
@@ -100690,5 +100690,208 @@ function toggleTheme() {
 
     </script>
 
+
+<!-- ===== CHE DO BAI VAN v2 cho PHAN 1 (Binh Giai 12 Cung) — them boi cong cu, co the go bo ===== -->
+<style id="prose-mode-style">
+#content-12cung.prose-mode{ font-family: Georgia,"Times New Roman","Noto Serif",serif; }
+#content-12cung.prose-mode .pm-flat{
+  border:0 !important; background:transparent !important; box-shadow:none !important;
+  border-radius:0 !important; padding:0 !important; margin:0 0 14px 0 !important;
+}
+#content-12cung.prose-mode p,
+#content-12cung.prose-mode span,
+#content-12cung.prose-mode li{
+  font-size:1.05rem !important; line-height:1.9 !important; text-align:justify; color:#e8e2d4 !important;
+}
+/* Dau muc: cap bac ro rang */
+#content-12cung.prose-mode h3{
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  font-size:1.5rem !important; color:#fff !important; font-weight:800 !important;
+  margin:44px 0 6px 0 !important; padding:0 0 8px 0 !important;
+  border:0 !important; border-bottom:2px solid #d8b45a !important; background:transparent !important;
+}
+#content-12cung.prose-mode h4,
+#content-12cung.prose-mode .pm-head{
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  font-size:1.15rem !important; color:#d8b45a !important; font-weight:700 !important;
+  margin:28px 0 10px 0 !important; padding:0 !important; border:0 !important; background:transparent !important;
+}
+#content-12cung.prose-mode h5{
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  font-size:1.02rem !important; color:#c9a24a !important; font-weight:700 !important;
+  margin:20px 0 8px 0 !important; padding:0 !important; border:0 !important; background:transparent !important;
+}
+#content-12cung.prose-mode strong{ color:#f0e4c0 !important; }
+/* O danh gia da duoc dua ve tung cung */
+#content-12cung.prose-mode .pm-eval{
+  margin:10px 0 20px 0; padding:12px 16px; border-left:3px solid #d8b45a;
+  background:rgba(216,180,90,.06); border-radius:0 8px 8px 0;
+}
+#content-12cung.prose-mode .pm-eval-head{
+  font-family:system-ui,sans-serif; font-size:.95rem; letter-spacing:.04em;
+  color:#d8b45a; font-weight:700; margin-bottom:6px;
+}
+/* Giu nguyen tho phu */
+#content-12cung.prose-mode .poem, #content-12cung.prose-mode .poems,
+#content-12cung.prose-mode .verse, #content-12cung.prose-mode .tuvi-poem-calligraphy{ all:revert; }
+#content-12cung.prose-mode .pm-dup{ display:none !important; }
+#content-12cung.prose-mode .pm-stars{
+  margin:2px 0 12px 0; padding:10px 14px; border-radius:8px;
+  background:rgba(255,255,255,.04); border:1px solid rgba(216,180,90,.25);
+  font-size:1rem !important; line-height:1.8;
+}
+#content-12cung.prose-mode .pm-stars b{ color:#d8b45a !important; }
+#content-12cung.prose-mode .pm-st-chinh{ color:#f0e4c0; font-weight:700; }
+#content-12cung.prose-mode .pm-st-cat{ color:#86c98b; }
+#content-12cung.prose-mode .pm-st-sat{ color:#e49a9a; }
+</style>
+<script id="prose-mode-script">
+(function(){
+  var POEM_SEL = '.poem,.poems,.verse,.tuvi-poem-calligraphy';
+  function insidePoem(el){ return !!(el.closest && el.closest(POEM_SEL)); }
+  function isBoxy(el){
+    if(el.matches && el.matches(POEM_SEL)) return false;
+    if(insidePoem(el)) return false;
+    if(el.classList && (el.classList.contains('pm-eval')||el.classList.contains('pm-eval-head'))) return false;
+    var s = (el.getAttribute && el.getAttribute('style')) || '';
+    var cls = (typeof el.className==='string') ? el.className : '';
+    var byClass = /\b(sub-box|cung-special-box|callout-box|synthesis-box|scoped-hung-tinh-box|hoa-giai-conclusion-box|[a-z]+-docx-master-box|tuvi-tuhoa-box)\b/.test(cls);
+    var byStyle = /(border|background|box-shadow|border-radius)\s*:/.test(s);
+    return el.tagName==='DIV' && (byClass || byStyle);
+  }
+  // An cac khoi TRA CUU / tai lieu goc, chi giu noi dung da ap vao la so
+  function hideLookups(container){
+    // 1. An toan bo bang tra soat
+    container.querySelectorAll('.tra-soat-wrapper').forEach(function(w){ w.style.display='none'; });
+    // 2. An dong "Doi chieu tai lieu goc" (nam chung <p> voi "Luan giai", ngan boi <br>)
+    Array.prototype.slice.call(container.querySelectorAll('strong')).forEach(function(st){
+      var t=(st.textContent||'').replace(/\s+/g,' ').trim();
+      if(!/^•?\s*Đối chiếu tài liệu gốc/.test(t)) return;
+      if(st.__pmRefDone) return; st.__pmRefDone=true;
+      var n=st, rm=[], foundBr=false;
+      while(n){ rm.push(n); if(n.nodeType===1 && n.tagName==='BR'){ foundBr=true; break; } n=n.nextSibling; }
+      if(foundBr){ rm.forEach(function(x){ if(x.parentNode) x.parentNode.removeChild(x); }); }
+      else { var p=st.closest('p,div,li'); if(p && p!==container && !/Luận giải thực tế/.test(p.textContent)) p.style.display='none'; }
+    });
+  }
+  // Dua o danh gia "N. Cung X - diem/10" ve dung cung
+  var CUNGS = ['MỆNH','PHỤ MẪU','PHÚC ĐỨC','ĐIỀN TRẠCH','QUAN LỘC','NÔ BỘC','THIÊN DI','TẬT ÁCH','TÀI BẠCH','TỬ TỨC','PHU THÊ','HUYNH ĐỆ'];
+  function esc(x){ return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+  function titleCount(el){ return ((el.textContent||'').match(/\d+\s*\.\s*Cung\s+[^(]+?\(/g)||[]).length; }
+  // Moc = dau muc CHI TIET chinh cua moi cung: "N. CUNG <cung> (Cư ...)"
+  function findCungAnchors(container){
+    var anchors = {};
+    var hs = container.querySelectorAll('h2,h3,h4');
+    for(var hi=0; hi<hs.length; hi++){
+      var h = hs[hi]; var t = (h.textContent||'').toUpperCase().replace(/\s+/g,' ').trim();
+      for(var ci=0; ci<CUNGS.length; ci++){
+        var cn = CUNGS[ci]; if(anchors[cn]) continue;
+        if(new RegExp('^\\d+\\s*\\.\\s*CUNG '+esc(cn)+'\\s*\\(').test(t)) anchors[cn] = h;   // "N. CUNG MỆNH ("
+      }
+    }
+    // du phong: neu cung nao chua co, lay h2/h3/h4 bat ky co "CUNG <cung>"
+    for(var ci2=0; ci2<CUNGS.length; ci2++){
+      var cn2=CUNGS[ci2]; if(anchors[cn2]) continue;
+      for(var hj=0; hj<hs.length; hj++){ var tt=(hs[hj].textContent||'').toUpperCase().replace(/\s+/g,' ');
+        if(new RegExp('\\bCUNG '+esc(cn2)+'\\b').test(tt)){ anchors[cn2]=hs[hj]; break; } }
+    }
+    return anchors;
+  }
+  function relocateEvals(container){
+    var anchors = findCungAnchors(container);
+    // GIAI DOAN 1: gom het cac o danh gia truoc (dem title luc danh sach con nguyen ven)
+    var boxes = [];
+    Array.prototype.slice.call(container.querySelectorAll('div')).forEach(function(d){
+      if(d.__pmMoved || insidePoem(d)) return;
+      if(!/\/\s*10\s*Điểm/.test(d.textContent||'')) return;
+      if(titleCount(d) !== 1) return;                               // o nay chi noi 1 cung
+      if(!d.parentNode || titleCount(d.parentNode) < 2) return;     // dang nam trong danh sach nhieu o (Muc II)
+      var m = (d.textContent||'').match(/\d+\s*\.\s*Cung\s+([^(]+?)\s*\(/);
+      if(!m) return;
+      boxes.push({ el:d, cn:m[1].toUpperCase().replace(/\s+/g,' ').trim() });
+    });
+    // GIAI DOAN 2: dua tung o ve dung cung
+    boxes.forEach(function(b){
+      var anchor = anchors[b.cn];
+      if(!anchor){ for(var k in anchors){ if(k.indexOf(b.cn)===0 || b.cn.indexOf(k)===0){ anchor = anchors[k]; break; } } }
+      if(!anchor) return;
+      b.el.__pmMoved = true;
+      var wrap = document.createElement('div'); wrap.className = 'pm-eval';
+      var head = document.createElement('div'); head.className = 'pm-eval-head';
+      head.textContent = '★ Đánh giá độ tốt của cung này';
+      if(b.el.parentNode) b.el.parentNode.removeChild(b.el);
+      wrap.appendChild(head); wrap.appendChild(b.el);
+      anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+    });
+  }
+  // Trong o danh gia: chi giu sao TAI ban cung, an cac dong muon sao tu Tam Phuong Tu Chinh
+  function hideCrossPalaceInEval(container){
+    var MARK = /Tam Phương Tứ Chính|Tam hợp từ|Xung chiếu từ|Nhị hợp từ|chiếu về/;
+    container.querySelectorAll('.pm-eval div').forEach(function(d){
+      if(d.querySelector('div')) return;          // chi xet dong la (1 gach dau dong)
+      var t = d.textContent || '';
+      if(t.length > 900) return;
+      if(MARK.test(t)) d.style.display = 'none';
+    });
+  }
+  // An cac khoi "cap sao hoi tu" ma KHONG co sao nao Toa thu tai ban cung (chi tam hop/xung chieu)
+  function hideNonToaThuPairs(container){
+    Array.prototype.slice.call(container.querySelectorAll('div')).forEach(function(d){
+      var t = (d.textContent||'');
+      if(t.indexOf('Hội chiếu 4 phương') < 0) return;
+      if(t.length > 500) return;                 // chi la dong posInfo cua 1 cap, khong phai container
+      if(/Tọa thủ/.test(t)) return;              // co sao o ban cung -> giu
+      var block = d.parentElement;               // khoi cap sao (title + posInfo + desc)
+      if(block && block !== container) block.style.display = 'none';
+    });
+  }
+  // Them dong liet ke DAY DU sao toa thu tai moi cung (lay tu la so that: window.currentChart)
+  function addFullStarList(container){
+    var chart = window.__binhGiaiChart || window.currentChart; if(!chart || !chart.cungArray) return;
+    var anchors = findCungAnchors(container);
+    var map = {};
+    chart.cungArray.forEach(function(c){ map[(c.chucName||'').toUpperCase().replace(/\s+/g,' ').trim()] = c; });
+    for(var cn in anchors){
+      var c = map[cn]; if(!c) continue;
+      var anchor = anchors[cn];
+      if(anchor.__starAdded) continue; anchor.__starAdded = true;
+      var chinh = (c.chinhTinh||[]).map(function(s){ return (s.name||s) + (s.status?(' '+s.status):''); });
+      if(!chinh.length) chinh = ['Vô Chính Diệu'];
+      var cat = (c.phuTinhCat||[]).slice();
+      var sat = (c.phuTinhSat||[]).slice();
+      var html = '<b>◆ Toàn bộ sao tọa thủ tại cung ' + (c.chucName||'') + ' (cư ' + (c.chiName||'') + '):</b> '
+        + '<span class="pm-st-chinh">Chính tinh: ' + chinh.join(', ') + '</span>'
+        + (cat.length ? ' &nbsp;·&nbsp; <span class="pm-st-cat">Phụ tinh cát: ' + cat.join(', ') + '</span>' : '')
+        + (sat.length ? ' &nbsp;·&nbsp; <span class="pm-st-sat">Sát / Ám tinh: ' + sat.join(', ') + '</span>' : '');
+      var box = document.createElement('div'); box.className = 'pm-stars'; box.innerHTML = html;
+      anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    }
+  }
+  function apply(container){
+    if(container.__proseBusy) return; container.__proseBusy = true;
+    try{
+      // CHI SAP XEP LAI + THEM DU LIEU — KHONG AN/BOT NOI DUNG NAO
+      relocateEvals(container);      // dua o danh gia ve dung cung (chuyen nguyen ven, khong cat)
+      addFullStarList(container);    // THEM dong liet ke day du sao toa thu
+      container.querySelectorAll('div').forEach(function(d){ if(isBoxy(d)) d.classList.add('pm-flat'); }); // chi bo khung hop, giu chu
+      container.classList.add('prose-mode');
+    }finally{ container.__proseBusy = false; }
+  }
+  function hook(){
+    var c = document.getElementById('content-12cung');
+    if(!c) return;
+    var mo;
+    var doApply = function(){ if(mo) mo.disconnect(); try{ apply(c); } finally { if(mo) mo.observe(c,{childList:true,subtree:true}); } };
+    var run = function(){ clearTimeout(c.__pmTimer); c.__pmTimer=setTimeout(doApply,150); };
+    mo = new MutationObserver(function(muts){
+      for(var i=0;i<muts.length;i++){ if(muts[i].addedNodes && muts[i].addedNodes.length){ run(); break; } }
+    });
+    if(c.textContent.trim().length>200) run();
+    mo.observe(c,{childList:true,subtree:true});
+    setTimeout(doApply, 1200);   // chay lai de chac chan co du lieu la so (window.currentChart)
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+})();
+</script>
 
 </body></html>

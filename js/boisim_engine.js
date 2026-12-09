@@ -726,8 +726,9 @@
     const chiGio = CHI_LIST[gioZeroIdx] || "Ngọ";
     canChiGio = `Giờ ${canGio} ${chiGio}`.trim();
 
-    // Nạp âm năm sinh
-    const foundYear = HOA_GIAP_60.find(item => item.name.toLowerCase() === String(canChiNam).toLowerCase());
+    // Nạp âm năm sinh (chuẩn hóa Tị / Tỵ để tra cứu không bị sót)
+    const normCanChi = (s) => String(s || "").trim().toLowerCase().replace(/tị/g, "tỵ");
+    const foundYear = HOA_GIAP_60.find(item => normCanChi(item.name) === normCanChi(canChiNam));
     if (foundYear) {
       hanhBanMenh = foundYear.hanhNapAm;
       napAmBanMenh = foundYear.napAm;

@@ -311,16 +311,21 @@ const TuViEngine = (function () {
     return { day: lunarDay, month: lunarMonth, year: lunarYear, leap: lunarLeap === 1, jd: dayNumber };
   }
   function convertLunar2Solar(lunarDay, lunarMonth, lunarYear, lunarLeap = false, timeZone = 7) {
-    let a11;
-    if (lunarMonth < 11) a11 = getLunarMonth11(lunarYear - 1, timeZone);
-    else a11 = getLunarMonth11(lunarYear, timeZone);
+    let a11, b11;
+    if (lunarMonth < 11) {
+      a11 = getLunarMonth11(lunarYear - 1, timeZone);
+      b11 = getLunarMonth11(lunarYear, timeZone);
+    } else {
+      a11 = getLunarMonth11(lunarYear, timeZone);
+      b11 = getLunarMonth11(lunarYear + 1, timeZone);
+    }
     let k = Math.floor((a11 - 2415021.0769986) / 29.530588853 + 0.5);
     let off = lunarMonth - 11;
     if (off < 0) off += 12;
-    if (getLunarMonth11(lunarYear, timeZone) - a11 > 365) {
+    if (b11 - a11 > 365) {
       let leapOff = getLeapMonthOffset(a11, timeZone);
       let leapMonth = leapOff - 2;
-      if (leapMonth < 0) leapMonth += 12;
+      if (leapMonth <= 0) leapMonth += 12;
       if ((lunarLeap === true || lunarLeap === 1) && lunarMonth === leapMonth) off = leapOff;
       else if (off >= leapOff) off++;
     }
@@ -404,7 +409,8 @@ const TuViEngine = (function () {
         lunDay = solDay;
         lunMonth = solMonth;
         lunYear = solYear;
-        const sol = convertLunar2Solar(lunDay, lunMonth, lunYear, !!isLeapMonth, 7.0);
+        isLeap = !!isLeapMonth;
+        const sol = convertLunar2Solar(lunDay, lunMonth, lunYear, isLeap, 7.0);
         solDay = sol.day;
         solMonth = sol.month;
         solYear = sol.year;
@@ -1065,7 +1071,7 @@ const TuViEngine = (function () {
         chuThan: chuThanMap[chiYearIdx] || 'Linh Tinh',
         currentAge: (viewYear || 2026) - lunYear + 1,
         viewYear: viewYear || 2026,
-        viewCanChi: CAN[(viewYear - 4) % 10] + ' ' + CHI[(viewYear - 4) % 12]
+        viewCanChi: CAN[((viewYear || 2026) - 4 + 120) % 10] + ' ' + CHI[((viewYear || 2026) - 4 + 120) % 12]
       },
       tuanPositions: tuanPos,
       trietPositions: trietPos,

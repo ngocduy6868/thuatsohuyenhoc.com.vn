@@ -1,4 +1,4 @@
-﻿/**
+/**
  * TUTRU_ENGINE.JS - BỘ CÔNG THỨC LẬP LÁ SỐ TỨ TRỤ (TỬ BÌNH - BÁT TỰ)
  * Chuẩn thuật toán cổ truyền & hệ thống tính toán lyso.vn/lasotutru.php
  * Thiết kế giao diện cắt chuẩn theo sheet "BẢNG XUẤT TỨ TRỤ" (Thiết Kế Trang.xlsx)
@@ -655,10 +655,11 @@
     let ngayNhapAlStr = '';
 
     // Nếu người dùng chọn Âm lịch, chuyển đổi chuẩn xác sang Dương lịch
+    const isLeap = !!params.isLeap;
     if (loaiLich === 0) {
-      ngayNhapAlStr = `${d < 10 ? '0' + d : d}/${m < 10 ? '0' + m : m}/${y}`;
+      ngayNhapAlStr = `${d < 10 ? '0' + d : d}/${m < 10 ? '0' + m : m}${isLeap ? ' (Nhuận)' : ''}/${y}`;
       if (engineLich && typeof engineLich.convertLunar2Solar === 'function') {
-        const sol = engineLich.convertLunar2Solar(d, m, y, false);
+        const sol = engineLich.convertLunar2Solar(d, m, y, isLeap);
         d = sol.day;
         m = sol.month;
         y = sol.year;
@@ -1186,13 +1187,13 @@
     const stagingCard = container.querySelector('.tt-laso-card');
     if (tutruView && stagingCard) {
       tutruView.innerHTML = `
-        <div id="tutru-scaler-box" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;" onclick="if(typeof window.openTuTruImageZoomModal==='function')window.openTuTruImageZoomModal();" title="Bản Đồ Lá Số Tứ Trụ Chuẩn Truyền Thống (Độ nét cao - Nhấn để phóng to)">
+        <div id="tutru-scaler-box" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;" title="Bản Đồ Lá Số Tứ Trụ Chuẩn Truyền Thống (Độ nét cao - Nhấn để phóng to)">
           <div id="tutru-scaler-inner" style="position: relative; margin: 0 auto; overflow: hidden; cursor: pointer;">
             <div id="tutru-live-board" class="tt-laso-card" style="width: 1060px; min-width: 1060px; max-width: 1060px; position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; background: #F5F2EB; margin: 0; cursor: pointer; user-select: none; -webkit-user-select: none;">
               ${stagingCard.innerHTML}
             </div>
             <!-- THẺ ẢNH THỰC THỂ PHỦ LÊN LIVE BOARD PHỤC VỤ CHẠM GIỮ / CHUỘT PHẢI (LƯU / TẢI / SAO CHÉP ẢNH) -->
-                        <img id="tutru-board-img" class="tuvi-board-img" src="${cachedTuTruDataUrl || ''}" alt="Bản Đồ Lá Số Tứ Trụ" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: ${cachedTuTruDataUrl ? '1' : '0.01'}; z-index: 30; cursor: pointer; display: block; -webkit-touch-callout: default !important; -webkit-user-select: auto !important; user-select: auto !important; -webkit-user-drag: auto !important;" title="Bản Đồ Lá Số Tứ Trụ Chuẩn Truyền Thống (Nhấn chuột trái để phóng to, chuột phải để Lưu / Tải ảnh)" onclick="if(typeof window.openTuTruImageZoomModal==='function')window.openTuTruImageZoomModal();" onmouseenter="if(!this.src || this.src===window.location.href){if(cachedTuTruDataUrl){this.src=cachedTuTruDataUrl;this.style.opacity='1';}else if(typeof window.renderTuTruBoardToImage==='function'){window.renderTuTruBoardToImage();}}" onmousedown="if(!this.src || this.src===window.location.href){if(cachedTuTruDataUrl){this.src=cachedTuTruDataUrl;this.style.opacity='1';}else if(typeof window.renderTuTruBoardToImage==='function'){window.renderTuTruBoardToImage();}}" ontouchstart="if(!this.src || this.src===window.location.href){if(cachedTuTruDataUrl){this.src=cachedTuTruDataUrl;this.style.opacity='1';}else if(typeof window.renderTuTruBoardToImage==='function'){window.renderTuTruBoardToImage();}}" />
+            <img id="tutru-board-img" class="tuvi-board-img" src="${cachedTuTruDataUrl || ''}" alt="Bản Đồ Lá Số Tứ Trụ" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: ${cachedTuTruDataUrl ? '1' : '0.01'}; z-index: 30; cursor: pointer; display: block; -webkit-touch-callout: default !important; -webkit-user-select: auto !important; user-select: auto !important; -webkit-user-drag: auto !important;" title="Bản Đồ Lá Số Tứ Trụ Chuẩn Truyền Thống (Nhấn chuột trái để phóng to, chuột phải để Lưu / Tải ảnh)" onmouseenter="if(!this.src || this.src===window.location.href){if(cachedTuTruDataUrl){this.src=cachedTuTruDataUrl;this.style.opacity='1';}else if(typeof window.renderTuTruBoardToImage==='function'){window.renderTuTruBoardToImage();}}" onmousedown="if(!this.src || this.src===window.location.href){if(cachedTuTruDataUrl){this.src=cachedTuTruDataUrl;this.style.opacity='1';}else if(typeof window.renderTuTruBoardToImage==='function'){window.renderTuTruBoardToImage();}}" ontouchstart="if(!this.src || this.src===window.location.href){if(cachedTuTruDataUrl){this.src=cachedTuTruDataUrl;this.style.opacity='1';}else if(typeof window.renderTuTruBoardToImage==='function'){window.renderTuTruBoardToImage();}}" />
           </div>
         </div>
       `;
@@ -1282,6 +1283,25 @@
         selMin.appendChild(opt);
       }
     }
+
+    const nhuanWrap = document.getElementById('tt-nhuan-wrap');
+    const chkNhuan = document.getElementById('tt-nhuan');
+    const loaiRadios = document.querySelectorAll('input[name="tt_loailich"]');
+    if (nhuanWrap && loaiRadios.length > 0) {
+      const syncNhuanVisibility = () => {
+        const radAl = document.querySelector('input[name="tt_loailich"][value="0"]');
+        const show = !!(radAl && radAl.checked);
+        nhuanWrap.style.display = show ? 'inline-flex' : 'none';
+        if (!show && chkNhuan) chkNhuan.checked = false;
+      };
+      loaiRadios.forEach(r => {
+        if (!r.dataset.nhuanBound) {
+          r.dataset.nhuanBound = '1';
+          r.addEventListener('change', syncNhuanVisibility);
+        }
+      });
+      syncNhuanVisibility();
+    }
   }
 
   function xuLyLapLaSoTuTru(e) {
@@ -1298,6 +1318,9 @@
     let loaiLich = 1;
     const radAl = document.querySelector('input[name="tt_loailich"][value="0"]');
     if (radAl && radAl.checked) loaiLich = 0;
+    const isLeap = (loaiLich === 0) && !!(document.getElementById('tt-nhuan')?.checked);
+    cachedTuTruDataUrl = null;
+    cachedTuTruBlob = null;
 
     const ngay = parseInt(document.getElementById('tt-ngay')?.value, 10) || 16;
     const thang = parseInt(document.getElementById('tt-thang')?.value, 10) || 6;
@@ -1312,6 +1335,7 @@
       hoTen,
       gioiTinh,
       loaiLich,
+      isLeap,
       ngay,
       thang,
       nam,
@@ -1450,17 +1474,18 @@ if (typeof window !== "undefined") {
         }
       });
 
-                  cachedTuTruDataUrl = canvas.toDataURL('image/png');
+      cachedTuTruDataUrl = canvas.toDataURL('image/png');
       canvas.toBlob((blob) => { cachedTuTruBlob = blob; }, 'image/png');
 
-      view.innerHTML = `<img id="tutru-board-img" src="${cachedTuTruDataUrl}" alt="Bản Đồ Lá Số Tứ Trụ" class="tuvi-board-img" draggable="true" title="Bản Đồ Lá Số Tứ Trụ Chuẩn Truyền Thống (Độ nét cao - Nhấn để phóng to)" style="cursor: pointer; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; margin: auto; display: block; -webkit-touch-callout: default !important; -webkit-user-select: auto !important; user-select: auto !important;" onclick="if(typeof window.openTuTruImageZoomModal==='function')window.openTuTruImageZoomModal();">`;
+      const overlayImg = document.getElementById('tutru-board-img');
+      if (overlayImg) {
+        overlayImg.src = cachedTuTruDataUrl;
+        overlayImg.style.opacity = '1';
+        overlayImg.style.webkitTouchCallout = 'default';
+        overlayImg.style.pointerEvents = 'auto';
+      }
       view.scrollTop = 0;
       view.style.cursor = 'pointer';
-      view.onclick = function(e) {
-        if (typeof window.openTuTruImageZoomModal === 'function') {
-          window.openTuTruImageZoomModal();
-        }
-      };
       const modalBody = document.querySelector('#tutru-modal .tuvi-modal-body');
       if (modalBody) modalBody.scrollTop = 0;
 
@@ -1614,6 +1639,10 @@ if (typeof window !== "undefined") {
     if (selMin) selMin.value = 30;
     cachedTuTruDataUrl = null;
     cachedTuTruBlob = null;
+    const chkNhuan = document.getElementById('tt-nhuan');
+    if (chkNhuan) chkNhuan.checked = false;
+    const nhuanWrap = document.getElementById('tt-nhuan-wrap');
+    if (nhuanWrap) nhuanWrap.style.display = 'none';
     if (typeof window.closeTuTruModal === 'function') window.closeTuTruModal();
     const container = document.getElementById('tutru-output-container');
     if (container) container.innerHTML = '';
@@ -1643,13 +1672,6 @@ if (typeof window !== "undefined") {
   window.closeTuTruModal = function () {
     const modal = document.getElementById('tutru-modal');
     if (modal) modal.classList.add('hidden');
-    cachedTuTruDataUrl = null;
-    cachedTuTruBlob = null;
-    const oldImg = document.getElementById('tutru-board-img');
-    if (oldImg) {
-      oldImg.src = '';
-      oldImg.style.opacity = '0.01';
-    }
   };
 
   window.openTuTruImageZoomModal = async function () {
@@ -1689,30 +1711,16 @@ if (typeof window !== "undefined") {
           modal.classList.add('hidden');
           return;
         }
-        // Nhấn chuột trái trên PC hoặc chạm 1 cái trên Mobile vào lá số Tứ Trụ -> Mở khung ảnh phóng to
-        const inTutruBoard = e.target.closest('#tutru-image-view, #tutru-scaler-box, #tutru-scaler-inner, #tutru-live-board, #tutru-board-img, .tt-laso-card');
-        const inActionBtn = e.target.closest('button, a, .tuvi-modal-header, .tuvi-modal-footer');
-        if (inTutruBoard && !inActionBtn) {
-          window.openTuTruImageZoomModal();
-        }
       }
     });
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
+        const zoomModal = document.getElementById('modal-image-zoom');
+        if (zoomModal && !zoomModal.classList.contains('hidden')) return;
         window.closeTuTruModal();
       }
     });
-
-    const zoomDownloadBtn = document.getElementById('btn-modal-zoom-download');
-    if (zoomDownloadBtn) {
-      zoomDownloadBtn.addEventListener('click', function () {
-        const zoomTitle = document.getElementById('modal-zoom-title');
-        if (zoomTitle && zoomTitle.textContent.includes('Tứ Trụ') && typeof window.downloadTuTruImage === 'function') {
-          window.downloadTuTruImage();
-        }
-      });
-    }
   }
 
   // Đăng ký toàn cục

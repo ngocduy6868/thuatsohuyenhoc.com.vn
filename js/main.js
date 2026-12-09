@@ -43,6 +43,8 @@ let cachedTuViDataUrl = null;
 let cachedTuViBlob = null;
 
 function khoiTaoToanBoMainForm() {
+  if (window.__mainFormInited) return;
+  window.__mainFormInited = true;
   initSolarSelectors();
   initLunarSelectors();
   initCalendarToggle();
@@ -179,6 +181,7 @@ function initLunarSelectors() {
   const hourSelect = document.getElementById('select-lunar-hour');
 
   if (!canSelect || !monthSelect || !daySelect || !hourSelect) return;
+  if (canSelect.options.length > 0 && monthSelect.options.length > 0) return;
 
   THIEN_CAN.forEach((can) => {
     const opt = document.createElement('option');
@@ -602,7 +605,7 @@ function render12Palaces(userData) {
     <div id="tuvi-image-view" style="width: 100%; height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;" onclick="if(typeof window.openTuViImageZoomModal==='function')window.openTuViImageZoomModal();" title="Bản Đồ Lá Số Tử Vi Chuẩn Truyền Thống (Độ nét cao - Nhấn để phóng to)">
       <div id="tuvi-scaler-box" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;">
         <div id="tuvi-scaler-inner" style="position: relative; margin: 0 auto; overflow: hidden; cursor: pointer;">
-          <div id="tuvi-live-board" class="tuvi-sheet-wrapper" style="width: 832px; background: #F5F2EB; padding: 22px 16px; position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; cursor: pointer; user-select: none; -webkit-user-select: none;">
+          <div id="tuvi-live-board" class="tuvi-sheet-wrapper" style="width: 832px; background: #F5F2EB; padding: 22px 16px; position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; cursor: pointer; user-select: none; -webkit-user-select: none;${document.querySelector('input[name="export_type"]:checked')?.value === 'bw' ? ' filter: grayscale(100%);' : ''}">
       <div class="tuvi-board" style="position: relative;">
         <!-- ROW 1 -->
         ${renderPalaceCell(palaces[5], 1, 1)}
@@ -1118,6 +1121,19 @@ window.renderTuViBoardToImage = async function () {
       }
     });
 
+    const isTuViBw = document.querySelector('input[name="export_type"]:checked')?.value === 'bw';
+    if (isTuViBw) {
+      const ctx2d = canvas.getContext('2d');
+      if (ctx2d) {
+        const imgData = ctx2d.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        for (let idx = 0; idx < d.length; idx += 4) {
+          const g = Math.round(0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2]);
+          d[idx] = d[idx + 1] = d[idx + 2] = g;
+        }
+        ctx2d.putImageData(imgData, 0, 0);
+      }
+    }
     cachedTuViDataUrl = canvas.toDataURL('image/png');
     await new Promise((resolve) => {
       canvas.toBlob((blob) => {
@@ -1399,7 +1415,10 @@ function initModalEvents() {
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      closeZoom();
+      if (zoomModal && !zoomModal.classList.contains('hidden')) {
+        closeZoom();
+        return;
+      }
       closeTuVi();
     }
   });
@@ -1723,7 +1742,7 @@ function initEventHandlers() {
     if (b11 - a11 > 365) {
       let leapOff = getLeapMonthOffset(a11, timeZone);
       let leapMonth = leapOff - 2;
-      if (leapMonth < 0) leapMonth += 12;
+      if (leapMonth <= 0) leapMonth += 12;
       if (lunarLeap === 1 && lunarMonth === leapMonth) off = leapOff;
       else if (off >= leapOff) off++;
     }
@@ -2107,8 +2126,9 @@ function initEventHandlers() {
     let dongCongLuan = `<strong>Trực ${trucItem.ten}:</strong> ${trucItem.luan}`;
     if (window.TRACH_NHAT_DATA && window.TRACH_NHAT_DATA.DONG_CONG) {
       const dcThang = window.TRACH_NHAT_DATA.DONG_CONG[String(lMonth)];
-      if (dcThang && dcThang[trucItem.ten]) {
-        dongCongLuan = `<strong>Trực ${trucItem.ten} (${dcThang[trucItem.ten].chi}):</strong> ${dcThang[trucItem.ten].luan}`;
+      const dcKey = (trucItem.ten === 'Thu' && dcThang && !dcThang['Thu'] && dcThang['Thâu']) ? 'Thâu' : trucItem.ten;
+      if (dcThang && dcThang[dcKey]) {
+        dongCongLuan = `<strong>Trực ${trucItem.ten} (${dcThang[dcKey].chi}):</strong> ${dcThang[dcKey].luan}`;
       }
     }
     const elDongCong = document.getElementById("main-txt-dong-cong");
@@ -2193,8 +2213,10 @@ function initEventHandlers() {
     let quyVal = "Đ. Bắc - T. Nam";
     let hacThanVal = "Chính Bắc";
 
-    if (window.TRACH_NHAT_DATA && window.TRACH_NHAT_DATA.CAT_HUNG_PHUONG && window.TRACH_NHAT_DATA.CAT_HUNG_PHUONG[canChiNgay]) {
-      const ch = window.TRACH_NHAT_DATA.CAT_HUNG_PHUONG[canChiNgay];
+    const canChiNgayTyAlt = canChiNgay.replace(/Tị$/, 'Tỵ');
+    const chMap = window.TRACH_NHAT_DATA && window.TRACH_NHAT_DATA.CAT_HUNG_PHUONG;
+    if (chMap && (chMap[canChiNgay] || chMap[canChiNgayTyAlt])) {
+      const ch = chMap[canChiNgay] || chMap[canChiNgayTyAlt];
       if (ch.hy && ch.hy.trim()) hyVal = rutGonHuong(ch.hy);
       if (ch.tai && ch.tai.trim()) taiVal = rutGonHuong(ch.tai);
       if (ch.quy && ch.quy.trim()) quyVal = rutGonHuong(ch.quy);
@@ -2296,13 +2318,18 @@ function initEventHandlers() {
 
     const radioChecked = document.querySelector('input[name="loaiLichMain"]:checked');
     const loaiLich = radioChecked ? radioChecked.value : "duong";
+    const nhuanWrap = document.getElementById("lvs-nhuan-wrap");
+    const chkNhuan = document.getElementById("main-chkNhuan");
+    if (nhuanWrap) nhuanWrap.style.display = (loaiLich === "am") ? "inline-flex" : "none";
+    if (loaiLich !== "am" && chkNhuan) chkNhuan.checked = false;
 
     let d = parseInt(selNgay.value, 10);
     let m = parseInt(selThang.value, 10);
     let y = parseInt(selNam.value, 10);
 
     if (loaiLich === "am") {
-      const solar = convertLunar2Solar(d, m, y, 0, 7.0);
+      const isLeapMain = !!(chkNhuan && chkNhuan.checked);
+      const solar = convertLunar2Solar(d, m, y, isLeapMain ? 1 : 0, 7.0);
       if (Array.isArray(solar)) {
         d = solar[0];
         m = solar[1];
@@ -2538,11 +2565,7 @@ function initEventHandlers() {
               item.tacGia = "Thầy Duy Tâm Phúc";
               changed = true;
             }
-                        if (item && (item.id === "tuvi-tron-doi-giai-ma-menh-than" || item.id === "post-tu-vi-tron-doi-12-con-giap-1699" || (item.tieuDe && item.tieuDe.indexOf("Tá»¬ VI TRá»ŒN Äá»œI") !== -1))) {
-              item.chuyenMuc = "Xem tá»­ vi trá»n Ä‘á»i";
-              item.hinhAnh = "áº¢nh BÃ i Viáº¿t Khung 16-9/Tá»­ Vi Trá»n Äá»i.png";
-              changed = true;
-            }
+            // Đã loại bỏ đoạn ghi đè Mojibake gây hỏng ảnh/chuyên mục bài Tử Vi Trọn Đời
             if (item && item.id === "post-tu-vi-tron-doi-12-con-giap-1699") {
               if (item.chuyenMuc !== "Tử Vi") {
                 item.chuyenMuc = "Tử Vi";
@@ -3409,6 +3432,10 @@ function initEventHandlers() {
       }
     }
 
+    if (!post) {
+      console.warn('Không tìm thấy bài viết:', articleId);
+      return;
+    }
     // Tự động kiểm tra và phục hồi nếu bài viết bị lỗi font / ký tự lạ \uFFFD / Mojibake hoặc bị lưu bản rút gọn trong cookie/storage
     const fullText = (post.tieuDe || "") + " " + (post.noiDung || "") + " " + (post.tomTat || "");
     const isCorrupted = fullText.indexOf("\uFFFD") !== -1 || fullText.indexOf("Tr?ch Nh?t") !== -1 || fullText.indexOf("KhÃ¡i") !== -1 || fullText.indexOf("XÃ´ng") !== -1 || fullText.indexOf("Ã ") !== -1 || fullText.indexOf("á»") !== -1 || fullText.indexOf("Ã©") !== -1;
@@ -5127,11 +5154,17 @@ function initEventHandlers() {
       const chiGioStr = selChiGioAm ? selChiGioAm.value : 'Tý';
       const refY = (selNam && !isNaN(parseInt(selNam.value, 10))) ? parseInt(selNam.value, 10) : new Date().getFullYear();
       const lunarYear = resolveLunarYearFromCanChi(canNamStr, chiNamStr, refY);
-      const sol = convertLunar2Solar(ngayAm, thangAm, lunarYear, 0, 7.0);
-      if (Array.isArray(sol) && sol[0] && sol[1] && sol[2]) {
-        if (selNam) selNam.value = sol[2];
-        if (selThang) selThang.value = sol[1];
-        if (selNgay) selNgay.value = sol[0];
+      const lichEng = window.LICH_VAN_NIEN_ENGINE;
+      const sol = (lichEng && typeof lichEng.convertLunar2Solar === 'function')
+        ? lichEng.convertLunar2Solar(ngayAm, thangAm, lunarYear, false, 7)
+        : (typeof window.convertLunar2Solar === 'function' ? window.convertLunar2Solar(ngayAm, thangAm, lunarYear, 0, 7.0) : null);
+      const sd = Array.isArray(sol) ? sol[0] : (sol && sol.day);
+      const sm = Array.isArray(sol) ? sol[1] : (sol && sol.month);
+      const sy = Array.isArray(sol) ? sol[2] : (sol && sol.year);
+      if (sd && sm && sy) {
+        if (selNam) selNam.value = sy;
+        if (selThang) selThang.value = sm;
+        if (selNgay) selNgay.value = sd;
       }
       const gioIdx = CHI_LIST.indexOf(chiGioStr);
       if (selGio && gioIdx >= 0) selGio.value = gioIdx * 2;
@@ -5473,9 +5506,17 @@ function initEventHandlers() {
     const btnTossText = document.getElementById('btn-toss-text');
     const roundText = document.getElementById('dongxu-current-round-text');
 
+    let isTossingCoin = false;
+    let dongXuTossTimer = null;
+    let dongXuAutoTimer = null;
     resetDongXuState();
 
     function resetDongXuState() {
+      clearTimeout(dongXuTossTimer);
+      clearTimeout(dongXuAutoTimer);
+      dongXuTossTimer = null;
+      dongXuAutoTimer = null;
+      isTossingCoin = false;
       dongXuTossIndex = 1;
       dongXuHistory = [];
       if (btnTossText) btnTossText.textContent = 'Gieo Hào 1 (Sơ Hào)';
@@ -5541,8 +5582,6 @@ function initEventHandlers() {
       btnReset.addEventListener('click', resetDongXuState);
     }
 
-    let isTossingCoin = false;
-
     // Thực hiện 1 lần gieo xu: Cả 3 đồng xu rung lắc nhảy nhót 3D trong 1.0 giây rồi mới ra hào
     function performSingleToss(callback) {
       if (dongXuTossIndex > 6 || isTossingCoin) {
@@ -5597,7 +5636,7 @@ function initEventHandlers() {
       });
 
       // Sau 1.0s đồng xu tiếp đất và dừng lại đúng mặt
-      setTimeout(() => {
+      dongXuTossTimer = setTimeout(() => {
         coinEls.forEach((el, idx) => {
           if (el) {
             el.classList.remove('flipping');
@@ -5742,7 +5781,7 @@ function initEventHandlers() {
           if (dongXuTossIndex <= 6) {
             performSingleToss(() => {
               if (dongXuTossIndex <= 6) {
-                setTimeout(nextAuto, 450);
+                dongXuAutoTimer = setTimeout(nextAuto, 450);
               } else {
                 btnTossAuto.innerHTML = '<span>⚡</span> Đã gieo xong 6 Hào!';
               }
@@ -5951,7 +5990,7 @@ function initEventHandlers() {
     const modalView = document.getElementById('kinhdich-image-view');
     if (modalView) {
       modalView.innerHTML = `
-        <div id="kinhdich-scaler-box" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;" onclick="if(typeof window.openKinhDichImageZoomModal==='function')window.openKinhDichImageZoomModal();" title="Bản Đồ Quẻ Dịch Chuẩn Truyền Thống (Độ nét cao - Nhấn để phóng to)">
+        <div id="kinhdich-scaler-box" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;" title="Bản Đồ Quẻ Dịch Chuẩn Truyền Thống (Độ nét cao - Nhấn để phóng to)">
           <div id="kinhdich-scaler-inner" style="position: relative; margin: 0 auto; overflow: hidden; cursor: pointer;">
             <div id="kinhdich-live-card" style="width: 1150px; min-width: 1150px; max-width: 1150px; position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; background: #F5F2EB; margin: 0; cursor: pointer; user-select: none; -webkit-user-select: none;">
               <style>
@@ -5962,8 +6001,7 @@ function initEventHandlers() {
               ${html}
             </div>
             <!-- THẺ ẢNH THỰC THỂ PHỦ LÊN LIVE BOARD PHỤC VỤ CHẠM GIỮ / CHUỘT PHẢI (LƯU / TẢI / SAO CHÉP ẢNH) -->
-                        <!-- THẺ ẢNH THỰC THỂ PHỦ LÊN LIVE BOARD PHỤC VỤ CHẠM GIỮ / CHUỘT PHẢI (LƯU / TẢI / SAO CHÉP ẢNH) -->
-            <img id="kinhdich-board-img" class="tuvi-board-img" src="${cachedKinhDichDataUrl || ''}" alt="Bản đồ Quẻ Dịch" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: ${cachedKinhDichDataUrl ? '1' : '0.01'}; z-index: 30; cursor: pointer; display: block; -webkit-touch-callout: default !important; -webkit-user-select: auto !important; user-select: auto !important; -webkit-user-drag: auto !important;" title="Bản Đồ Quẻ Dịch Chuẩn Truyền Thống (Nhấn chuột trái để phóng to, chuột phải để Lưu / Tải ảnh)" onclick="if(typeof window.openKinhDichImageZoomModal==='function')window.openKinhDichImageZoomModal();" onmouseenter="if(!this.src || this.src===window.location.href){if(cachedKinhDichDataUrl){this.src=cachedKinhDichDataUrl;this.style.opacity='1';}else if(typeof renderKinhDichBoardToImage==='function'){renderKinhDichBoardToImage();}}" onmousedown="if(!this.src || this.src===window.location.href){if(cachedKinhDichDataUrl){this.src=cachedKinhDichDataUrl;this.style.opacity='1';}else if(typeof renderKinhDichBoardToImage==='function'){renderKinhDichBoardToImage();}}" ontouchstart="if(!this.src || this.src===window.location.href){if(cachedKinhDichDataUrl){this.src=cachedKinhDichDataUrl;this.style.opacity='1';}else if(typeof renderKinhDichBoardToImage==='function'){renderKinhDichBoardToImage();}}" />
+            <img id="kinhdich-board-img" class="tuvi-board-img" src="${cachedKinhDichDataUrl || ''}" alt="Bản đồ Quẻ Dịch" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: ${cachedKinhDichDataUrl ? '1' : '0.01'}; z-index: 30; cursor: pointer; display: block; -webkit-touch-callout: default !important; -webkit-user-select: auto !important; user-select: auto !important; -webkit-user-drag: auto !important;" title="Bản Đồ Quẻ Dịch Chuẩn Truyền Thống (Nhấn chuột trái để phóng to, chuột phải để Lưu / Tải ảnh)" onmouseenter="if(!this.src || this.src===window.location.href){if(cachedKinhDichDataUrl){this.src=cachedKinhDichDataUrl;this.style.opacity='1';}else if(typeof renderKinhDichBoardToImage==='function'){renderKinhDichBoardToImage();}}" onmousedown="if(!this.src || this.src===window.location.href){if(cachedKinhDichDataUrl){this.src=cachedKinhDichDataUrl;this.style.opacity='1';}else if(typeof renderKinhDichBoardToImage==='function'){renderKinhDichBoardToImage();}}" ontouchstart="if(!this.src || this.src===window.location.href){if(cachedKinhDichDataUrl){this.src=cachedKinhDichDataUrl;this.style.opacity='1';}else if(typeof renderKinhDichBoardToImage==='function'){renderKinhDichBoardToImage();}}" />
           </div>
         </div>
       `;
@@ -6038,9 +6076,10 @@ function initEventHandlers() {
       card.addEventListener('click', function() {
         if (confirm(`Bạn muốn lập quẻ và xem đồ bản Trang Dịch Quái quẻ "${q.name}" (${q.thoanTu || ''})?`)) {
           const shared = getKdSharedParams();
+          const trig = window.DICH_QUAI_ENGINE.TRIGRAMS_INFO;
+          const sixLines = (trig && trig[q.ha] && trig[q.thuong]) ? [...trig[q.ha].lines, ...trig[q.thuong].lines] : [1,1,1,1,1,1];
           const res = window.DICH_QUAI_ENGINE.lapQueLucHao(`Tra cứu quẻ ${q.name}: ${shared.question}`, {
-            thuongQuai: q.thuong,
-            haQuai: q.ha,
+            sixLines: sixLines,
             dongList: [5],
             dungThan: shared.dungThan,
             cachTinhToan: shared.cachTinhToan,
@@ -6228,21 +6267,18 @@ if (typeof window !== "undefined") {
         }
       });
 
-                  cachedKinhDichDataUrl = canvas.toDataURL('image/png');
+      cachedKinhDichDataUrl = canvas.toDataURL('image/png');
       canvas.toBlob((blob) => { cachedKinhDichBlob = blob; }, 'image/png');
 
-      if (modalView) {
-        modalView.innerHTML = `<img id="kinhdich-board-img" src="${cachedKinhDichDataUrl}" alt="Bản đồ Quẻ Dịch" class="tuvi-board-img" draggable="true" title="Bản Đồ Quẻ Dịch Chuẩn Truyền Thống (Nhấn chuột trái để phóng to, chuột phải để Lưu / Tải ảnh)" style="cursor: pointer; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; margin: auto; display: block; -webkit-touch-callout: default !important; -webkit-user-select: auto !important; user-select: auto !important;" onclick="if(typeof window.openKinhDichImageZoomModal==='function')window.openKinhDichImageZoomModal();">`;
-        const img = modalView.querySelector('img');
-        if (img) {
-          if (img.complete && img.clientWidth > 0) {
-            adjustKinhDichModalWidth();
-          } else {
-            img.onload = () => requestAnimationFrame(adjustKinhDichModalWidth);
-          }
-          requestAnimationFrame(adjustKinhDichModalWidth);
-          setTimeout(adjustKinhDichModalWidth, 80);
-        }
+      const overlayImg = document.getElementById('kinhdich-board-img');
+      if (overlayImg) {
+        overlayImg.src = cachedKinhDichDataUrl;
+        overlayImg.style.opacity = '1';
+        overlayImg.style.webkitTouchCallout = 'default';
+        overlayImg.style.pointerEvents = 'auto';
+      }
+      if (typeof window.fitKinhDichModalLiveBoard === 'function') {
+        window.fitKinhDichModalLiveBoard();
       }
 
       const zoomModal = document.getElementById('modal-image-zoom');
@@ -6302,13 +6338,6 @@ if (typeof window !== "undefined") {
     const modal = document.getElementById('kinhdich-modal');
     if (modal) {
       modal.classList.add('hidden');
-    }
-    cachedKinhDichDataUrl = null;
-    cachedKinhDichBlob = null;
-    const oldImg = document.getElementById('kinhdich-board-img');
-    if (oldImg) {
-      oldImg.src = '';
-      oldImg.style.opacity = '0.01';
     }
   };
 
@@ -6458,19 +6487,11 @@ if (typeof window !== "undefined") {
 
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
+        const zoomModal = document.getElementById('modal-image-zoom');
+        if (zoomModal && !zoomModal.classList.contains('hidden')) return;
         window.closeKinhDichModal();
       }
     });
-
-    const zoomDownloadBtn = document.getElementById('btn-modal-zoom-download');
-    if (zoomDownloadBtn) {
-      zoomDownloadBtn.addEventListener('click', function () {
-        const zoomTitle = document.getElementById('modal-zoom-title');
-        if (zoomTitle && zoomTitle.textContent.includes('Quẻ Dịch') && typeof window.downloadKinhDichImage === 'function') {
-          window.downloadKinhDichImage();
-        }
-      });
-    }
   }
 
   // Tương thích ngược: Hàm tải xuất quẻ dịch & in quẻ
