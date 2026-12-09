@@ -3159,8 +3159,8 @@ ul {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
+  right: 0;
+  bottom: 0;
   background: rgba(15, 8, 8, 0.75);
   backdrop-filter: blur(4px);
   z-index: 99999;

@@ -42,7 +42,7 @@
   }
 
   function isRootPage() {
-    return typeof window.renderTabCmFeed === 'function' && typeof window.chuyenTab === 'function';
+    return typeof window.chuyenTab === 'function' && (typeof window.renderTabCmFeed === 'function' || !!document.getElementById('tab-chuyenmuc'));
   }
 
   function resolveAssetPath(src) {
@@ -764,15 +764,16 @@
         if (typeof window.chuyenTab === 'function') {
           window.chuyenTab('chuyenmuc');
         }
-        if (typeof window.tabCmCurrentSearch !== 'undefined') {
-          window.tabCmCurrentSearch = q;
+        window.tabCmCurrentSearch = q;
+        if (typeof window.setTabCmSearch === 'function') {
+          window.setTabCmSearch(q);
         }
         var searchBox = document.getElementById('tab-cm-search');
         if (searchBox) searchBox.value = q;
         if (typeof window.renderTabCmFeed === 'function') {
           window.renderTabCmFeed();
         }
-        var cmSection = document.getElementById('chuyenmuc') || document.getElementById('tab-chuyenmuc');
+        var cmSection = document.getElementById('tab-chuyenmuc') || document.getElementById('chuyenmuc');
         if (cmSection) {
           cmSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -833,8 +834,9 @@
           if (typeof window.chuyenTab === 'function') {
             window.chuyenTab('chuyenmuc');
           }
-          if (typeof window.tabCmCurrentSearch !== 'undefined') {
-            window.tabCmCurrentSearch = qSearch;
+          window.tabCmCurrentSearch = qSearch;
+          if (typeof window.setTabCmSearch === 'function') {
+            window.setTabCmSearch(qSearch);
           }
           var searchBox = document.getElementById('tab-cm-search');
           if (searchBox) searchBox.value = qSearch;
@@ -843,7 +845,7 @@
           if (typeof window.renderTabCmFeed === 'function') {
             window.renderTabCmFeed();
           }
-          var cmSection = document.getElementById('chuyenmuc') || document.getElementById('tab-chuyenmuc');
+          var cmSection = document.getElementById('tab-chuyenmuc') || document.getElementById('chuyenmuc');
           if (cmSection) {
             cmSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }

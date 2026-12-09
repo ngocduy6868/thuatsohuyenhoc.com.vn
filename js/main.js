@@ -4232,7 +4232,8 @@ function initEventHandlers() {
     if (!container) return;
 
     const allSorted = getSortedArticles();
-    const kw = tabCmCurrentSearch.trim().toLowerCase();
+    const rawKw = (typeof window.tabCmCurrentSearch === "string" && window.tabCmCurrentSearch !== "") ? window.tabCmCurrentSearch : tabCmCurrentSearch;
+    const kw = (rawKw || "").trim().toLowerCase();
 
     const filtered = allSorted.filter(p => {
       if (!isArticleInCurrentCategory(p, tabCmCurrentCategory, tabCmCurrentSubCategory)) return false;
@@ -4315,6 +4316,12 @@ function initEventHandlers() {
     container.innerHTML = html;
   }
 
+  window.renderTabCmFeed = renderTabCmFeed;
+  window.setTabCmSearch = function(val) {
+    tabCmCurrentSearch = val || "";
+    window.tabCmCurrentSearch = tabCmCurrentSearch;
+  };
+
   // Gắn sự kiện bộ lọc và tìm kiếm cho tab Chuyên Mục
   function initTabCmEvents() {
     const catGroup = document.getElementById("tab-cm-cat-filters");
@@ -4380,6 +4387,7 @@ function initEventHandlers() {
     if (searchBox) {
       searchBox.oninput = function() {
         tabCmCurrentSearch = this.value;
+        window.tabCmCurrentSearch = this.value;
         renderTabCmFeed();
       };
     }

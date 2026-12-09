@@ -68,7 +68,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261029_tuvi_f5f2eb_perfect_v3">
+  <link rel="stylesheet" href="css/style.css?v=20261209_clean_v5">
   <link rel="stylesheet" href="css/boisim.css">
   <style id="header-social-critical-css">
     .header-right {
@@ -231,7 +231,7 @@
           body.style.minWidth = '0';
           body.style.zoom = '1';
           document.documentElement.style.setProperty('--modal-zoom', '1');
-          var overlays = document.querySelectorAll('.tuvi-modal-overlay');
+          var overlays = document.querySelectorAll('.tuvi-modal-overlay, .article-reader-modal');
           for (var i = 0; i < overlays.length; i++) {
             overlays[i].style.zoom = '1';
           }
@@ -245,7 +245,7 @@
           body.style.zoom = scale;
           var invZoom = 1 / scale;
           document.documentElement.style.setProperty('--modal-zoom', invZoom);
-          var overlays = document.querySelectorAll('.tuvi-modal-overlay');
+          var overlays = document.querySelectorAll('.tuvi-modal-overlay, .article-reader-modal');
           for (var i = 0; i < overlays.length; i++) {
             overlays[i].style.zoom = invZoom;
           }
@@ -257,7 +257,7 @@
           body.style.minWidth = baseWidth + 'px';
           body.style.zoom = '1';
           document.documentElement.style.setProperty('--modal-zoom', '1');
-          var overlays = document.querySelectorAll('.tuvi-modal-overlay');
+          var overlays = document.querySelectorAll('.tuvi-modal-overlay, .article-reader-modal');
           for (var i = 0; i < overlays.length; i++) {
             overlays[i].style.zoom = '1';
           }
@@ -3659,7 +3659,7 @@
   <script src="js/kinhdich_tuonghoc_data.js"></script>
   <script src="js/kinhdich_engine.js?v=20261209_clean_v4"></script>
   <script src="js/boisim_engine.js?v=20261209_clean_v4"></script>
-  <script src="js/main.js?v=20261209_clean_v4"></script>
+  <script src="js/main.js?v=20261209_clean_v5"></script>
   <!-- SYNC CHUYEN MUC SCRIPT CLEAN -->
   <script>
     (function () {
@@ -5254,7 +5254,7 @@
       }
     };
   </script>
-  <script src="js/nav_search.js?v=20261209_clean_v4"></script>
+  <script src="js/nav_search.js?v=20261209_clean_v5"></script>
 
   <!-- MODAL ĐẶT LỊCH LUẬN GIẢI QUA ZALO THẦY NGỌC DUY (DUY TÂM PHÚC) -->
   <div id="modal-booking-zalo"
