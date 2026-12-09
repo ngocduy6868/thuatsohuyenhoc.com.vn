@@ -94,6 +94,38 @@
     return item;
   }
 
+  function isCleanUserEdited(item) {
+    if (!item || typeof item !== 'object') return false;
+    var hasUserEditFlag = item._userEdited === true ||
+      (Number(item.updatedAt) && Number(item.updatedAt) !== 1799999999999 && Number(item.updatedAt) >= 1796000000000);
+    if (!hasUserEditFlag) return false;
+    var raw = JSON.stringify(item);
+    if (raw.indexOf("KhÃ¡i") !== -1 || raw.indexOf("XÃ´ng") !== -1 || raw.indexOf("Ã ") !== -1 || raw.indexOf("á»") !== -1 || raw.indexOf("\uFFFD") !== -1 || raw.indexOf("Đấu Năm") !== -1) {
+      return false;
+    }
+    return Boolean(item.tieuDe && item.noiDung && String(item.noiDung).trim().length > 20);
+  }
+
+  function findUserEditedInStorage(postId) {
+    if (!postId) return null;
+    var keys = [
+      "TUVI_BAI_VIET_CUSTOM", "BAI_VIET_CHUYEN_MUC_CUSTOM", "XEMNGAY_BAI_VIET_CUSTOM",
+      "XEMTUOI_BAI_VIET_CUSTOM", "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM",
+      "KIENTHUC_BAI_VIET_CUSTOM", "TUONGSO_BAI_VIET_CUSTOM"
+    ];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var raw = localStorage.getItem(keys[i]);
+        if (!raw) continue;
+        var list = JSON.parse(raw);
+        if (!Array.isArray(list)) continue;
+        var found = list.find(function(x) { return x && x.id === postId && isCleanUserEdited(x); });
+        if (found) return found;
+      } catch (e) {}
+    }
+    return null;
+  }
+
   // Khởi chạy tiến trình đồng bộ toàn diện trên LocalStorage của mọi trình duyệt
   function thucHienDongBoToanDien() {
     try {
@@ -123,7 +155,7 @@
             var item = list[i];
             if (!item || !item.id) continue;
 
-            if (MASTER_CLEAN[item.id]) {
+            if (MASTER_CLEAN[item.id] && !isCleanUserEdited(item)) {
               list[i] = chuanHoaItem(item);
               listChanged = true;
             }
@@ -151,6 +183,12 @@
       var origModal = window.openArticleModal;
       window.openArticleModal = function(postId, directPost) {
         var tId = postId || (directPost && directPost.id);
+        var userEdited = isCleanUserEdited(directPost) ? directPost : findUserEditedInStorage(tId);
+        if (userEdited) {
+          directPost = userEdited;
+          arguments[1] = directPost;
+          return origModal.apply(this, arguments);
+        }
         if (tId && MASTER_CLEAN[tId]) {
           var m = MASTER_CLEAN[tId];
           directPost = Object.assign({}, m, { updatedAt: 1799999999999 });
@@ -158,10 +196,10 @@
         }
         var ret = origModal.apply(this, arguments);
 
-        // Hậu kiểm bảo vệ DOM sau khi modal được dựng
+        // Hậu kiểm bảo vệ DOM sau khi modal được dựng (bỏ qua nếu đã có bản sửa của người dùng)
         setTimeout(function() {
           var curId = tId;
-          if (curId && MASTER_CLEAN[curId]) {
+          if (curId && MASTER_CLEAN[curId] && !findUserEditedInStorage(curId)) {
             var mObj = MASTER_CLEAN[curId];
             var elDate = document.getElementById("modal-post-date");
             if (elDate) {
@@ -190,6 +228,8 @@
     if (typeof window.getMasterArticleById === 'function' && !window.getMasterArticleById._healedV6) {
       var origGetMaster = window.getMasterArticleById;
       window.getMasterArticleById = function(targetId) {
+        var userEdited = findUserEditedInStorage(targetId);
+        if (userEdited) return userEdited;
         if (targetId && MASTER_CLEAN[targetId]) {
           return Object.assign({}, MASTER_CLEAN[targetId], { updatedAt: 1799999999999 });
         }

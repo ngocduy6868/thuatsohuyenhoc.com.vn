@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <!-- Google tag (gtag.js) -->
@@ -1763,8 +1763,8 @@
               <div style="font-size: 12px; color: #777;">
                 Hỗ trợ ảnh PNG, JPG, JPEG, WEBP. Tự động chuẩn hóa tỷ lệ 16:9 (960 × 540 pixel), định dạng WebP siêu nét ~80KB.
               </div>
-              <input type="file" id="inp-file-upload" accept="image/*" style="display: none;" onchange="handleFileSelected(this.files)">
             </div>
+            <input type="file" id="inp-file-upload" accept="image/*" style="display: none;" onchange="handleFileSelected(this.files); this.value = '';">
 
             <div style="display: flex; align-items: center; gap: 15px; margin-top: 12px; flex-wrap: wrap;">
               <img id="img-preview" src="" alt="Xem trước ảnh" class="img-preview-box">
@@ -2119,6 +2119,7 @@
             <button type="button" class="img-tb-btn" onclick="resetActiveImageSize()" title="Kích thước gốc"><i class="fa-solid fa-rotate-left"></i> Gốc</button>
           </div>
           <div class="img-tb-separator"></div>
+          <button type="button" class="img-tb-btn" onclick="replaceActiveImage()" title="Thay bằng ảnh khác" style="background: #1890FF; color: #FFF; border-color: #69B1FF;"><i class="fa-solid fa-rotate"></i> Thay Ảnh</button>
           <button type="button" class="img-tb-btn btn-danger" onclick="deleteActiveImage()" title="Xóa ảnh"><i class="fa-solid fa-trash-can"></i> Xóa</button>
           <button type="button" class="img-tb-btn" onclick="closeImageToolbar()" style="margin-left: 4px; padding: 3px 6px;" title="Đóng">✕</button>
         </div>
@@ -2209,7 +2210,7 @@
   <script src="js/kinhdich_tuonghoc_data.js?v=20261015"></script>
   <script src="js/bai_viet_data.js?v=20261015"></script>
   <script src="js/bai_viet_luu_tru_chuan.js?v=20261127_h3fix"></script>
-  <script src="js/dong_bo_toan_dien.js?v=20261018_v6_final"></script>
+  <script src="js/dong_bo_toan_dien.js?v=20261209_clean_v8"></script>
 
   <script>
     let currentFilterCategory = "all";
@@ -2705,6 +2706,14 @@
               preview.src = compressed;
               preview.style.display = "block";
             }
+            const prevPanel = document.getElementById("preview-panel");
+            const prevImg = document.getElementById("prev-img");
+            const prevWrap = document.getElementById("prev-img-wrap");
+            if (prevPanel && prevPanel.classList.contains("active") && prevImg) {
+              prevImg.src = compressed;
+              prevImg.style.display = "block";
+              if (prevWrap) prevWrap.style.display = "flex";
+            }
           };
           img.onerror = function() {
             document.getElementById("inp-image").value = dataUrl;
@@ -2817,6 +2826,7 @@
 
     let isWordMode = true;
     let currentActiveImg = null;
+    let replacingTargetImg = null;
 
     function getCleanEditorHTML() {
       const richEditor = document.getElementById("rich-editor");
@@ -3341,10 +3351,15 @@
       openInsertContentImageModal();
     }
 
-    function openInsertContentImageModal() {
+    function openInsertContentImageModal(isReplace = false) {
+      if (!isReplace) replacingTargetImg = null;
       saveCurrentSelection();
       const modal = document.getElementById("modal-insert-content-image");
       if (!modal) return;
+      const btnConfirm = document.getElementById("btn-confirm-content-img");
+      if (btnConfirm) {
+        btnConfirm.innerHTML = isReplace ? '<i class="fa-solid fa-rotate"></i> 🔄 Xác Nhận Thay Ảnh Này' : '<i class="fa-solid fa-file-image"></i> ➕ Chèn Vào Nội Dung Bài Viết (Chuẩn 680x380)';
+      }
       modal.style.display = "flex";
       const inpUrl = document.getElementById("inp-content-modal-url");
       const preview = document.getElementById("content-modal-img-preview");
@@ -3362,6 +3377,7 @@
     }
 
     function closeInsertContentImageModal() {
+      replacingTargetImg = null;
       const modal = document.getElementById("modal-insert-content-image");
       if (modal) modal.style.display = "none";
       const fileInp = document.getElementById("inp-content-modal-file");
@@ -3490,6 +3506,27 @@
       }
       const inpAlt = document.getElementById("inp-content-modal-alt");
       const alt = (inpAlt && inpAlt.value.trim()) ? inpAlt.value.trim() : "Ảnh minh họa";
+      if (replacingTargetImg) {
+        const target = replacingTargetImg;
+        target.src = url;
+        target.alt = alt;
+        const prevContent = document.getElementById("prev-content");
+        const richEditor = document.getElementById("rich-editor");
+        const textarea = document.getElementById("inp-content");
+        if (prevContent && prevContent.contains(target)) {
+          if (richEditor) richEditor.innerHTML = prevContent.innerHTML;
+          if (textarea) textarea.value = prevContent.innerHTML;
+        } else {
+          syncEditorToTextarea();
+          if (prevContent && document.getElementById("preview-panel") && document.getElementById("preview-panel").classList.contains("active")) {
+            prevContent.innerHTML = richEditor ? richEditor.innerHTML : (textarea ? textarea.value : "");
+          }
+        }
+        closeInsertContentImageModal();
+        closeImageToolbar();
+        showToast("Đã thay ảnh trong bài viết thành công!");
+        return;
+      }
       const imgTag = getStandardImageHTML(url, alt);
 
       if (isWordMode) {
@@ -4824,6 +4861,23 @@
       syncActiveImageChange();
     }
 
+    function replaceActiveImage() {
+      if (!currentActiveImg) return;
+      if (currentActiveImg.id === "prev-img") {
+        const fileInp = document.getElementById("inp-file-upload");
+        if (fileInp) fileInp.click();
+        showToast("Hãy chọn ảnh đại diện mới từ máy tính!");
+        return;
+      }
+      replacingTargetImg = currentActiveImg;
+      const inpUrl = document.getElementById("inp-content-modal-url");
+      const inpAlt = document.getElementById("inp-content-modal-alt");
+      if (inpUrl) inpUrl.value = currentActiveImg.getAttribute("src") || "";
+      if (inpAlt) inpAlt.value = currentActiveImg.getAttribute("alt") || "Ảnh minh họa";
+      onContentModalUrlInput();
+      openInsertContentImageModal(true);
+    }
+
     function deleteActiveImage() {
       if (!currentActiveImg) return;
       if (currentActiveImg.id === "prev-img") {
@@ -5208,14 +5262,6 @@
                 p.hinhAnh = targetHD;
                 changed = true;
               }
-            } else if (p.hinhAnh && (p.hinhAnh.includes("phongthuy_coxua") || p.hinhAnh.startsWith("data:image/"))) {
-              for (const mapId in HD_IMAGE_MAP) {
-                if (p.tieuDe && (p.tieuDe.includes(mapId) || mapId.includes(p.id))) {
-                  p.hinhAnh = HD_IMAGE_MAP[mapId];
-                  changed = true;
-                  break;
-                }
-              }
             }
           });
           if (changed) {
@@ -5390,7 +5436,7 @@
             p.hinhAnh = "";
           } else if ((!p.hinhAnh || p.hinhAnh.includes("phongthuy_coxua") || p.hinhAnh.includes("placeholder")) && HD_IMAGE_MAP[p.id]) {
             p.hinhAnh = HD_IMAGE_MAP[p.id];
-          } else if ((!p.hinhAnh || p.hinhAnh.startsWith("data:image/") || p.hinhAnh.includes("phongthuy_coxua")) && defaultImgMap[p.id]) {
+          } else if ((!p.hinhAnh || p.hinhAnh.includes("phongthuy_coxua")) && defaultImgMap[p.id]) {
             p.hinhAnh = defaultImgMap[p.id];
           }
           if (p.chuyenMuc && (p.chuyenMuc.includes("Âm Dương – Can Chi") || p.chuyenMuc.includes("Âm Dương - Can Chi"))) {
@@ -5398,7 +5444,9 @@
           }
           if (p.id === "xem-ngay-xuat-hanh-hanh-thong" || p.id === "xem-ngay-xuat-hanh") {
             p.chuyenMuc = "Xem ngày xuất hành";
-            p.hinhAnh = "Ảnh Bài Viết Khung 16-9/Xem Ngày Xuất Hành.png";
+            if (!p.hinhAnh || p.hinhAnh.includes("phongthuy_coxua")) {
+              p.hinhAnh = "Ảnh Bài Viết Khung 16-9/Xem Ngày Xuất Hành.png";
+            }
           }
           if (p.id === "xem-ngay-an-tang-dao-hieu") {
             p.chuyenMuc = "Xem ngày an táng";
@@ -5471,6 +5519,15 @@
           }
           if (prevTitle && prevTitle.innerText.trim()) {
             if (inpTitle) inpTitle.value = prevTitle.innerText.trim();
+          }
+          const prevImgEl = document.getElementById("prev-img");
+          const inpImgEl = document.getElementById("inp-image");
+          if (prevImgEl && inpImgEl) {
+            if (prevImgEl.style.display === "none") {
+              inpImgEl.value = "";
+            } else if (prevImgEl.getAttribute("src") && prevImgEl.getAttribute("src").trim()) {
+              inpImgEl.value = prevImgEl.getAttribute("src").trim();
+            }
           }
         }
 
@@ -5567,10 +5624,10 @@
           content = cleanAndMinifyHTML(content);
         }
 
-        // Tự động nén ảnh đại diện Base64 giữ độ nét cao chuẩn 1680px (dung lượng dưới 1.8MB)
+        // Chuẩn hóa nén ảnh đại diện Base64 về 960px (WebP ~60-90KB) tránh tràn giới hạn 1MB/document Firestore
         if (image.startsWith("data:image/") && image.length > 5000) {
           try {
-            image = await compressBase64Promise(image, 1680, 0.94);
+            image = await compressBase64Promise(image, 960, 0.84);
             const inpImg = document.getElementById("inp-image");
             if (inpImg) inpImg.value = image;
             const prevImg = document.getElementById("img-preview");
@@ -5589,7 +5646,7 @@
             let docChanged = false;
             for (let im of imgs) {
               if (im.src && im.src.startsWith("data:image/") && im.src.length > 5000) {
-                im.src = await compressBase64Promise(im.src, 1680, 0.94);
+                im.src = await compressBase64Promise(im.src, 960, 0.84);
                 docChanged = true;
               }
             }
@@ -5670,7 +5727,8 @@
           uuTienFeed: 1,
           tomTat: summary,
           noiDung: content,
-          updatedAt: updateTimestamp
+          updatedAt: updateTimestamp,
+          _userEdited: true
         };
 
         let saveSuccessCount = 0;
@@ -5864,7 +5922,9 @@
                               isTamLinh ? "TAMLINH_BAI_VIET_CUSTOM" :
                               isKienThuc ? "KIENTHUC_BAI_VIET_CUSTOM" :
                               isTuongSo ? "TUONGSO_BAI_VIET_CUSTOM" : "BAI_VIET_CHUYEN_MUC_CUSTOM";
-            window.FirebaseSync.pushCategory(targetKey, localStorage.getItem(targetKey));
+            window.FirebaseSync.pushCategory(targetKey, localStorage.getItem(targetKey)).then(ok => {
+              if (!ok) showToast("⚠️ Không đẩy được chuyên mục lên Cloud (có thể do quá 1MB/nhóm hoặc mất mạng)!");
+            });
             window.FirebaseSync.pushCategory("BAI_VIET_HIDDEN_IDS", localStorage.getItem("BAI_VIET_HIDDEN_IDS") || "[]");
           }
         } catch(eFb) {
@@ -6865,6 +6925,22 @@
       const all = getAllPostsCombined();
       let p = all.find(item => item && (item.id === id || (id && item.id && item.id.toLowerCase() === id.toLowerCase())));
       if (!p) return;
+      // Nạp sẵn ID & trường dữ liệu sang form để nếu bấm "Lưu / Cập Nhật Bài Viết" ở khung Xem Trước sẽ cập nhật đúng bài này
+      try {
+        if (document.getElementById("editing-post-id")) document.getElementById("editing-post-id").value = p.id;
+        if (document.getElementById("inp-title")) document.getElementById("inp-title").value = p.tieuDe || "";
+        if (document.getElementById("inp-author")) document.getElementById("inp-author").value = p.tacGia || "Thầy Duy Tâm Phúc";
+        if (document.getElementById("inp-date")) document.getElementById("inp-date").value = p.ngayDang || getTodayStringVN();
+        if (document.getElementById("inp-image")) document.getElementById("inp-image").value = p.hinhAnh || "";
+        if (document.getElementById("inp-summary")) document.getElementById("inp-summary").value = p.tomTat || "";
+        selectPostCategory(p.chuyenMuc || "XEM NGÀY TỐT");
+        setEditorContent(p.noiDung || "");
+        onManualUrlInput();
+        if (document.getElementById("editing-alert")) document.getElementById("editing-alert").classList.add("active");
+        if (document.getElementById("editing-post-name")) document.getElementById("editing-post-name").innerText = p.tieuDe || "";
+        if (document.getElementById("form-panel-title")) document.getElementById("form-panel-title").innerText = "CHỈNH SỬA BÀI VIẾT";
+        if (document.getElementById("btn-submit-text")) document.getElementById("btn-submit-text").innerText = "CẬP NHẬT BÀI VIẾT";
+      } catch(eViewSync) {}
       const catEl = document.getElementById("prev-cat");
       if (catEl) catEl.innerText = p.chuyenMuc || "Chuyên Mục";
       const prevTitle = document.getElementById("prev-title");
@@ -7480,8 +7556,8 @@
           <div style="font-size: 11.5px; color: #777;">
             Hỗ trợ PNG, JPG, JPEG, WEBP. Tự động chuẩn hóa tỷ lệ 16:9 (960 × 540 pixel), định dạng WebP siêu nét ~80KB không làm nặng trang.
           </div>
-          <input type="file" id="inp-content-modal-file" accept="image/*" style="display: none;" onchange="handleContentModalFileSelected(this.files)">
         </div>
+        <input type="file" id="inp-content-modal-file" accept="image/*" style="display: none;" onchange="handleContentModalFileSelected(this.files); this.value = '';">
 
         <!-- Khung xem trước & URL & Chú thích -->
         <div style="display: flex; align-items: flex-start; gap: 14px; margin-top: 14px; flex-wrap: wrap;">
@@ -7506,7 +7582,7 @@
         <!-- Các nút bấm hành động -->
         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid #E8D8B8;">
           <button type="button" class="tb-btn" onclick="closeInsertContentImageModal()" style="font-size: 12.5px; padding: 7px 16px;">Huỷ Bỏ</button>
-          <button type="button" class="tb-btn" onclick="confirmInsertContentImageModal()" style="font-size: 13px; padding: 7px 22px; background: #7A1414; color: #FFE6AA; border: 1.5px solid #DFBA73; font-weight: 700; box-shadow: 0 2px 6px rgba(122,20,20,0.3);">
+          <button type="button" id="btn-confirm-content-img" class="tb-btn" onclick="confirmInsertContentImageModal()" style="font-size: 13px; padding: 7px 22px; background: #7A1414; color: #FFE6AA; border: 1.5px solid #DFBA73; font-weight: 700; box-shadow: 0 2px 6px rgba(122,20,20,0.3);">
             <i class="fa-solid fa-file-image"></i> ➕ Chèn Vào Nội Dung Bài Viết (Chuẩn 680x380)
           </button>
         </div>
