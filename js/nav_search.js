@@ -858,6 +858,8 @@
   // XỬ LÝ MENU CON TRÊN MOBILE: BẤM VÀO THÌ HIỆN, DI CHUYỂN / BẤM RA NGOÀI TỰ ẨN
   // =========================================================================
   function initMobileMenuDropdownToggle() {
+    if (window.__mobileMenuInited) return;
+    window.__mobileMenuInited = true;
     var navItems = document.querySelectorAll('.nav-item');
     if (!navItems || navItems.length === 0) return;
 

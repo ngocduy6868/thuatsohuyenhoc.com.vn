@@ -4750,6 +4750,7 @@ function initEventHandlers() {
       if (tabChuyenMuc) tabChuyenMuc.style.display = "none";
       if (tabKinhDich) tabKinhDich.style.display = "none";
       if (tabLichAmDuong) tabLichAmDuong.style.display = "none";
+      if (tabLichHomNay) tabLichHomNay.style.display = "none";
       if (tabLichThang) tabLichThang.style.display = "none";
       if (tabTutru) tabTutru.style.display = "none";
       if (tabBoiSim) tabBoiSim.style.display = "none";

@@ -68,7 +68,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261209_clean_v5">
+  <link rel="stylesheet" href="css/style.css?v=20261209_clean_v6">
   <link rel="stylesheet" href="css/boisim.css">
   <style id="header-social-critical-css">
     .header-right {
@@ -3387,22 +3387,22 @@
       <div>
         <h5 class="footer-col-title">Chuyên Mục</h5>
         <ul class="footer-links-list">
-          <li><a href="#" class="footer-link">Lập Lá Số Tử Vi</a></li>
-          <li><a href="#" class="footer-link">Kinh Dịch Bói Quẻ</a></li>
-          <li><a href="#" class="footer-link">Phong Thủy Dương Trạch</a></li>
-          <li><a href="#" class="footer-link">Xem Ngày Hoàng Đạo</a></li>
-          <li><a href="#" class="footer-link">Tứ Trụ Bát Tự</a></li>
+          <li><a href="#tuvi" class="footer-link" onclick="if(typeof moLapLaSoTuVi==='function'){moLapLaSoTuVi();}return false;">Lập Lá Số Tử Vi</a></li>
+          <li><a href="#kinhdich" class="footer-link" onclick="if(typeof chuyenTab==='function'){chuyenTab('kinhdich');}return false;">Kinh Dịch Bói Quẻ</a></li>
+          <li><a href="#chuyenmuc" class="footer-link" onclick="if(typeof chuyenTab==='function'){chuyenTab('chuyenmuc','Phong Thủy');}return false;">Phong Thủy Dương Trạch</a></li>
+          <li><a href="#lich" class="footer-link" onclick="if(typeof chuyenTab==='function'){chuyenTab('lich');}return false;">Xem Ngày Hoàng Đạo</a></li>
+          <li><a href="#tutru" class="footer-link" onclick="if(typeof chuyenTab==='function'){chuyenTab('tutru');}return false;">Tứ Trụ Bát Tự</a></li>
         </ul>
       </div>
 
       <div>
         <h5 class="footer-col-title">Dịch Vụ</h5>
         <ul class="footer-links-list">
-          <li><a href="#" class="footer-link">Luận Giải Cung Mệnh</a></li>
-          <li><a href="#" class="footer-link">Luận Cung Quan Lộc</a></li>
-          <li><a href="#" class="footer-link">Luận Cung Tài Bạch</a></li>
-          <li><a href="#" class="footer-link">Đặt Tên Khai Vận</a></li>
-          <li><a href="#" class="footer-link">Khóa Học Huyền Học</a></li>
+          <li><a href="#tuvi" class="footer-link" onclick="if(typeof moLapLaSoTuVi==='function'){moLapLaSoTuVi();}return false;">Luận Giải Cung Mệnh</a></li>
+          <li><a href="#chuyenmuc" class="footer-link" onclick="if(typeof chuyenTab==='function'){chuyenTab('chuyenmuc','Tử Vi');}return false;">Luận Cung Quan Lộc</a></li>
+          <li><a href="#chuyenmuc" class="footer-link" onclick="if(typeof chuyenTab==='function'){chuyenTab('chuyenmuc','Tử Vi');}return false;">Luận Cung Tài Bạch</a></li>
+          <li><a href="#tutru" class="footer-link" onclick="if(typeof chuyenTab==='function'){chuyenTab('tutru');}return false;">Đặt Tên Khai Vận</a></li>
+          <li><a href="#khoahoc" class="footer-link" onclick="if(typeof chuyenTab==='function'){chuyenTab('chuyenmuc','Khóa Học');}return false;">Khóa Học Huyền Học</a></li>
         </ul>
       </div>
 
@@ -3659,7 +3659,7 @@
   <script src="js/kinhdich_tuonghoc_data.js"></script>
   <script src="js/kinhdich_engine.js?v=20261209_clean_v4"></script>
   <script src="js/boisim_engine.js?v=20261209_clean_v4"></script>
-  <script src="js/main.js?v=20261209_clean_v5"></script>
+  <script src="js/main.js?v=20261209_clean_v6"></script>
   <!-- SYNC CHUYEN MUC SCRIPT CLEAN -->
   <script>
     (function () {
@@ -5254,7 +5254,7 @@
       }
     };
   </script>
-  <script src="js/nav_search.js?v=20261209_clean_v5"></script>
+  <script src="js/nav_search.js?v=20261209_clean_v6"></script>
 
   <!-- MODAL ĐẶT LỊCH LUẬN GIẢI QUA ZALO THẦY NGỌC DUY (DUY TÂM PHÚC) -->
   <div id="modal-booking-zalo"

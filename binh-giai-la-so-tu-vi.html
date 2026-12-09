@@ -904,6 +904,10 @@
         body.light-theme .preset-card {
             box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
         }
+        @media print {
+            header.top-header, .form-section, #theme-toggle-btn, .action-toolbar { display: none !important; }
+            body { background: #fff !important; color: #000 !important; }
+        }
     </style>
 </head>
 <body>
@@ -88987,8 +88991,8 @@ function renderPhuDoanCungThienDiDocx(cung, chart) {
       if (reqStar === 'Đại Hao' && (s === 'Đại Hao' || s === 'Song Hao')) return true;
       if (reqStar === 'Tiểu Hao' && (s === 'Tiểu Hao' || s === 'Song Hao')) return true;
       if (reqStar === 'Thiên Khốc' && s.indexOf('Khốc') >= 0) return true;
-      if (reqStar === 'ThiÃªn HÆ°' && s.indexOf('HÆ°') >= 0) return true;
-      if (reqStar === 'ThiÃªn RiÃªu' && (s === 'ThiÃªn DiÃªu' || s === 'ThiÃªn RiÃªu')) return true;
+      if (reqStar === 'Thiên Hư' && s.indexOf('Hư') >= 0) return true;
+      if (reqStar === 'Thiên Riêu' && (s === 'Thiên Diêu' || s === 'Thiên Riêu')) return true;
       if (reqStar === 'Tả Phụ' && (s === 'Tả Phù' || s === 'Tả Phụ')) return true;
       if (reqStar === 'Tràng Sinh' && (s === 'Trường Sinh' || s === 'Tràng Sinh')) return true;
     }
@@ -89014,11 +89018,11 @@ function renderPhuDoanCungThienDiDocx(cung, chart) {
       } else if (hasStar(giap1Stars, st)) {
         inGiapCount++;
         var g1Name = (giap1 && (giap1.cungChuc || giap1.tenCung)) || 'Giáp Trước';
-        posList.push('<span style="color:#34d399; font-weight:700;">' + st + '</span> [GiÃ¡p: ' + g1Name + ']');
+        posList.push('<span style="color:#34d399; font-weight:700;">' + st + '</span> [Giáp: ' + g1Name + ']');
       } else if (hasStar(giap2Stars, st)) {
         inGiapCount++;
         var g2Name = (giap2 && (giap2.cungChuc || giap2.tenCung)) || 'GiÃ¡p Sau';
-        posList.push('<span style="color:#34d399; font-weight:700;">' + st + '</span> [GiÃ¡p: ' + g2Name + ']');
+        posList.push('<span style="color:#34d399; font-weight:700;">' + st + '</span> [Giáp: ' + g2Name + ']');
       } else if (hasStar(tamHop1Stars, st)) {
         inHoiChieuCount++;
         var th1Name = (tamHop1 && (tamHop1.cungChuc || tamHop1.tenCung)) || 'Tam Hợp';
@@ -89130,7 +89134,7 @@ function renderPhuDoanCungThienDiDocx(cung, chart) {
   var g1Chuc = (giap1 && (giap1.cungChuc || giap1.tenCung)) || 'NÔ BỘC';
   var g2Chuc = (giap2 && (giap2.cungChuc || giap2.tenCung)) || 'TẬT ÁCH';
   var th1Chuc = (tamHop1 && (tamHop1.cungChuc || tamHop1.tenCung)) || 'PHÚC ĐỨC';
-  var th2Chuc = (tamHop2 && (tamHop2.cungChuc || tamHop2.tenCung)) || 'PHU THÃŠ';
+  var th2Chuc = (tamHop2 && (tamHop2.cungChuc || tamHop2.tenCung)) || 'PHU THÊ';
   var xcChuc = (xungChieu && (xungChieu.cungChuc || xungChieu.tenCung)) || 'CUNG MỆNH';
 
   out += '<div style="background:rgba(0,0,0,0.35); padding:10px 20px; border-bottom:1px solid rgba(255,255,255,0.08); font-size:0.86rem; color:#d1d5db; display:flex; flex-wrap:wrap; gap:16px;">';
@@ -99342,7 +99346,7 @@ function renderBinhGiaiThaiTue(chart) {
     var viewYearCanChi = chart.viewYearCanChi;
     var viewHanh = chart.viewHanh;
     var posTT = chart.posLuuThaiTue;
-    var chiView = (typeof CHI_DISPLAY_NAMES !== 'undefined' && CHI_DISPLAY_NAMES[posTT]) ? CHI_DISPLAY_NAMES[posTT] : (chart.chiView || 'TÃ½');
+    var chiView = (typeof CHI_DISPLAY_NAMES !== 'undefined' && CHI_DISPLAY_NAMES[posTT]) ? CHI_DISPLAY_NAMES[posTT] : (chart.chiView || 'Tý');
     var cungTT = (chart.cungArray && chart.cungArray[posTT]) ? chart.cungArray[posTT] : {};
     var chucTT = cungTT.chucName || '';
 
@@ -100744,6 +100748,19 @@ function toggleTheme() {
 #content-12cung.prose-mode .pm-st-chinh{ color:#f0e4c0; font-weight:700; }
 #content-12cung.prose-mode .pm-st-cat{ color:#86c98b; }
 #content-12cung.prose-mode .pm-st-sat{ color:#e49a9a; }
+body.light-theme #content-12cung.prose-mode p,
+body.light-theme #content-12cung.prose-mode span,
+body.light-theme #content-12cung.prose-mode li{ color:#1e293b !important; }
+body.light-theme #content-12cung.prose-mode h3{ color:#0f172a !important; border-bottom-color:#b45309 !important; }
+body.light-theme #content-12cung.prose-mode h4,
+body.light-theme #content-12cung.prose-mode .pm-head{ color:#92400e !important; }
+body.light-theme #content-12cung.prose-mode h5{ color:#b45309 !important; }
+body.light-theme #content-12cung.prose-mode strong{ color:#0f172a !important; }
+body.light-theme #content-12cung.prose-mode .pm-stars{ background:rgba(15,23,42,.04); border-color:rgba(180,83,9,.28); }
+body.light-theme #content-12cung.prose-mode .pm-stars b{ color:#b45309 !important; }
+body.light-theme #content-12cung.prose-mode .pm-st-chinh{ color:#7c2d12; }
+body.light-theme #content-12cung.prose-mode .pm-st-cat{ color:#15803d; }
+body.light-theme #content-12cung.prose-mode .pm-st-sat{ color:#b91c1c; }
 </style>
 <script id="prose-mode-script">
 (function(){
