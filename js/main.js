@@ -1462,10 +1462,21 @@ function initEventHandlers() {
       const calType = document.querySelector('input[name="calendar_type"]:checked')?.value;
       const limitYear = parseInt(document.getElementById('select-limit-year')?.value || '2026', 10);
 
-      // Hiển thị modal trước khi an sao
-      if (tuviModal) {
-        tuviModal.classList.remove('hidden');
-        if (typeof window.fitPageToWindow === 'function') window.fitPageToWindow();
+      function showChart(data) {
+        const { year, month, day } = data;
+        if (calType !== 'am' && !(day >= 1 && day <= new Date(year, month, 0).getDate())) {
+          alert('Ngày sinh không hợp lệ. Vui lòng kiểm tra lại ngày và tháng sinh.');
+          return;
+        }
+        if (!(limitYear >= year)) {
+          alert('Năm xem hạn không được trước năm sinh.');
+          return;
+        }
+        if (tuviModal) {
+          tuviModal.classList.remove('hidden');
+          if (typeof window.fitPageToWindow === 'function') window.fitPageToWindow();
+        }
+        render12Palaces(data);
       }
 
       let day, month, year, hour;
@@ -1487,7 +1498,7 @@ function initEventHandlers() {
         year = calcYear;
         hour = hourChi;
 
-        render12Palaces({
+        showChart({
           name,
           day,
           month,
@@ -1506,7 +1517,7 @@ function initEventHandlers() {
         const minuteVal = document.getElementById('select-minute')?.value || '30';
         hour = `${hourVal}:${minuteVal}`;
 
-        render12Palaces({
+        showChart({
           name,
           day,
           month,
