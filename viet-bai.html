@@ -25,8 +25,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="css/style.css?v=20261015_v5">
   <script src="js/force_sync_word_10.js?v=20261017_master_final"></script>
-  <script src="js/dulieu-baiviet.js?v=20261217_v7"></script>
-  <script src="js/firebase-sync.js?v=20261217_v7"></script>
+  <script src="js/dulieu-baiviet.js?v=20261218_v8"></script>
+  <script src="js/firebase-sync.js?v=20261218_v8"></script>
   <script src="js/github_sync_engine.js?v=20261018"></script>
   <style>
     :root {
@@ -2205,12 +2205,12 @@
   <!-- Nạp các nguồn dữ liệu: Xem Ngày, Xem Tuổi, Tử Vi, Chuyên Mục chung & Tâm Linh Lễ Nghi -->
   <script src="js/xemngay_bai_viet_data.js?v=20261015"></script>
   <script src="js/xemtuoi_bai_viet_data.js?v=20261015"></script>
-  <script src="js/tuvi_bai_viet_data.js?v=20261217_v7"></script>
-  <script src="js/tamlinh_lenghi_data.js?v=20261217_v7"></script>
+  <script src="js/tuvi_bai_viet_data.js?v=20261218_v8"></script>
+  <script src="js/tamlinh_lenghi_data.js?v=20261218_v8"></script>
   <script src="js/kinhdich_tuonghoc_data.js?v=20261015"></script>
-  <script src="js/bai_viet_data.js?v=20261217_v7"></script>
-  <script src="js/bai_viet_luu_tru_chuan.js?v=20261217_v7"></script>
-  <script src="js/dong_bo_toan_dien.js?v=20261217_v7"></script>
+  <script src="js/bai_viet_data.js?v=20261218_v8"></script>
+  <script src="js/bai_viet_luu_tru_chuan.js?v=20261218_v8"></script>
+  <script src="js/dong_bo_toan_dien.js?v=20261218_v8"></script>
 
   <script>
     let currentFilterCategory = "all";
@@ -6532,13 +6532,20 @@
     }
 
     function restoreAllHiddenPosts() {
+      let hiddenClearFailed = false;
       ['XEMNGAY_HIDDEN_IDS', 'XEMTUOI_HIDDEN_IDS', 'TUVI_HIDDEN_IDS', 'TAMLINH_HIDDEN_IDS', 'PHONGTHUY_HIDDEN_IDS', 'KIENTHUC_HIDDEN_IDS', 'TUONGSO_HIDDEN_IDS', 'BAI_VIET_HIDDEN_IDS'].forEach(k => {
-        try { localStorage.setItem(k, "[]"); } catch (e) {}
+        try {
+          localStorage.setItem(k, "[]");
+        } catch (e) {
+          hiddenClearFailed = true;
+        }
       });
       // Khôi phục cả những bài mới tạo từ trình duyệt đã được lưu tạm trong BAI_VIET_TRASH_BIN
+      let saveFailureCount = 0;
       try {
         const trash = JSON.parse(localStorage.getItem("BAI_VIET_TRASH_BIN") || "[]");
         if (Array.isArray(trash) && trash.length > 0) {
+          const remainingTrash = [];
           trash.forEach(entry => {
             const p = entry && (entry.post || entry);
             if (!p || !p.id) return;
@@ -6547,18 +6554,44 @@
               const curList = JSON.parse(localStorage.getItem(targetKey) || "[]");
               const arr = Array.isArray(curList) ? curList : [];
               const idx = arr.findIndex(x => x && x.id === p.id);
+              let savedOk = true;
               if (idx === -1) {
                 arr.unshift(p);
-                safeSaveToStorage(targetKey, arr);
+                savedOk = safeSaveToStorage(targetKey, arr);
               } else if ((Number(p.updatedAt) || 0) > (Number(arr[idx].updatedAt) || 0)) {
                 arr[idx] = p;
-                safeSaveToStorage(targetKey, arr);
+                savedOk = safeSaveToStorage(targetKey, arr);
               }
-            } catch (e) {}
+              if (!savedOk) {
+                saveFailureCount++;
+                remainingTrash.push(entry);
+              }
+            } catch (e) {
+              saveFailureCount++;
+              remainingTrash.push(entry);
+            }
           });
-          localStorage.removeItem("BAI_VIET_TRASH_BIN");
+          if (remainingTrash.length === 0 && saveFailureCount === 0) {
+            localStorage.removeItem("BAI_VIET_TRASH_BIN");
+          } else {
+            try {
+              localStorage.setItem("BAI_VIET_TRASH_BIN", JSON.stringify(remainingTrash));
+            } catch (e) {
+              // Giữ nguyên BAI_VIET_TRASH_BIN gốc nếu bộ nhớ không đủ để ghi danh sách rút gọn
+            }
+          }
         }
-      } catch (e) {}
+      } catch (e) {
+        saveFailureCount++;
+      }
+      if (saveFailureCount > 0 || hiddenClearFailed) {
+        const msg = "Không thể khôi phục hoàn toàn do bộ nhớ localStorage đã đầy! Các bài chưa khôi phục vẫn được giữ an toàn trong thùng rác.";
+        showToast(msg);
+        try { alert(msg); } catch (e) {}
+        renderExistingPosts();
+        updateStorageMonitorUI();
+        return false;
+      }
       try {
         localStorage.setItem("BAI_VIET_SYNC_TRIGGER", String(Date.now()));
         if (window.FirebaseSync && typeof window.FirebaseSync.pushAll === "function") {
@@ -6569,6 +6602,7 @@
       showToast("Đã khôi phục toàn bộ bài viết (bao gồm cả bài tự tạo)!");
       renderExistingPosts();
       updateStorageMonitorUI();
+      return true;
     }
 
     function resetFormToNew() {
@@ -7547,13 +7581,15 @@
         } catch(e) {}
       });
 
-      // Tự động dọn sạch bài trùng lặp trong BAI_VIET_CHUYEN_MUC_CUSTOM để tiết kiệm 1.33 MB bộ nhớ
+      // Tự động dọn sạch bài trùng lặp trong BAI_VIET_CHUYEN_MUC_CUSTOM để tiết kiệm bộ nhớ (KHÔNG quét chính BAI_VIET_CHUYEN_MUC_CUSTOM)
       try {
         const specificIds = new Set();
-        allKeys.forEach(sk => {
+        allKeys.filter(sk => sk !== "BAI_VIET_CHUYEN_MUC_CUSTOM").forEach(sk => {
           try {
             const arr = JSON.parse(localStorage.getItem(sk) || "[]");
-            arr.forEach(item => { if (item && item.id) specificIds.add(item.id); });
+            if (Array.isArray(arr)) {
+              arr.forEach(item => { if (item && item.id) specificIds.add(item.id); });
+            }
           } catch(e) {}
         });
         const cmRaw = localStorage.getItem("BAI_VIET_CHUYEN_MUC_CUSTOM");

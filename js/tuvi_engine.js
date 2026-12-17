@@ -313,9 +313,16 @@ const TuViEngine = (function () {
   }
   function convertSolar2Lunar(dd, mm, yyyy, timeZone = 7) {
     const dayNumber = jdFromDate(dd, mm, yyyy);
-    const k = Math.floor((dayNumber - 2415021.0769986) / 29.530588853);
-    let monthStart = getNewMoonDay(k + 1, timeZone);
-    if (monthStart > dayNumber) monthStart = getNewMoonDay(k, timeZone);
+    let kIdx = Math.floor((dayNumber - 2415021.0769986) / 29.530588853) + 1;
+    let monthStart = getNewMoonDay(kIdx, timeZone);
+    while (monthStart > dayNumber) {
+      kIdx--;
+      monthStart = getNewMoonDay(kIdx, timeZone);
+    }
+    while (getNewMoonDay(kIdx + 1, timeZone) <= dayNumber) {
+      kIdx++;
+      monthStart = getNewMoonDay(kIdx, timeZone);
+    }
     let a11 = getLunarMonth11(yyyy, timeZone);
     let b11 = a11;
     let lunarYear;
