@@ -80,19 +80,50 @@ const TuViEngine = (function () {
   };
 
   // Nạp âm Lục Thập Hoa Giáp
+  // 30 cặp nạp âm theo thứ tự từ Giáp Tý đến Quý Hợi.
+  const napAmPairs = [
+    "Hải Trung Kim",
+    "Lư Trung Hỏa",
+    "Đại Lâm Mộc",
+    "Lộ Bàng Thổ",
+    "Kiếm Phong Kim",
+    "Sơn Đầu Hỏa",
+    "Giản Hạ Thủy",
+    "Thành Đầu Thổ",
+    "Bạch Lạp Kim",
+    "Dương Liễu Mộc",
+    "Tuyền Trung Thủy",
+    "Ốc Thượng Thổ",
+    "Tích Lịch Hỏa",
+    "Tùng Bách Mộc",
+    "Trường Lưu Thủy",
+    "Sa Trung Kim",
+    "Sơn Hạ Hỏa",
+    "Bình Địa Mộc",
+    "Bích Thượng Thổ",
+    "Kim Bạch Kim",
+    "Phú Đăng Hỏa",
+    "Thiên Hà Thủy",
+    "Đại Dịch Thổ",
+    "Thoa Xuyến Kim",
+    "Tang Đố Mộc",
+    "Đại Khê Thủy",
+    "Sa Trung Thổ",
+    "Thiên Thượng Hỏa",
+    "Thạch Lựu Mộc",
+    "Đại Hải Thủy"
+  ];
+
   function getNapAm(canIdx, chiIdx) {
-    const canVal = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5][canIdx % 10];
-    const chiVal = [0, 0, 1, 1, 2, 2, 0, 0, 1, 1, 2, 2][chiIdx % 12];
-    let sum = canVal + chiVal;
-    if (sum > 5) sum -= 5;
-    const napAmMap = {
-      1: { element: 'Kim', name: 'Hải Trung Kim' },
-      2: { element: 'Thủy', name: 'Đại Khê Thủy' },
-      3: { element: 'Hỏa', name: 'Tích Lịch Hỏa' },
-      4: { element: 'Thổ', name: 'Lộ Bàng Thổ' },
-      5: { element: 'Mộc', name: 'Bình Địa Mộc' }
-    };
-    return napAmMap[sum] || { element: 'Kim', name: 'Sa Trung Kim' };
+    const can = canIdx % 10, chi = chiIdx % 12;
+    // Tìm vị trí trong chu kỳ 60 có cùng thiên can và địa chi.
+    for (let i = can; i < 60; i += 10) {
+      if (i % 12 === chi) {
+        const name = napAmPairs[Math.floor(i / 2)];
+        return { element: name.split(' ').pop(), name };
+      }
+    }
+    throw new RangeError('Cặp Can Chi không hợp lệ');
   }
 
   // Chuyển đổi tên giờ sang chi index (0..11)
