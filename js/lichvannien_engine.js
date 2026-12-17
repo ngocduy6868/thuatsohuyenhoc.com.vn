@@ -250,10 +250,82 @@
     return { day, month, year, jd };
   }
 
+  // Kiểm tra ngày Dương lịch hợp lệ (không tự tràn tháng)
+  function isValidSolarDate(dd, mm, yyyy) {
+    const d = parseInt(dd, 10), m = parseInt(mm, 10), y = parseInt(yyyy, 10);
+    if (!Number.isInteger(d) || !Number.isInteger(m) || !Number.isInteger(y)) return false;
+    if (m < 1 || m > 12 || d < 1 || y < 1 || y > 9999) return false;
+    const maxD = new Date(y, m, 0).getDate();
+    return d <= maxD;
+  }
+
+  // Tìm tháng nhuận của năm Âm lịch (trả về 0 nếu không có tháng nhuận)
+  function getLeapMonthOfYear(lunarYear, timeZone = 7) {
+    const y = parseInt(lunarYear, 10);
+    if (!Number.isInteger(y)) return 0;
+    const a11 = getLunarMonth11(y - 1, timeZone);
+    const b11 = getLunarMonth11(y, timeZone);
+    if (b11 - a11 > 365) {
+      const leapOff = getLeapMonthOffset(a11, timeZone);
+      let leapMonth = leapOff - 2;
+      if (leapMonth <= 0) leapMonth += 12;
+      return leapMonth;
+    }
+    return 0;
+  }
+
+  // Đếm chính xác số ngày (29 hoặc 30) của tháng Âm lịch cụ thể
+  function getLunarMonthDays(lunarMonth, lunarYear, lunarLeap = false, timeZone = 7) {
+    const m = parseInt(lunarMonth, 10), y = parseInt(lunarYear, 10);
+    if (!Number.isInteger(m) || !Number.isInteger(y) || m < 1 || m > 12) return 0;
+    let a11, b11;
+    if (m < 11) {
+      a11 = getLunarMonth11(y - 1, timeZone);
+      b11 = getLunarMonth11(y, timeZone);
+    } else {
+      a11 = getLunarMonth11(y, timeZone);
+      b11 = getLunarMonth11(y + 1, timeZone);
+    }
+    const k = Math.floor((a11 - 2415021.0769986) / 29.530588853 + 0.5);
+    let off = m - 11;
+    if (off < 0) off += 12;
+    if (b11 - a11 > 365) {
+      const leapOff = getLeapMonthOffset(a11, timeZone);
+      let leapMonth = leapOff - 2;
+      if (leapMonth <= 0) leapMonth += 12;
+      if ((lunarLeap === true || lunarLeap === 1) && m === leapMonth) {
+        off = leapOff;
+      } else if (lunarLeap === true || lunarLeap === 1) {
+        return 0; // Tháng nhuận yêu cầu không tồn tại trong năm này
+      } else if (off >= leapOff) {
+        off++;
+      }
+    } else if (lunarLeap === true || lunarLeap === 1) {
+      return 0;
+    }
+    const nm = getNewMoonDay(k + off, timeZone);
+    const nextNm = getNewMoonDay(k + off + 1, timeZone);
+    const days = nextNm - nm;
+    return (days === 29 || days === 30) ? days : 29;
+  }
+
+  // Kiểm tra ngày Âm lịch hợp lệ (kể cả tháng thiếu 29 ngày & tháng nhuận)
+  function isValidLunarDate(lunarDay, lunarMonth, lunarYear, lunarLeap = false, timeZone = 7) {
+    const d = parseInt(lunarDay, 10), m = parseInt(lunarMonth, 10), y = parseInt(lunarYear, 10);
+    if (!Number.isInteger(d) || !Number.isInteger(m) || !Number.isInteger(y)) return false;
+    if (m < 1 || m > 12 || d < 1 || d > 30 || y < 1800 || y > 2200) return false;
+    const maxDays = getLunarMonthDays(m, y, !!lunarLeap, timeZone);
+    if (!maxDays || d > maxDays) return false;
+    const sol = convertLunar2Solar(d, m, y, !!lunarLeap, timeZone);
+    if (!sol || !sol.day) return false;
+    const back = convertSolar2Lunar(sol.day, sol.month, sol.year, timeZone);
+    return !!(back && back.day === d && back.month === m && back.year === y && (!!back.leap === !!lunarLeap));
+  }
+
   // Can Chi ngày, tháng, năm
   function getCanChiDay(jdn) {
-    const canIdx = (jdn + 9) % 10;
-    const chiIdx = (jdn + 1) % 12;
+    const canIdx = ((jdn + 9) % 10 + 10) % 10;
+    const chiIdx = ((jdn + 1) % 12 + 12) % 12;
     return {
       can: CAN[canIdx],
       chi: CHI[chiIdx],
@@ -263,8 +335,8 @@
   }
 
   function getCanChiYear(lunarYear) {
-    const canIdx = (lunarYear - 4) % 10;
-    const chiIdx = (lunarYear - 4) % 12;
+    const canIdx = ((lunarYear - 4) % 10 + 10) % 10;
+    const chiIdx = ((lunarYear - 4) % 12 + 12) % 12;
     return {
       can: CAN[canIdx],
       chi: CHI[chiIdx],
@@ -273,10 +345,10 @@
   }
 
   function getCanChiMonth(lunarMonth, lunarYear) {
-    const canNamIdx = (lunarYear - 4) % 10;
+    const canNamIdx = ((lunarYear - 4) % 10 + 10) % 10;
     const canThangStart = ((canNamIdx % 5) * 2 + 2) % 10;
-    const canThang = CAN[(canThangStart + lunarMonth - 1) % 10];
-    const chiThang = CHI[(lunarMonth + 1) % 12];
+    const canThang = CAN[((canThangStart + lunarMonth - 1) % 10 + 10) % 10];
+    const chiThang = CHI[((lunarMonth + 1) % 12 + 12) % 12];
     return {
       can: canThang,
       chi: chiThang,
@@ -347,7 +419,7 @@
 
   // Nhị Thập Bát Tú
   function getNhiThapBatTu(jdn) {
-    const starIdx = (jdn + 11) % 28;
+    const starIdx = ((jdn + 11) % 28 + 28) % 28;
     return SAO_28[starIdx] || SAO_28[0];
   }
 
@@ -368,7 +440,7 @@
     return map[canNgay] || { hy: 'Đông Nam', tai: 'Chính Bắc', hac: 'Tây Bắc' };
   }
 
-  // Tuổi xung khắc trong ngày
+  // Tuổi xung khắc trong ngày (luôn giữ đúng âm-dương Can Chi với chi xung)
   function getTuoiXung(canNgay, chiNgay) {
     const xungChiMap = {
       'Tý': 'Ngọ', 'Sửu': 'Mùi', 'Dần': 'Thân', 'Mão': 'Dậu',
@@ -376,11 +448,29 @@
       'Thân': 'Dần', 'Dậu': 'Mão', 'Tuất': 'Thìn', 'Hợi': 'Tị'
     };
     const xungChi = xungChiMap[chiNgay] || 'Ngọ';
-    return `Các tuổi ${xungChi} (như Bính ${xungChi}, Canh ${xungChi}, Nhâm ${xungChi}) cần cẩn trọng trong ngày.`;
+    const canIdx = CAN.indexOf(canNgay);
+    const chiXungIdx = CHI.indexOf(xungChi);
+    const isYinChi = (chiXungIdx >= 0) ? (chiXungIdx % 2 === 1) : false;
+    let c1, c2, c3;
+    if (canIdx >= 0) {
+      // Dịch bước chẵn +4, +6, +8 giữ nguyên cực Âm/Dương khớp với xungChi (vì Can ngày cùng cực với Chi ngày và Chi xung)
+      const baseEven = (canIdx % 2 === (isYinChi ? 1 : 0)) ? canIdx : (canIdx + 1) % 10;
+      c1 = CAN[(baseEven + 4) % 10];
+      c2 = CAN[(baseEven + 6) % 10];
+      c3 = CAN[(baseEven + 8) % 10];
+    } else {
+      c1 = isYinChi ? 'Đinh' : 'Bính';
+      c2 = isYinChi ? 'Tân' : 'Canh';
+      c3 = isYinChi ? 'Quý' : 'Nhâm';
+    }
+    return `Các tuổi ${xungChi} (như ${c1} ${xungChi}, ${c2} ${xungChi}, ${c3} ${xungChi}) cần cẩn trọng trong ngày.`;
   }
 
   // TỔNG HỢP TOÀN BỘ THÔNG TIN LỊCH VẠN NIÊN CỦA 1 NGÀY
   function getLichVanNienDayInfo(dd, mm, yyyy) {
+    if (!isValidSolarDate(dd, mm, yyyy)) {
+      return { valid: false, error: `Ngày Dương lịch ${dd}/${mm}/${yyyy} không tồn tại!` };
+    }
     const lunar = convertSolar2Lunar(dd, mm, yyyy);
     const jdn = lunar.jd;
     const canChiDay = getCanChiDay(jdn);
@@ -462,6 +552,10 @@
 
   // Export engine
   window.LICH_VAN_NIEN_ENGINE = {
+    isValidSolarDate,
+    isValidLunarDate,
+    getLunarMonthDays,
+    getLeapMonthOfYear,
     convertSolar2Lunar,
     convertLunar2Solar,
     getCanChiDay,

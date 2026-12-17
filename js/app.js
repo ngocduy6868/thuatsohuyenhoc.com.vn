@@ -226,6 +226,23 @@ function initTuViForm() {
       const viewYear = parseInt(document.getElementById('tuvi-view-year')?.value || '2026', 10);
       const gender = document.querySelector('input[name="tuvi-gender"]:checked')?.value || 'Nam';
       const calendarType = document.querySelector('input[name="calendar-type"]:checked')?.value || 'Dương lịch';
+      const dNum = parseInt(day, 10), mNum = parseInt(month, 10);
+      if (calendarType === 'Dương lịch') {
+        const maxD = new Date(year, mNum, 0).getDate();
+        if (!Number.isInteger(dNum) || !Number.isInteger(mNum) || mNum < 1 || mNum > 12 || dNum < 1 || dNum > maxD) {
+          alert(`Ngày sinh Dương lịch ${dNum}/${mNum}/${year} không tồn tại!`);
+          return;
+        }
+      } else if (typeof window !== 'undefined' && window.LICH_VAN_NIEN_ENGINE && typeof window.LICH_VAN_NIEN_ENGINE.isValidLunarDate === 'function') {
+        if (!window.LICH_VAN_NIEN_ENGINE.isValidLunarDate(dNum, mNum, year, false, 7)) {
+          alert(`Ngày sinh Âm lịch ${dNum}/${mNum}/${year} không tồn tại!`);
+          return;
+        }
+      }
+      if (!(viewYear >= year)) {
+        alert('Năm xem hạn không được nhỏ hơn năm sinh!');
+        return;
+      }
 
       const canChi = getCanChiYear(year);
       const viewCanChi = getCanChiYear(viewYear);

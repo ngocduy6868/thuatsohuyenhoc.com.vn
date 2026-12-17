@@ -251,7 +251,7 @@
    *  - chiNamIdx: Chi Năm
    *  - chiThangIdx: Chi Tháng (Nguyệt Lệnh)
    */
-  function layThanSat(canTruIdx, chiTruIdx, canNgayIdx, chiNgayIdx, canNamIdx, chiNamIdx, chiThangIdx, gioiTinh = 1) {
+  function layThanSat(canTruIdx, chiTruIdx, canNgayIdx, chiNgayIdx, canNamIdx, chiNamIdx, chiThangIdx, gioiTinh = 1, isNgayTru = false) {
     const list = [];
     const added = new Set();
     function addStar(name) {
@@ -365,7 +365,10 @@
     const tkNgayStart = (chiNgayIdx - (canNgayIdx % 10) + 12) % 12;
     const kvNgay1 = (tkNgayStart + 10) % 12;
     const kvNgay2 = (tkNgayStart + 11) % 12;
-    if (chiTruIdx === kvNgay1 || chiTruIdx === kvNgay2) {
+    const tkNamStart = (chiNamIdx - (canNamIdx % 10) + 12) % 12;
+    const kvNam1 = (tkNamStart + 10) % 12;
+    const kvNam2 = (tkNamStart + 11) % 12;
+    if (chiTruIdx === kvNgay1 || chiTruIdx === kvNgay2 || chiTruIdx === kvNam1 || chiTruIdx === kvNam2) {
       addStar('Không Vong');
     }
 
@@ -555,8 +558,8 @@
       addStar('Âm Dương Sai Thố');
     }
 
-    // 29. Thiên Xá (theo mùa sinh và Can Chi ngày)
-    const thienXaCheck = (canTruIdx === canNgayIdx && chiTruIdx === chiNgayIdx) && (
+    // 29. Thiên Xá (theo mùa sinh và Can Chi của chính Trụ Ngày)
+    const thienXaCheck = isNgayTru && (
       ([2, 3, 4].includes(chiThangIdx) && canNgayIdx === 4 && chiNgayIdx === 2) || // Xuân: Mậu Dần
       ([5, 6, 7].includes(chiThangIdx) && canNgayIdx === 0 && chiNgayIdx === 6) || // Hạ: Giáp Ngọ
       ([8, 9, 10].includes(chiThangIdx) && canNgayIdx === 4 && chiNgayIdx === 8) ||// Thu: Mậu Thân
@@ -654,15 +657,31 @@
     const engineLich = window.LICH_VAN_NIEN_ENGINE || window.LICH_VAN_NIEN;
     let ngayNhapAlStr = '';
 
-    // Nếu người dùng chọn Âm lịch, chuyển đổi chuẩn xác sang Dương lịch
+    // Kiểm tra tính hợp lệ ngày sinh trước khi tính Tứ Trụ
     const isLeap = !!params.isLeap;
     if (loaiLich === 0) {
+      if (engineLich && typeof engineLich.isValidLunarDate === 'function' && !engineLich.isValidLunarDate(d, m, y, isLeap)) {
+        const leapM = typeof engineLich.getLeapMonthOfYear === 'function' ? engineLich.getLeapMonthOfYear(y) : 0;
+        const maxD = typeof engineLich.getLunarMonthDays === 'function' ? engineLich.getLunarMonthDays(m, y, isLeap) : 0;
+        return {
+          error: (isLeap && leapM !== m)
+            ? `Tháng ${m} năm ${y} Âm lịch không có tháng nhuận${leapM > 0 ? ' (năm ' + y + ' chỉ nhuận tháng ' + leapM + ')' : ''}!`
+            : `Ngày Âm lịch ${d < 10 ? '0' + d : d}/${m < 10 ? '0' + m : m}/${y} không tồn tại (tháng này chỉ có ${maxD || 29} ngày)!`
+        };
+      }
       ngayNhapAlStr = `${d < 10 ? '0' + d : d}/${m < 10 ? '0' + m : m}${isLeap ? ' (Nhuận)' : ''}/${y}`;
       if (engineLich && typeof engineLich.convertLunar2Solar === 'function') {
         const sol = engineLich.convertLunar2Solar(d, m, y, isLeap);
         d = sol.day;
         m = sol.month;
         y = sol.year;
+      }
+    } else {
+      const maxSolarDays = new Date(y, m, 0).getDate();
+      if (!Number.isInteger(d) || !Number.isInteger(m) || !Number.isInteger(y) || m < 1 || m > 12 || d < 1 || d > maxSolarDays) {
+        return {
+          error: `Ngày Dương lịch ${d < 10 ? '0' + d : d}/${m < 10 ? '0' + m : m}/${y} không tồn tại (tháng ${m}/${y} chỉ có ${maxSolarDays} ngày)!`
+        };
       }
     }
 
@@ -738,7 +757,7 @@
         };
       });
 
-      const thanSatList = layThanSat(canI, chiI, canNgayIdx, chiNgayIdx, canNamIdx, chiNamIdx, chiThangIdx, gioiTinh);
+      const thanSatList = layThanSat(canI, chiI, canNgayIdx, chiNgayIdx, canNamIdx, chiNamIdx, chiThangIdx, gioiTinh, isNhat);
 
       return {
         label: labelHeader,
@@ -819,14 +838,14 @@
       });
     }
 
-    // 6. BẢNG 60 NĂM LƯU NIÊN (5 CỘT X 12 HÀNG)
+    // 6. BẢNG 60 NĂM LƯU NIÊN (5 CỘT X 12 HÀNG) - khởi từ năm Bát Tự (namBatTu)
     const luuNienList = [];
-    const namBatDauLuuNien = y; // Từ năm sinh 1 tuổi
+    const namBatDauLuuNien = namBatTu; // Từ năm Bát Tự 1 tuổi
     for (let i = 0; i < 60; i++) {
       const curYearLN = namBatDauLuuNien + i;
       const ageLN = i + 1;
-      const canLNIdx = (curYearLN - 4) % 10;
-      const chiLNIdx = (curYearLN - 4) % 12;
+      const canLNIdx = ((curYearLN - 4) % 10 + 10) % 10;
+      const chiLNIdx = ((curYearLN - 4) % 12 + 12) % 12;
       const cLN = CAN[canLNIdx];
       const chLN = CHI[chiLNIdx];
       const ttLN = layThapThan(canLNIdx, nhatCanIdx);
@@ -1287,21 +1306,58 @@
     const nhuanWrap = document.getElementById('tt-nhuan-wrap');
     const chkNhuan = document.getElementById('tt-nhuan');
     const loaiRadios = document.querySelectorAll('input[name="tt_loailich"]');
-    if (nhuanWrap && loaiRadios.length > 0) {
-      const syncNhuanVisibility = () => {
-        const radAl = document.querySelector('input[name="tt_loailich"][value="0"]');
-        const show = !!(radAl && radAl.checked);
-        nhuanWrap.style.display = show ? 'inline-flex' : 'none';
-        if (!show && chkNhuan) chkNhuan.checked = false;
-      };
+    const updateTuTruDayOptions = () => {
+      if (!selDay || !selMonth || !selYear) return;
+      const radAl = document.querySelector('input[name="tt_loailich"][value="0"]');
+      const isAl = !!(radAl && radAl.checked);
+      const mVal = parseInt(selMonth.value, 10) || 6;
+      const yVal = parseInt(selYear.value, 10) || 1976;
+      const curD = parseInt(selDay.value, 10) || 1;
+      const eng = window.LICH_VAN_NIEN_ENGINE || window.LICH_VAN_NIEN;
+      if (nhuanWrap) nhuanWrap.style.display = isAl ? 'inline-flex' : 'none';
+      let maxD = 31;
+      if (isAl) {
+        const leapM = (eng && typeof eng.getLeapMonthOfYear === 'function') ? eng.getLeapMonthOfYear(yVal) : 0;
+        const canBeLeap = leapM > 0 && leapM === mVal;
+        if (chkNhuan) {
+          chkNhuan.disabled = !canBeLeap;
+          if (!canBeLeap) chkNhuan.checked = false;
+        }
+        const isLp = !!(chkNhuan && chkNhuan.checked && canBeLeap);
+        maxD = (eng && typeof eng.getLunarMonthDays === 'function') ? (eng.getLunarMonthDays(mVal, yVal, isLp) || 29) : 30;
+      } else {
+        if (chkNhuan) chkNhuan.checked = false;
+        maxD = new Date(yVal, mVal, 0).getDate();
+      }
+      const nextD = Math.min(curD, maxD);
+      if (selDay.options.length !== maxD) {
+        selDay.innerHTML = '';
+        for (let i = 1; i <= maxD; i++) {
+          const opt = document.createElement('option');
+          opt.value = i;
+          opt.textContent = i < 10 ? '0' + i : '' + i;
+          if (i === nextD) opt.selected = true;
+          selDay.appendChild(opt);
+        }
+      } else {
+        selDay.value = String(nextD);
+      }
+    };
+    if (loaiRadios.length > 0) {
       loaiRadios.forEach(r => {
         if (!r.dataset.nhuanBound) {
           r.dataset.nhuanBound = '1';
-          r.addEventListener('change', syncNhuanVisibility);
+          r.addEventListener('change', updateTuTruDayOptions);
         }
       });
-      syncNhuanVisibility();
     }
+    [selMonth, selYear, chkNhuan].forEach(el => {
+      if (el && !el.dataset.ttDayBound) {
+        el.dataset.ttDayBound = '1';
+        el.addEventListener('change', updateTuTruDayOptions);
+      }
+    });
+    updateTuTruDayOptions();
   }
 
   function xuLyLapLaSoTuTru(e) {
@@ -1343,6 +1399,11 @@
       phut,
       namXem
     });
+
+    if (!data || data.error) {
+      alert((data && data.error) || 'Ngày tháng năm sinh không hợp lệ, vui lòng kiểm tra lại!');
+      return;
+    }
 
     renderBangLaSoTuTru(data, 'tutru-output-container');
     if (typeof window.openTuTruModal === 'function') {

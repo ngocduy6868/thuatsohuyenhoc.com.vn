@@ -102,6 +102,26 @@ function initSolarSelectors() {
     }
   }
 
+  function updateTuViSolarDays() {
+    const y = parseInt(yearSelect.value, 10) || 2008;
+    const m = parseInt(monthSelect.value, 10) || 8;
+    const maxDays = new Date(y, m, 0).getDate();
+    const prevVal = parseInt(daySelect.value, 10) || 1;
+    const targetDay = prevVal > maxDays ? maxDays : prevVal;
+    daySelect.innerHTML = '';
+    for (let d = 1; d <= maxDays; d++) {
+      const opt = document.createElement('option');
+      const val = d < 10 ? '0' + d : '' + d;
+      opt.value = val;
+      opt.textContent = val;
+      if (d === targetDay) opt.selected = true;
+      daySelect.appendChild(opt);
+    }
+  }
+  yearSelect.addEventListener('change', updateTuViSolarDays);
+  monthSelect.addEventListener('change', updateTuViSolarDays);
+  updateTuViSolarDays();
+
   if (hourSelect.options.length === 0) {
     const chiHours = [
       { h: 0, label: '00h (Tý)' },
@@ -193,9 +213,54 @@ function initLunarSelectors() {
 
   updateLunarChiOptions('Thìn');
 
+  function updateTuViLunarDaysAndLeap() {
+    const chiEl = document.getElementById('select-lunar-chi');
+    const over60El = document.getElementById('check-over-60');
+    const leapEl = document.getElementById('check-lunar-leap');
+    const lEng = window.LICH_VAN_NIEN_ENGINE;
+    const calcY = calculateYearFromCanChi(
+      canSelect.value,
+      chiEl ? chiEl.value : 'Thìn',
+      over60El ? over60El.checked : false
+    );
+    const mIdx = Math.max(1, LUNAR_MONTHS.indexOf(monthSelect.value) + 1);
+
+    if (leapEl && lEng && typeof lEng.getLeapMonthOfYear === 'function' && calcY) {
+      const leapM = lEng.getLeapMonthOfYear(calcY, 7);
+      const canBeLeap = (leapM > 0 && leapM === mIdx);
+      leapEl.disabled = !canBeLeap;
+      if (!canBeLeap) leapEl.checked = false;
+    }
+
+    let maxLunarDays = 30;
+    if (lEng && typeof lEng.getLunarMonthDays === 'function' && calcY) {
+      maxLunarDays = lEng.getLunarMonthDays(mIdx, calcY, !!(leapEl && leapEl.checked), 7) || 30;
+    }
+
+    const prevD = parseInt(daySelect.value, 10) || 8;
+    const targetD = prevD > maxLunarDays ? maxLunarDays : prevD;
+    daySelect.innerHTML = '';
+    for (let d = 1; d <= maxLunarDays; d++) {
+      const opt = document.createElement('option');
+      const val = d < 10 ? '0' + d : '' + d;
+      opt.value = val;
+      opt.textContent = val;
+      if (d === targetD) opt.selected = true;
+      daySelect.appendChild(opt);
+    }
+  }
+
   canSelect.addEventListener('change', function () {
     updateLunarChiOptions();
+    updateTuViLunarDaysAndLeap();
   });
+  const chiSelInit = document.getElementById('select-lunar-chi');
+  const over60Init = document.getElementById('check-over-60');
+  const leapInit = document.getElementById('check-lunar-leap');
+  if (chiSelInit) chiSelInit.addEventListener('change', updateTuViLunarDaysAndLeap);
+  if (over60Init) over60Init.addEventListener('change', updateTuViLunarDaysAndLeap);
+  if (leapInit) leapInit.addEventListener('change', updateTuViLunarDaysAndLeap);
+  monthSelect.addEventListener('change', updateTuViLunarDaysAndLeap);
 
   LUNAR_MONTHS.forEach((mName) => {
     const opt = document.createElement('option');
@@ -222,6 +287,7 @@ function initLunarSelectors() {
     if (item.chi === 'Tỵ') opt.selected = true;
     hourSelect.appendChild(opt);
   });
+  updateTuViLunarDaysAndLeap();
 }
 
 /**
@@ -286,14 +352,14 @@ function initCalendarToggle() {
 function calculateYearFromCanChi(canName, chiName, isOver60) {
   const canIdx = THIEN_CAN.indexOf(canName);
   const chiIdx = DIA_CHI.indexOf(chiName);
-  if (canIdx === -1 || chiIdx === -1) return 2026;
+  if (canIdx === -1 || chiIdx === -1 || ((canIdx - chiIdx + 120) % 2 !== 0)) return null;
 
   let k = ((canIdx - chiIdx) / 2) % 6;
   if (k < 0) k += 6;
   const offset = 10 * k + canIdx;
 
   let year = 1984 + offset;
-  const currentYear = 2026;
+  const currentYear = new Date().getFullYear();
 
   while (year > currentYear) year -= 60;
   while (year <= currentYear - 60) year += 60;
@@ -329,6 +395,12 @@ function render12Palaces(userData) {
   }
 
   const laSo = TuViEngine.lapLaSo(userData);
+  if (!laSo || laSo.error) {
+    const modal = document.getElementById('tuvi-modal');
+    if (modal) modal.classList.add('hidden');
+    alert((laSo && laSo.error) ? laSo.error : 'Dữ liệu lập lá số Tử Vi không hợp lệ!');
+    return;
+  }
   const { thienBan, palaces, tuanPositions, trietPositions } = laSo;
   window.currentTuViPositions = { tuan: tuanPositions, triet: trietPositions };
 
@@ -1464,9 +1536,24 @@ function initEventHandlers() {
 
       function showChart(data) {
         const { year, month, day } = data;
-        if (calType !== 'am' && !(day >= 1 && day <= new Date(year, month, 0).getDate())) {
-          alert('Ngày sinh không hợp lệ. Vui lòng kiểm tra lại ngày và tháng sinh.');
-          return;
+        const lEng = window.LICH_VAN_NIEN_ENGINE;
+        if (calType !== 'am') {
+          const validSolar = (lEng && typeof lEng.isValidSolarDate === 'function')
+            ? lEng.isValidSolarDate(day, month, year)
+            : (day >= 1 && day <= new Date(year, month, 0).getDate());
+          if (!validSolar) {
+            alert('Ngày sinh Dương lịch không hợp lệ. Vui lòng kiểm tra lại ngày, tháng và năm sinh.');
+            return;
+          }
+        } else {
+          if (!year) {
+            alert('Can và Chi năm sinh Âm lịch không hợp lệ. Vui lòng kiểm tra lại.');
+            return;
+          }
+          if (lEng && typeof lEng.isValidLunarDate === 'function' && !lEng.isValidLunarDate(day, month, year, !!data.isLeapMonth, 7)) {
+            alert('Ngày sinh Âm lịch hoặc tháng nhuận không tồn tại trong năm đã chọn. Vui lòng kiểm tra lại.');
+            return;
+          }
         }
         if (!(limitYear >= year)) {
           alert('Năm xem hạn không được trước năm sinh.');
@@ -2042,8 +2129,10 @@ function initEventHandlers() {
 
     // 10. Can Chi Luận & Kỵ Tuổi (Row 20, 21)
     const chiXung = CHI[(chiNgayIdx + 6) % 12];
+    const canKhac1 = CAN[(canNgayIdx + 4) % 10];
+    const canKhac2 = CAN[(canNgayIdx + 6) % 10];
     let canChiLuanStr = `Thiên Can ${canNgay}, Địa Chi ${chiNgay}. `;
-    let kyTuoiStr = `Tuổi kỵ: ${chiXung} (Bính ${chiXung}, Canh ${chiXung}, Nhâm ${chiXung}).`;
+    let kyTuoiStr = `Tuổi kỵ: ${chiXung} (${canKhac1} ${chiXung}, ${canKhac2} ${chiXung}).`;
 
     if (window.TRACH_NHAT_DATA && window.TRACH_NHAT_DATA.NGU_HANH_CAN_CHI) {
       const nhInfo = window.TRACH_NHAT_DATA.NGU_HANH_CAN_CHI[canChiNgay];
@@ -2287,6 +2376,50 @@ function initEventHandlers() {
     }
   }
 
+  window.updateMainDateDays = function () {
+    const selNgay = document.getElementById("main-selNgay");
+    const selThang = document.getElementById("main-selThang");
+    const selNam = document.getElementById("main-selNam");
+    if (!selNgay || !selThang || !selNam) return;
+
+    const radioChecked = document.querySelector('input[name="loaiLichMain"]:checked');
+    const loaiLich = radioChecked ? radioChecked.value : "duong";
+    const chkNhuan = document.getElementById("main-chkNhuan");
+    const m = parseInt(selThang.value, 10) || 1;
+    const y = parseInt(selNam.value, 10) || new Date().getFullYear();
+    const lEng = window.LICH_VAN_NIEN_ENGINE;
+
+    if (chkNhuan) {
+      if (loaiLich === "am" && lEng && typeof lEng.getLeapMonthOfYear === "function") {
+        const leapM = lEng.getLeapMonthOfYear(y, 7);
+        const canLeap = (leapM > 0 && leapM === m);
+        chkNhuan.disabled = !canLeap;
+        if (!canLeap) chkNhuan.checked = false;
+      } else if (loaiLich !== "am") {
+        chkNhuan.disabled = false;
+        chkNhuan.checked = false;
+      }
+    }
+
+    let maxDays = 31;
+    if (loaiLich === "am") {
+      maxDays = (lEng && typeof lEng.getLunarMonthDays === "function")
+        ? (lEng.getLunarMonthDays(m, y, !!(chkNhuan && chkNhuan.checked), 7) || 30)
+        : 30;
+    } else {
+      maxDays = new Date(y, m, 0).getDate();
+    }
+
+    const prevD = parseInt(selNgay.value, 10) || 1;
+    const targetD = prevD > maxDays ? maxDays : prevD;
+    selNgay.innerHTML = "";
+    for (let d = 1; d <= maxDays; d++) {
+      const sel = (d === targetD) ? " selected" : "";
+      selNgay.innerHTML += `<option value="${d}"${sel}>Ngày ${d}</option>`;
+    }
+    selNgay.value = targetD;
+  };
+
   window.khoiTaoBoChonNgayMain = function () {
     const selNgay = document.getElementById("main-selNgay");
     const selThang = document.getElementById("main-selThang");
@@ -2297,12 +2430,6 @@ function initEventHandlers() {
     const curD = now.getDate();
     const curM = now.getMonth() + 1;
     const curY = now.getFullYear();
-
-    selNgay.innerHTML = "";
-    for (let d = 1; d <= 31; d++) {
-      const sel = (d === curD) ? " selected" : "";
-      selNgay.innerHTML += `<option value="${d}"${sel}>Ngày ${d}</option>`;
-    }
 
     selThang.innerHTML = "";
     for (let m = 1; m <= 12; m++) {
@@ -2316,9 +2443,27 @@ function initEventHandlers() {
       selNam.innerHTML += `<option value="${y}"${sel}>Năm ${y}</option>`;
     }
 
-    selNgay.value = curD;
     selThang.value = curM;
     selNam.value = curY;
+
+    selNgay.innerHTML = "";
+    const initMax = new Date(curY, curM, 0).getDate();
+    for (let d = 1; d <= initMax; d++) {
+      const sel = (d === curD) ? " selected" : "";
+      selNgay.innerHTML += `<option value="${d}"${sel}>Ngày ${d}</option>`;
+    }
+    selNgay.value = curD;
+
+    if (!selThang.dataset.dayBound) {
+      selThang.dataset.dayBound = "1";
+      selThang.addEventListener("change", window.updateMainDateDays);
+      selNam.addEventListener("change", window.updateMainDateDays);
+      const chkNhuan = document.getElementById("main-chkNhuan");
+      if (chkNhuan) chkNhuan.addEventListener("change", window.updateMainDateDays);
+      document.querySelectorAll('input[name="loaiLichMain"]').forEach(r => {
+        r.addEventListener("change", window.updateMainDateDays);
+      });
+    }
   };
 
   window.xuLyChonNgayMain = function () {
@@ -2334,13 +2479,22 @@ function initEventHandlers() {
     if (nhuanWrap) nhuanWrap.style.display = (loaiLich === "am") ? "inline-flex" : "none";
     if (loaiLich !== "am" && chkNhuan) chkNhuan.checked = false;
 
+    window.updateMainDateDays();
+
     let d = parseInt(selNgay.value, 10);
     let m = parseInt(selThang.value, 10);
     let y = parseInt(selNam.value, 10);
+    const lEng = window.LICH_VAN_NIEN_ENGINE;
 
     if (loaiLich === "am") {
       const isLeapMain = !!(chkNhuan && chkNhuan.checked);
-      const solar = convertLunar2Solar(d, m, y, isLeapMain ? 1 : 0, 7.0);
+      if (lEng && typeof lEng.isValidLunarDate === "function" && !lEng.isValidLunarDate(d, m, y, isLeapMain, 7)) {
+        alert("Ngày Âm lịch hoặc tháng nhuận không tồn tại trong năm đã chọn. Vui lòng kiểm tra lại!");
+        return;
+      }
+      const solar = (lEng && typeof lEng.convertLunar2Solar === "function")
+        ? lEng.convertLunar2Solar(d, m, y, isLeapMain, 7)
+        : convertLunar2Solar(d, m, y, isLeapMain ? 1 : 0, 7.0);
       if (Array.isArray(solar)) {
         d = solar[0];
         m = solar[1];
@@ -2349,6 +2503,18 @@ function initEventHandlers() {
         d = solar.day;
         m = solar.month;
         y = solar.year;
+      }
+      if (!d || !m || !y) {
+        alert("Không thể quy đổi ngày Âm lịch đã chọn sang Dương lịch!");
+        return;
+      }
+    } else {
+      const validSolar = (lEng && typeof lEng.isValidSolarDate === "function")
+        ? lEng.isValidSolarDate(d, m, y)
+        : (d >= 1 && m >= 1 && m <= 12 && d <= new Date(y, m, 0).getDate());
+      if (!validSolar) {
+        alert("Ngày Dương lịch không hợp lệ. Vui lòng kiểm tra lại!");
+        return;
       }
     }
 
@@ -2370,9 +2536,10 @@ function initEventHandlers() {
     const selThang = document.getElementById("main-selThang");
     const selNam = document.getElementById("main-selNam");
     if (selNgay && selThang && selNam) {
-      selNgay.value = target.getDate();
-      selThang.value = target.getMonth() + 1;
       selNam.value = target.getFullYear();
+      selThang.value = target.getMonth() + 1;
+      window.updateMainDateDays();
+      selNgay.value = target.getDate();
     }
     window.xuLyChonNgayMain();
   };
@@ -2553,7 +2720,7 @@ function initEventHandlers() {
                 var mUp = Number(masterMap[p.id] ? masterMap[p.id].updatedAt : 0) || 0;
                 if (pUp > nowMax) pUp = 0;
                 if (mUp > nowMax) mUp = 0;
-                if (!masterMap[p.id] || pUp >= mUp) {
+                if (!masterMap[p.id] || pUp > mUp || (pUp === mUp && (p._userEdited || !masterMap[p.id]._userEdited))) {
                   masterMap[p.id] = p;
                 }
               }
@@ -2565,14 +2732,14 @@ function initEventHandlers() {
 
     let customPosts = Object.values(masterMap);
 
-    // Đồng bộ tác giả bài viết trong localStorage về Thầy Duy Tâm Phúc
+    // Chỉ điền tác giả mặc định nếu bài viết trong localStorage bị trống trường tacGia
     ["BAI_VIET_CHUYEN_MUC_CUSTOM", "XEMNGAY_BAI_VIET_CUSTOM", "TUVI_BAI_VIET_CUSTOM", "XEMTUOI_BAI_VIET_CUSTOM", "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM", "KIENTHUC_BAI_VIET_CUSTOM", "TUONGSO_BAI_VIET_CUSTOM"].forEach(function (k) {
       try {
         var arr = JSON.parse(localStorage.getItem(k) || "[]");
         if (Array.isArray(arr) && arr.length > 0) {
           var changed = false;
           arr.forEach(function (item) {
-            if (item && item.tacGia !== "Thầy Duy Tâm Phúc") {
+            if (item && (!item.tacGia || !String(item.tacGia).trim())) {
               item.tacGia = "Thầy Duy Tâm Phúc";
               changed = true;
             }
@@ -2825,7 +2992,7 @@ function initEventHandlers() {
     });
 
     combined.forEach(p => {
-      if (p) p.tacGia = "Thầy Duy Tâm Phúc";
+      if (p && (!p.tacGia || !String(p.tacGia).trim())) p.tacGia = "Thầy Duy Tâm Phúc";
     });
 
     return combined;
@@ -3529,7 +3696,7 @@ function initEventHandlers() {
     const title = document.getElementById("modal-post-title");
     if (title) title.textContent = dispTitle;
     const author = document.getElementById("modal-post-author");
-    if (author) author.textContent = "Thầy Duy Tâm Phúc";
+    if (author) author.textContent = (post.tacGia && String(post.tacGia).trim()) ? String(post.tacGia).trim() : "Thầy Duy Tâm Phúc";
     const date = document.getElementById("modal-post-date");
     if (date) date.textContent = post.ngayDang || "";
 
@@ -4906,6 +5073,8 @@ function initEventHandlers() {
         window.chuyenTab("chuyenmuc", "Tâm Linh");
       } else if (h === "#lenghi" || h === "#tab-lenghi") {
         window.chuyenTab("chuyenmuc", "Lễ Nghi");
+      } else if (h === "#phongthuy" || h === "#tab-phongthuy") {
+        window.chuyenTab("chuyenmuc", "Phong Thủy");
       } else if (h === "#tuvi" || h === "#tab-tuvi" || h === "#cm-tuvi") {
         window.chuyenTab("chuyenmuc", "Tử Vi");
       } else if (h === "#xemngay" || h === "#tab-xemngay") {
@@ -4919,6 +5088,20 @@ function initEventHandlers() {
       } else if (h === "#boisim" || h === "#tab-boisim") {
         window.chuyenTab("boisim");
       }
+
+    // Hỗ trợ mở trực tiếp bài viết khi đi từ nút "Xem Trang Chủ" (?post=<id>)
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const targetPostId = sp.get("post");
+      if (targetPostId) {
+        if (!h || h === "#chuyenmuc") window.chuyenTab("chuyenmuc");
+        setTimeout(function () {
+          if (typeof window.openArticleModal === "function") {
+            window.openArticleModal(targetPostId);
+          }
+        }, 120);
+      }
+    } catch (ePostUrl) { }
   }
 
   if (document.readyState === "loading") {
@@ -5152,10 +5335,14 @@ function initEventHandlers() {
     function resolveLunarYearFromCanChi(canNamStr, chiNamStr, refYear) {
       const CAN_LIST = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'];
       const CHI_LIST = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tị', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
+      const canIdx = CAN_LIST.indexOf(canNamStr);
+      const chiNorm = chiNamStr === 'Tỵ' ? 'Tị' : chiNamStr;
+      const chiIdx = CHI_LIST.indexOf(chiNorm);
+      if (canIdx === -1 || chiIdx === -1 || ((canIdx - chiIdx + 120) % 2 !== 0)) return null;
       let bestYear = null;
       let bestDist = Infinity;
       for (let y = 1920; y <= 2050; y++) {
-        if (CAN_LIST[(y + 6) % 10] === canNamStr && CHI_LIST[(y + 8) % 12] === chiNamStr) {
+        if (CAN_LIST[(y + 6) % 10] === canNamStr && CHI_LIST[(y + 8) % 12] === chiNorm) {
           const dist = Math.abs(y - refYear);
           if (dist < bestDist) {
             bestDist = dist;
@@ -5163,7 +5350,75 @@ function initEventHandlers() {
           }
         }
       }
-      return bestYear !== null ? bestYear : refYear;
+      return bestYear;
+    }
+
+    function updateMaiHoaSolarDays() {
+      if (!selNgay || !selThang || !selNam) return;
+      const y = parseInt(selNam.value, 10) || new Date().getFullYear();
+      const m = parseInt(selThang.value, 10) || 1;
+      const maxDays = new Date(y, m, 0).getDate();
+      const prevD = parseInt(selNgay.value, 10) || 1;
+      const targetD = prevD > maxDays ? maxDays : prevD;
+      selNgay.innerHTML = '';
+      for (let d = 1; d <= maxDays; d++) {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = `Ngày ${d < 10 ? '0' + d : d}`;
+        if (d === targetD) opt.selected = true;
+        selNgay.appendChild(opt);
+      }
+    }
+
+    function updateMaiHoaLunarChiAndDays() {
+      if (selCanNamAm && selChiNamAm) {
+        const CAN_LIST = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'];
+        const canIdx = CAN_LIST.indexOf(selCanNamAm.value);
+        const wantYang = (canIdx >= 0) ? (canIdx % 2 === 0) : true;
+        const CHI_LIST_LOCAL = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tị', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
+        const currentChi = selChiNamAm.value === 'Tỵ' ? 'Tị' : selChiNamAm.value;
+        const origOptions = Array.from(selChiNamAm.options).map(o => o.value);
+        const useTiLabel = origOptions.includes('Tỵ') ? 'Tỵ' : 'Tị';
+        selChiNamAm.innerHTML = '';
+        let firstVal = null;
+        let currentValid = false;
+        CHI_LIST_LOCAL.forEach((cName, idx) => {
+          if ((idx % 2 === 0) === wantYang) {
+            const val = (cName === 'Tị' && useTiLabel === 'Tỵ') ? 'Tỵ' : cName;
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val;
+            if (!firstVal) firstVal = val;
+            if (val === currentChi || (cName === 'Tị' && currentChi === 'Tị')) {
+              opt.selected = true;
+              currentValid = true;
+            }
+            selChiNamAm.appendChild(opt);
+          }
+        });
+        if (!currentValid && firstVal) selChiNamAm.value = firstVal;
+      }
+
+      if (selNgayAm && selThangAm && selCanNamAm && selChiNamAm) {
+        const refY = (selNam && !isNaN(parseInt(selNam.value, 10))) ? parseInt(selNam.value, 10) : new Date().getFullYear();
+        const lYear = resolveLunarYearFromCanChi(selCanNamAm.value, selChiNamAm.value, refY);
+        const mAm = parseInt(selThangAm.value, 10) || 1;
+        const lEng = window.LICH_VAN_NIEN_ENGINE;
+        let maxLunar = 30;
+        if (lYear && lEng && typeof lEng.getLunarMonthDays === 'function') {
+          maxLunar = lEng.getLunarMonthDays(mAm, lYear, false, 7) || 30;
+        }
+        const prevD = parseInt(selNgayAm.value, 10) || 15;
+        const targetD = prevD > maxLunar ? maxLunar : prevD;
+        selNgayAm.innerHTML = '';
+        for (let d = 1; d <= maxLunar; d++) {
+          const opt = document.createElement('option');
+          opt.value = d;
+          opt.textContent = `Ngày ${d < 10 ? '0' + d : d}`;
+          if (d === targetD) opt.selected = true;
+          selNgayAm.appendChild(opt);
+        }
+      }
     }
 
     function syncAmLichFromSolarInputs() {
@@ -5175,8 +5430,9 @@ function initEventHandlers() {
       const mi = (selPhut && !isNaN(parseInt(selPhut.value, 10))) ? parseInt(selPhut.value, 10) : new Date().getMinutes();
       const cc = window.DICH_QUAI_ENGINE.getCanChiThoiDiem(new Date(y, m - 1, d, h, mi));
       if (selCanNamAm && cc.canNam) selCanNamAm.value = cc.canNam;
-      if (selChiNamAm && cc.chiNam) selChiNamAm.value = cc.chiNam;
       if (selThangAm && cc.amLichThang) selThangAm.value = cc.amLichThang;
+      updateMaiHoaLunarChiAndDays();
+      if (selChiNamAm && cc.chiNam) selChiNamAm.value = cc.chiNam;
       if (selNgayAm && cc.amLichNgay) selNgayAm.value = cc.amLichNgay;
       if (selChiGioAm && cc.chiGio) selChiGioAm.value = cc.chiGio;
     }
@@ -5190,6 +5446,7 @@ function initEventHandlers() {
       const chiGioStr = selChiGioAm ? selChiGioAm.value : 'Tý';
       const refY = (selNam && !isNaN(parseInt(selNam.value, 10))) ? parseInt(selNam.value, 10) : new Date().getFullYear();
       const lunarYear = resolveLunarYearFromCanChi(canNamStr, chiNamStr, refY);
+      if (!lunarYear) return;
       const lichEng = window.LICH_VAN_NIEN_ENGINE;
       const sol = (lichEng && typeof lichEng.convertLunar2Solar === 'function')
         ? lichEng.convertLunar2Solar(ngayAm, thangAm, lunarYear, false, 7)
@@ -5200,6 +5457,7 @@ function initEventHandlers() {
       if (sd && sm && sy) {
         if (selNam) selNam.value = sy;
         if (selThang) selThang.value = sm;
+        updateMaiHoaSolarDays();
         if (selNgay) selNgay.value = sd;
       }
       const gioIdx = CHI_LIST.indexOf(chiGioStr);
@@ -5210,9 +5468,14 @@ function initEventHandlers() {
     [selNam, selThang, selNgay, selGio, selPhut].forEach(el => {
       if (el) el.addEventListener('change', () => { lastEditedCal = 'duong'; });
     });
+    if (selNam) selNam.addEventListener('change', updateMaiHoaSolarDays);
+    if (selThang) selThang.addEventListener('change', updateMaiHoaSolarDays);
     [selCanNamAm, selChiNamAm, selThangAm, selNgayAm, selChiGioAm].forEach(el => {
       if (el) el.addEventListener('change', () => { lastEditedCal = 'am'; });
     });
+    if (selCanNamAm) selCanNamAm.addEventListener('change', updateMaiHoaLunarChiAndDays);
+    if (selChiNamAm) selChiNamAm.addEventListener('change', updateMaiHoaLunarChiAndDays);
+    if (selThangAm) selThangAm.addEventListener('change', updateMaiHoaLunarChiAndDays);
 
     // Chuyển đổi qua lại giữa Dương lịch và Âm lịch
     if (typeDuongRadio) {
@@ -5329,6 +5592,7 @@ function initEventHandlers() {
       const n = new Date();
       if (selNam) selNam.value = n.getFullYear();
       if (selThang) selThang.value = n.getMonth() + 1;
+      updateMaiHoaSolarDays();
       if (selNgay) selNgay.value = n.getDate();
       if (selGio) selGio.value = n.getHours();
       if (selPhut) selPhut.value = n.getMinutes();
@@ -5337,8 +5601,9 @@ function initEventHandlers() {
       if (window.DICH_QUAI_ENGINE && typeof window.DICH_QUAI_ENGINE.getCanChiThoiDiem === 'function') {
         const cc = window.DICH_QUAI_ENGINE.getCanChiThoiDiem(n);
         if (selCanNamAm && cc.canNam) selCanNamAm.value = cc.canNam;
-        if (selChiNamAm && cc.chiNam) selChiNamAm.value = cc.chiNam;
         if (selThangAm && cc.amLichThang) selThangAm.value = cc.amLichThang;
+        updateMaiHoaLunarChiAndDays();
+        if (selChiNamAm && cc.chiNam) selChiNamAm.value = cc.chiNam;
         if (selNgayAm && cc.amLichNgay) selNgayAm.value = cc.amLichNgay;
         if (selChiGioAm && cc.chiGio) selChiGioAm.value = cc.chiGio;
       }
@@ -5349,6 +5614,8 @@ function initEventHandlers() {
       btnSyncNow.addEventListener('click', syncToCurrentTime);
     }
     syncToCurrentTime();
+    updateMaiHoaSolarDays();
+    updateMaiHoaLunarChiAndDays();
 
     // Nút random 3 số tâm khởi
     if (btnRandom) {
@@ -5379,17 +5646,34 @@ function initEventHandlers() {
         // Nếu người dùng đang mở hộp 3 số
         if (numBox && numBox.style.display !== 'none') {
           options.mode = 'number';
-          options.num1 = parseInt(document.getElementById('maihoa-num-1')?.value, 10) || 1;
-          options.num2 = parseInt(document.getElementById('maihoa-num-2')?.value, 10) || 4;
-          options.num3 = parseInt(document.getElementById('maihoa-num-3')?.value, 10) || 2;
+          const n1Raw = parseInt(document.getElementById('maihoa-num-1')?.value, 10);
+          const n2Raw = parseInt(document.getElementById('maihoa-num-2')?.value, 10);
+          const n3Raw = parseInt(document.getElementById('maihoa-num-3')?.value, 10);
+          options.num1 = isNaN(n1Raw) ? 1 : n1Raw;
+          options.num2 = isNaN(n2Raw) ? 4 : n2Raw;
+          options.num3 = isNaN(n3Raw) ? 2 : n3Raw;
         } else if (typeAmRadio && typeAmRadio.checked) {
           // Lấy quẻ theo Âm lịch
           const refY = (selNam && !isNaN(parseInt(selNam.value, 10))) ? parseInt(selNam.value, 10) : curYear;
+          const canNamAm = document.getElementById('maihoa-can-nam-am')?.value || 'Giáp';
+          const chiNamAm = document.getElementById('maihoa-chi-nam-am')?.value || 'Thìn';
+          const thangAm = parseInt(document.getElementById('maihoa-thang-am')?.value, 10) || 1;
+          const ngayAm = parseInt(document.getElementById('maihoa-ngay-am')?.value, 10) || 15;
+          const resolvedLunarY = resolveLunarYearFromCanChi(canNamAm, chiNamAm, refY);
+          if (!resolvedLunarY) {
+            alert('Cặp Can Chi năm Âm lịch không hợp lệ (âm dương Can Chi không tương xứng)!');
+            return;
+          }
+          const lEng = window.LICH_VAN_NIEN_ENGINE;
+          if (lEng && typeof lEng.isValidLunarDate === 'function' && !lEng.isValidLunarDate(ngayAm, thangAm, resolvedLunarY, false, 7)) {
+            alert(`Ngày ${ngayAm}/${thangAm} Âm lịch không tồn tại trong năm ${canNamAm} ${chiNamAm} (${resolvedLunarY})!`);
+            return;
+          }
           options.amLich = {
-            canNam: document.getElementById('maihoa-can-nam-am')?.value || 'Giáp',
-            chiNam: document.getElementById('maihoa-chi-nam-am')?.value || 'Thìn',
-            thangAm: parseInt(document.getElementById('maihoa-thang-am')?.value, 10) || 1,
-            ngayAm: parseInt(document.getElementById('maihoa-ngay-am')?.value, 10) || 15,
+            canNam: canNamAm,
+            chiNam: chiNamAm,
+            thangAm: thangAm,
+            ngayAm: ngayAm,
             chiGioAm: document.getElementById('maihoa-chi-gio-am')?.value || 'Tý',
             refYear: refY
           };
@@ -5400,6 +5684,14 @@ function initEventHandlers() {
           const d = (selNgay && !isNaN(parseInt(selNgay.value, 10))) ? parseInt(selNgay.value, 10) : curDate;
           const h = (selGio && !isNaN(parseInt(selGio.value, 10))) ? parseInt(selGio.value, 10) : curHour;
           const mi = (selPhut && !isNaN(parseInt(selPhut.value, 10))) ? parseInt(selPhut.value, 10) : curMin;
+          const lEng = window.LICH_VAN_NIEN_ENGINE;
+          const validSolar = (lEng && typeof lEng.isValidSolarDate === 'function')
+            ? lEng.isValidSolarDate(d, m, y)
+            : (d >= 1 && m >= 1 && m <= 12 && d <= new Date(y, m, 0).getDate());
+          if (!validSolar) {
+            alert('Ngày Dương lịch không hợp lệ. Vui lòng kiểm tra lại ngày, tháng và năm!');
+            return;
+          }
           options.duongLich = { nam: y, thang: m, ngay: d, gio: h, phut: mi };
           options.date = new Date(y, m - 1, d, h, mi);
           const pad = n => String(n).padStart(2, '0');
@@ -5407,6 +5699,10 @@ function initEventHandlers() {
         }
 
         const result = window.DICH_QUAI_ENGINE.lapQueMaiHoa(shared.question, options);
+        if (!result || result.error) {
+          alert((result && result.error) ? result.error : 'Không thể lập quẻ Mai Hoa với dữ liệu đã chọn!');
+          return;
+        }
         hienThiKetQuaXuatQue(result);
       });
     }

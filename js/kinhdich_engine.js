@@ -385,9 +385,15 @@
 
     // 1. Khởi quẻ theo 3 số tâm khởi
     if (options.mode === 'number' && options.num1 !== undefined && options.num2 !== undefined && options.num3 !== undefined) {
-      const n1 = Math.abs(parseInt(options.num1, 10) || 0);
-      const n2 = Math.abs(parseInt(options.num2, 10) || 0);
-      const n3 = Math.abs(parseInt(options.num3, 10) || 0);
+      const raw1 = parseInt(options.num1, 10);
+      const raw2 = parseInt(options.num2, 10);
+      const raw3 = parseInt(options.num3, 10);
+      if (!Number.isInteger(raw1) || raw1 < 1 || !Number.isInteger(raw2) || raw2 < 1 || !Number.isInteger(raw3) || raw3 < 1) {
+        return { error: 'Vui lòng nhập 3 số tâm khởi là số nguyên dương lớn hơn 0!' };
+      }
+      const n1 = raw1;
+      const n2 = raw2;
+      const n3 = raw3;
       const thuongId = n1 % 8 === 0 ? 8 : n1 % 8;
       const haId = n2 % 8 === 0 ? 8 : n2 % 8;
       const dongHao = n3 % 6 === 0 ? 6 : n3 % 6;
@@ -411,9 +417,17 @@
       const am = options.amLich;
       const canNam = am.canNam || canChi.canNam || 'Giáp';
       const chiNam = am.chiNam || canChi.chiNam || 'Thìn';
-      const thangAm = parseInt(am.thangAm, 10) || 1;
-      const ngayAm = parseInt(am.ngayAm, 10) || 1;
+      const thangAm = parseInt(am.thangAm, 10);
+      const ngayAm = parseInt(am.ngayAm, 10);
       const chiGio = am.chiGioAm || 'Tý';
+      const cIdx = CAN.indexOf(canNam);
+      const chIdx = CHI.indexOf(String(chiNam).replace('Tỵ', 'Tị'));
+      if (cIdx === -1 || chIdx === -1 || ((cIdx - chIdx + 120) % 2 !== 0)) {
+        return { error: `Cặp Can Chi năm "${canNam} ${chiNam}" không tồn tại trong hệ thống Lục Thập Hoa Giáp!` };
+      }
+      if (!Number.isInteger(thangAm) || thangAm < 1 || thangAm > 12 || !Number.isInteger(ngayAm) || ngayAm < 1 || ngayAm > 30) {
+        return { error: `Ngày/tháng Âm lịch (${ngayAm}/${thangAm}) không hợp lệ!` };
+      }
 
       const namChiVal = CHI.indexOf(chiNam) + 1;
       const thangVal = thangAm;
@@ -435,12 +449,20 @@
       let resolvedLunarYear = null;
       let bestDist = Infinity;
       for (let y = 1920; y <= 2050; y++) {
-        if (CAN[(y + 6) % 10] === canNam && CHI[(y + 8) % 12] === chiNam) {
+        if (CAN[(y + 6) % 10] === canNam && CHI[(y + 8) % 12] === String(chiNam).replace('Tỵ', 'Tị')) {
           const dist = Math.abs(y - refYear);
           if (dist < bestDist) {
             bestDist = dist;
             resolvedLunarYear = y;
           }
+        }
+      }
+      if (resolvedLunarYear === null) {
+        return { error: `Không xác định được năm Âm lịch hợp lệ cho Can Chi "${canNam} ${chiNam}"!` };
+      }
+      if (typeof window !== 'undefined' && window.LICH_VAN_NIEN_ENGINE && typeof window.LICH_VAN_NIEN_ENGINE.isValidLunarDate === 'function') {
+        if (!window.LICH_VAN_NIEN_ENGINE.isValidLunarDate(ngayAm, thangAm, resolvedLunarYear, !!am.isLeap, 7)) {
+          return { error: `Ngày Âm lịch ${ngayAm}/${thangAm} năm ${canNam} ${chiNam} (${resolvedLunarYear}) không tồn tại!` };
         }
       }
 
@@ -515,6 +537,13 @@
     }
 
     // 3. Khởi quẻ theo Dương Lịch (Thời Gian Lập Quẻ Chuẩn)
+    if (options.duongLich) {
+      const dl = options.duongLich;
+      const dy = parseInt(dl.nam, 10), dm = parseInt(dl.thang, 10), dd = parseInt(dl.ngay, 10);
+      if (!Number.isInteger(dy) || !Number.isInteger(dm) || !Number.isInteger(dd) || dm < 1 || dm > 12 || dd < 1 || dd > new Date(dy, dm, 0).getDate()) {
+        return { error: `Ngày Dương lịch ${dl.ngay}/${dl.thang}/${dl.nam} không tồn tại!` };
+      }
+    }
     let namChiVal = CHI.indexOf(canChi.chiNam) + 1;
     let thangVal = canChi.amLichThang || (date.getMonth() + 1);
     let ngayVal = canChi.amLichNgay || date.getDate();
@@ -687,19 +716,29 @@
       name: `${DON_QUAI[bienThuongId].title} ${DON_QUAI[bienHaId].title}`, cung: DON_QUAI[bienThuongId].name, cungHanh: DON_QUAI[bienThuongId].element, shortThoan: 'Tái Hồi Thành Công'
     };
 
-    // 4. Thể và Dụng (Mai Hoa)
+    // 4. Thể và Dụng (Mai Hoa - chỉ luận động/biến nếu thực sự có hào động)
+    const hasDong = Array.isArray(dongList) && dongList.length > 0;
     let theQuai, dungQuai;
-    const dongFirst = dongList[0] || 1;
-    if (dongFirst <= 3) {
-      dungQuai = { ...ha, viTri: 'Hạ Quái' };
-      theQuai = { ...thuong, viTri: 'Thượng Quái' };
+    let theDungRelation = '', theDungRating = '', theDungDesc = '';
+    if (!hasDong) {
+      theQuai = { ...ha, viTri: 'Hạ Quái (Chủ Thể)' };
+      dungQuai = { ...thuong, viTri: 'Thượng Quái (Ứng Sự)' };
     } else {
-      dungQuai = { ...thuong, viTri: 'Thượng Quái' };
-      theQuai = { ...ha, viTri: 'Hạ Quái' };
+      const dongFirst = dongList[0];
+      if (dongFirst <= 3) {
+        dungQuai = { ...ha, viTri: 'Hạ Quái' };
+        theQuai = { ...thuong, viTri: 'Thượng Quái' };
+      } else {
+        dungQuai = { ...thuong, viTri: 'Thượng Quái' };
+        theQuai = { ...ha, viTri: 'Hạ Quái' };
+      }
     }
 
-    let theDungRelation = '', theDungRating = '', theDungDesc = '';
-    if (theQuai.element === dungQuai.element) {
+    if (!hasDong) {
+      theDungRelation = 'Quẻ Tĩnh (Không có Hào Động — Xem Lục Hào Chính Quái)';
+      theDungRating = queChuInfo.shortThoan || 'Bình Hòa';
+      theDungDesc = `Quẻ không có hào động (Quẻ Tĩnh), trọng tâm luận đoán căn cứ theo Tượng Quẻ Chủ (${queChuInfo.name}), Thế Ứng và vượng suy của Dụng Thần theo Nhật Thần / Nguyệt Lệnh.`;
+    } else if (theQuai.element === dungQuai.element) {
       theDungRelation = 'Tỉ Hòa (Bình hòa cát lợi)';
       theDungRating = 'Đại Cát';
       theDungDesc = `Thể (${theQuai.title} - ${theQuai.element}) và Dụng (${dungQuai.title} - ${dungQuai.element}) đồng hành Tỉ Hòa, nội ngoại đồng tâm hiệp lực, âm dương tương hiệp, vạn sự hanh thông.`;
@@ -730,9 +769,9 @@
     const thanSat = getThanSat(canChi.canNgay, canChi.chiNgay);
     const dungThanObj = DUNG_THAN_MAP[dungThan] || DUNG_THAN_MAP[5];
 
-    // Tra cứu danh sách Phục Thần từ Bát Thuần quẻ gốc của Cung
+    // Tra cứu danh sách Phục Thần từ Bát Thuần quẻ gốc của Cung (Bốc Phệ: cả Quẻ Chủ & Quẻ Biến đều quy về Cung của Quẻ Chủ)
     const phucThanMapChu = getPhucThanMap(queChuInfo.cung);
-    const phucThanMapBien = getPhucThanMap(queBienInfo.cung);
+    const phucThanMapBien = phucThanMapChu;
 
     // Xác định các Lục Thân xuất hiện trên Quẻ Chủ
     const presentLucThanChu = new Set();
@@ -1325,18 +1364,26 @@
     const h = date.getHours();
     const min = date.getMinutes();
 
-    // 1. Chi Giờ
+    // 1. Chi Giờ & Xử lý Giờ Tý Đêm (23:00-23:59 tính sang Can Chi ngày hôm sau)
     const chiGioList = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tị', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
     const chiGioIdx = Math.floor((h * 60 + min + 60) / 120) % 12;
     const chiGio = chiGioList[chiGioIdx];
 
+    let calcD = d, calcM = m, calcY = y;
+    if (h >= 23) {
+      const nextDt = new Date(y, m - 1, d + 1);
+      calcD = nextDt.getDate();
+      calcM = nextDt.getMonth() + 1;
+      calcY = nextDt.getFullYear();
+    }
+
     // 2. Can Chi Ngày từ Julian Day Number (JDN)
-    const a = Math.floor((14 - m) / 12);
-    const y1 = y + 4800 - a;
-    const m1 = m + 12 * a - 3;
-    const jdn = d + Math.floor((153 * m1 + 2) / 5) + 365 * y1 + Math.floor(y1 / 4) - Math.floor(y1 / 100) + Math.floor(y1 / 400) - 32045;
-    const canNgayIdx = (jdn + 9) % 10;
-    const chiNgayIdx = (jdn + 1) % 12;
+    const a = Math.floor((14 - calcM) / 12);
+    const y1 = calcY + 4800 - a;
+    const m1 = calcM + 12 * a - 3;
+    const jdn = calcD + Math.floor((153 * m1 + 2) / 5) + 365 * y1 + Math.floor(y1 / 4) - Math.floor(y1 / 100) + Math.floor(y1 / 400) - 32045;
+    const canNgayIdx = ((jdn + 9) % 10 + 10) % 10;
+    const chiNgayIdx = ((jdn + 1) % 12 + 12) % 12;
 
     const canNgay = CAN[canNgayIdx];
     const chiNgay = CHI[chiNgayIdx];
@@ -1346,17 +1393,17 @@
     const canGio = CAN[(canGioStart + chiGioIdx) % 10];
 
     // 4. Âm Lịch (Ngày, Tháng, Năm Âm Lịch)
-    let amNgay = d;
-    let amThang = m;
-    let amNam = y;
+    let amNgay = calcD;
+    let amThang = calcM;
+    let amNam = calcY;
     let amLeap = 0;
 
     let lunar = null;
     if (typeof window !== 'undefined') {
       if (window.LICH_VAN_NIEN_ENGINE && typeof window.LICH_VAN_NIEN_ENGINE.convertSolar2Lunar === 'function') {
-        lunar = window.LICH_VAN_NIEN_ENGINE.convertSolar2Lunar(d, m, y, 7.0);
+        lunar = window.LICH_VAN_NIEN_ENGINE.convertSolar2Lunar(calcD, calcM, calcY, 7.0);
       } else if (typeof window.convertSolar2Lunar === 'function') {
-        lunar = window.convertSolar2Lunar(d, m, y, 7.0);
+        lunar = window.convertSolar2Lunar(calcD, calcM, calcY, 7.0);
       }
     }
     if (lunar) {
@@ -1398,7 +1445,7 @@
       C += (0.019993 - 0.000101 * T) * Math.sin(2 * M * dr) + 0.000290 * Math.sin(3 * M * dr);
       let theta = (L0 + C) * dr;
       theta = theta - Math.PI * 2 * Math.floor(theta / (Math.PI * 2));
-      const sunLong = Math.floor(theta / Math.PI * 12);
+      const sunLong = Math.floor(theta / Math.PI * 12) % 24;
       tietKhi = TIET_KHI_LIST[sunLong] || 'Bạch Lộ';
     }
 

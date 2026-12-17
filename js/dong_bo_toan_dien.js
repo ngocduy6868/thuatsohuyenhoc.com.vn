@@ -1,4 +1,4 @@
-﻿/**
+/**
  * BỘ ĐỒNG BỘ TOÀN DIỆN VÀ TỰ ĐỘNG CHỮA LÀNH ĐA NỀN TẢNG (PHIÊN BẢN TUYỆT ĐỐI V6)
  * Chạy đồng bộ tức thì trên: Cốc Cốc, Chrome, Safari, Edge, Android & iOS Mobile
  * Tự động loại bỏ triệt để mọi bản nháp cũ, lỗi dính chữ của TOÀN BỘ CÁC BÀI TỬ VI & XÔNG ĐẤT.
@@ -191,7 +191,7 @@
         }
         if (tId && MASTER_CLEAN[tId]) {
           var m = MASTER_CLEAN[tId];
-          directPost = Object.assign({}, m, { updatedAt: 1799999999999 });
+          directPost = Object.assign({ id: tId }, m, { updatedAt: 1799999999999 });
           arguments[1] = directPost;
         }
         var ret = origModal.apply(this, arguments);
@@ -225,13 +225,13 @@
       window.openArticleModal._healedV6 = true;
     }
 
-    if (typeof window.getMasterArticleById === 'function' && !window.getMasterArticleById._healedV6) {
+      if (typeof window.getMasterArticleById === 'function' && !window.getMasterArticleById._healedV6) {
       var origGetMaster = window.getMasterArticleById;
       window.getMasterArticleById = function(targetId) {
         var userEdited = findUserEditedInStorage(targetId);
         if (userEdited) return userEdited;
         if (targetId && MASTER_CLEAN[targetId]) {
-          return Object.assign({}, MASTER_CLEAN[targetId], { updatedAt: 1799999999999 });
+          return Object.assign({ id: targetId }, MASTER_CLEAN[targetId], { updatedAt: 1799999999999 });
         }
         return origGetMaster.apply(this, arguments);
       };

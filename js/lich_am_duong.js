@@ -257,11 +257,26 @@
     const selDay = document.getElementById('lad-search-day');
     const selMonth = document.getElementById('lad-search-month');
     const selYear = document.getElementById('lad-search-year');
+    const chkNhuan = document.getElementById('lad-chk-nhuan');
     if (!selDay || !selMonth || !selYear) return;
     const m = parseInt(selMonth.value, 10);
     const y = parseInt(selYear.value, 10);
     const curD = parseInt(selDay.value, 10) || 1;
-    const maxDays = (traCuuMode === 'am_duong') ? 30 : new Date(y, m, 0).getDate();
+    const engine = window.LICH_VAN_NIEN_ENGINE;
+    let maxDays = 30;
+    if (traCuuMode === 'am_duong') {
+      const leapMonthOfY = (engine && typeof engine.getLeapMonthOfYear === 'function') ? engine.getLeapMonthOfYear(y, 7) : 0;
+      const canBeLeap = leapMonthOfY > 0 && leapMonthOfY === m;
+      if (chkNhuan) {
+        chkNhuan.disabled = !canBeLeap;
+        if (!canBeLeap) chkNhuan.checked = false;
+        chkNhuan.title = canBeLeap ? `Năm ${y} có tháng ${m} nhuận` : `Tháng ${m} năm ${y} không có tháng nhuận`;
+      }
+      const isLeap = !!(chkNhuan && chkNhuan.checked && canBeLeap);
+      maxDays = (engine && typeof engine.getLunarMonthDays === 'function') ? (engine.getLunarMonthDays(m, y, isLeap, 7) || 29) : 30;
+    } else {
+      maxDays = new Date(y, m, 0).getDate();
+    }
     selDay.innerHTML = taoOptionsNgay(curD <= maxDays ? curD : maxDays, maxDays);
   }
 
@@ -310,6 +325,16 @@
       const chkNhuan = document.getElementById('lad-chk-nhuan');
       const isLeap = !!(chkNhuan && chkNhuan.checked);
       const engine = window.LICH_VAN_NIEN_ENGINE;
+      if (engine && typeof engine.isValidLunarDate === 'function' && !engine.isValidLunarDate(d, m, y, isLeap, 7)) {
+        const leapM = (typeof engine.getLeapMonthOfYear === 'function') ? engine.getLeapMonthOfYear(y, 7) : 0;
+        const maxD = (typeof engine.getLunarMonthDays === 'function') ? engine.getLunarMonthDays(m, y, isLeap, 7) : 0;
+        if (isLeap && leapM !== m) {
+          alert(`Tháng ${m} năm ${y} Âm lịch không có tháng nhuận${leapM > 0 ? ' (năm ' + y + ' chỉ nhuận tháng ' + leapM + ')' : ''}!`);
+        } else {
+          alert(`Ngày Âm lịch ${d < 10 ? '0' + d : d}/${m < 10 ? '0' + m : m}/${y} không tồn tại (tháng này chỉ có ${maxD || 29} ngày)!`);
+        }
+        return;
+      }
       if (engine && typeof engine.convertLunar2Solar === 'function') {
         sol = engine.convertLunar2Solar(d, m, y, isLeap, 7);
       } else if (typeof window.convertLunar2Solar === 'function') {
@@ -328,6 +353,12 @@
         }
       }
     } else {
+      const engine = window.LICH_VAN_NIEN_ENGINE;
+      if (engine && typeof engine.isValidSolarDate === 'function' && !engine.isValidSolarDate(d, m, y)) {
+        const maxSolar = new Date(y, m, 0).getDate();
+        alert(`Ngày Dương lịch ${d < 10 ? '0' + d : d}/${m < 10 ? '0' + m : m}/${y} không tồn tại (tháng ${m}/${y} chỉ có ${maxSolar} ngày)!`);
+        return;
+      }
       hienThiNgay(d, m, y);
       if (window.LICH_THANG && typeof window.LICH_THANG.loadThang === 'function') {
         window.LICH_THANG.loadThang(m, y, d);
@@ -349,6 +380,9 @@
     }
 
     const dayInfo = engine.getLichVanNienDayInfo(d, m, y);
+    if (!dayInfo || dayInfo.valid === false) {
+      return null;
+    }
     const canChiNgay = dayInfo.canChi.day;
     const canChiNgayTy = canChiNgay.replace(/Tị$/, 'Tỵ');
     const napAm = NAP_AM_60[canChiNgay] || NAP_AM_60[canChiNgayTy] || 'Bình Hòa';
@@ -366,7 +400,7 @@
     let specialEvent = '';
     if (LE_DUONG[keyDuong]) {
       specialEvent = LE_DUONG[keyDuong];
-    } else if (LE_AM[keyAm]) {
+    } else if (!dayInfo.lunar.isLeap && LE_AM[keyAm]) {
       specialEvent = LE_AM[keyAm];
     } else if (dayInfo.lunar.day === 1) {
       specialEvent = 'Ngày mồng một đầu tháng';
@@ -374,7 +408,7 @@
       specialEvent = 'Ngày Rằm (Vọng)';
     }
 
-    // Tuổi xung chi tiết
+    // Tuổi xung chi tiết (đồng cực Âm/Dương Thiên Can với Địa Chi xung)
     const chiDay = dayInfo.canChi.chiDay;
     const canDay = dayInfo.canChi.canDay;
     const xungChiMap = {
@@ -383,7 +417,18 @@
       'Thân': 'Dần', 'Dậu': 'Mão', 'Tuất': 'Thìn', 'Hợi': 'Tị'
     };
     const xungChi = xungChiMap[chiDay] || 'Ngọ';
-    const tuoiXungChiTiet = `${canDay === 'Giáp' ? 'Mậu' : 'Bính'} ${xungChi}, Canh ${xungChi}, Nhâm ${xungChi}`;
+    const CANS = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'];
+    const CHIS = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tị', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
+    const canDayIdx = CANS.indexOf(canDay);
+    const chiXungIdx = CHIS.indexOf(xungChi);
+    const isYinXung = chiXungIdx >= 0 ? (chiXungIdx % 2 === 1) : false;
+    let tuoiXungChiTiet;
+    if (canDayIdx >= 0) {
+      const baseParity = (canDayIdx % 2 === (isYinXung ? 1 : 0)) ? canDayIdx : (canDayIdx + 1) % 10;
+      tuoiXungChiTiet = `${CANS[(baseParity + 4) % 10]} ${xungChi}, ${CANS[(baseParity + 6) % 10]} ${xungChi}, ${CANS[(baseParity + 8) % 10]} ${xungChi}`;
+    } else {
+      tuoiXungChiTiet = `${isYinXung ? 'Đinh' : 'Bính'} ${xungChi}, ${isYinXung ? 'Tân' : 'Canh'} ${xungChi}, ${isYinXung ? 'Quý' : 'Nhâm'} ${xungChi}`;
+    }
 
     // Giờ Hoàng Đạo & Hắc Đạo dạng text hiển thị chuẩn 24h
     const gioHoangDaoStr = dayInfo.hoangDaoHours.map(h => `${h.chi} (${h.time})`).join(', ');
@@ -444,7 +489,12 @@
     const curSearchD = (traCuuMode === 'am_duong') ? l.day : s.day;
     const curSearchM = (traCuuMode === 'am_duong') ? l.month : s.month;
     const curSearchY = (traCuuMode === 'am_duong') ? l.year : s.year;
-    const maxSearchDays = (traCuuMode === 'am_duong') ? 30 : new Date(s.year, s.month, 0).getDate();
+    const eng = window.LICH_VAN_NIEN_ENGINE;
+    const curLeapY = (eng && typeof eng.getLeapMonthOfYear === 'function') ? eng.getLeapMonthOfYear(curSearchY, 7) : 0;
+    const canSearchLeap = curLeapY > 0 && curLeapY === curSearchM;
+    const maxSearchDays = (traCuuMode === 'am_duong')
+      ? ((eng && typeof eng.getLunarMonthDays === 'function') ? (eng.getLunarMonthDays(curSearchM, curSearchY, !!(l.isLeap && canSearchLeap), 7) || 29) : 30)
+      : new Date(s.year, s.month, 0).getDate();
 
     container.innerHTML = `
       <div class="lad-card-wrapper">
@@ -484,7 +534,7 @@
                   <span>Âm → Dương</span>
                 </label>
                 <label id="lad-nhuan-wrap" class="lad-radio-label" style="display:${traCuuMode === 'am_duong' ? 'inline-flex' : 'none'}; color:#7A1414; font-weight:700;">
-                  <input type="checkbox" id="lad-chk-nhuan" ${l.isLeap ? 'checked' : ''}>
+                  <input type="checkbox" id="lad-chk-nhuan" ${(l.isLeap && canSearchLeap) ? 'checked' : ''} ${(!canSearchLeap && traCuuMode === 'am_duong') ? 'disabled' : ''} onchange="window.capNhatSoNgayTraCuuLichAmDuong()">
                   <span>Nhuận</span>
                 </label>
               </div>

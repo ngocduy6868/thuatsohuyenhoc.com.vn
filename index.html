@@ -172,8 +172,8 @@
       }
     })();
   </script>
-  <script src="js/dulieu-baiviet.js?v=20261017_master_final"></script>
-  <script src="js/firebase-sync.js?v=20261016_modal_fix"></script>
+  <script src="js/dulieu-baiviet.js?v=20261217_v7"></script>
+  <script src="js/firebase-sync.js?v=20261217_v7"></script>
   <!-- AUTO-FIT VIEWPORT: Co giãn vừa khít màn hình khi thu nhỏ cửa sổ (Giữ nguyên toàn bộ cấu trúc & giao diện trang chuẩn) -->
   <script>
     // Kiểm tra ngay khi tải trang: Nếu vừa bấm F5 / Reload thì xóa ngay hash để về Trang Chủ
@@ -3634,27 +3634,27 @@
   <div id="toast-notification" class="toast-popup hidden"></div>
 
   <!-- SCRIPTS -->
-  <script src="js/lichvannien_engine.js?v=20261209_clean_v4"></script>
-  <script src="js/lich_am_duong.js?v=20261209_clean_v4"></script>
-  <script src="js/lich_thang.js?v=20261017_dot_fix"></script>
+  <script src="js/lichvannien_engine.js?v=20261217_v7"></script>
+  <script src="js/lich_am_duong.js?v=20261217_v7"></script>
+  <script src="js/lich_thang.js?v=20261217_v7"></script>
   <script src="js/tutru_assets.js"></script>
-  <script src="js/tutru_engine.js?v=20261209_clean_v4"></script>
-  <script src="js/tuvi_engine.js?v=ad195648"></script>
+  <script src="js/tutru_engine.js?v=20261217_v7"></script>
+  <script src="js/tuvi_engine.js?v=20261217_v7"></script>
   <script src="js/html2canvas.min.js"></script>
   <script src="js/an_trien_data.js"></script>
   <script src="js/logo_batquai_data.js"></script>
   <script src="js/xemngay_bai_viet_data.js?v=20261209_clean_v4"></script>
   <script src="js/xemtuoi_bai_viet_data.js"></script>
-  <script src="js/tuvi_bai_viet_data.js?v=20261209_clean_v7"></script>
-  <script src="js/tamlinh_lenghi_data.js"></script>
+  <script src="js/tuvi_bai_viet_data.js?v=20261217_v7"></script>
+  <script src="js/tamlinh_lenghi_data.js?v=20261217_v7"></script>
   <script src="js/trachnhat_data.js?v=20261209_clean_v4"></script>
-  <script src="js/bai_viet_data.js?v=20261209_clean_v4"></script>
-  <script src="js/bai_viet_luu_tru_chuan.js?v=20261209_clean_v7"></script>
-  <script src="js/dong_bo_toan_dien.js?v=20261209_clean_v8"></script>
+  <script src="js/bai_viet_data.js?v=20261217_v7"></script>
+  <script src="js/bai_viet_luu_tru_chuan.js?v=20261217_v7"></script>
+  <script src="js/dong_bo_toan_dien.js?v=20261217_v7"></script>
   <script src="js/kinhdich_tuonghoc_data.js"></script>
-  <script src="js/kinhdich_engine.js?v=20261209_clean_v7"></script>
-  <script src="js/boisim_engine.js?v=20261209_clean_v7"></script>
-  <script src="js/main.js?v=ad195648"></script>
+  <script src="js/kinhdich_engine.js?v=20261217_v7"></script>
+  <script src="js/boisim_engine.js?v=20261217_v7"></script>
+  <script src="js/main.js?v=20261217_v7"></script>
   <!-- SYNC CHUYEN MUC SCRIPT CLEAN -->
   <script>
     (function () {
@@ -3861,24 +3861,31 @@
                           if (!rp || !rp.id || hiddenSet.has(rp.id)) return;
                           var lp = localMap[rp.id];
                           if (!lp) {
-                            if (k === "BAI_VIET_CHUYEN_MUC_CUSTOM") {
-                              var existsInOtherCustomSync = false;
-                              var otherKeysSync = [
-                                "TUVI_BAI_VIET_CUSTOM", "XEMNGAY_BAI_VIET_CUSTOM", "XEMTUOI_BAI_VIET_CUSTOM",
-                                "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM", "KIENTHUC_BAI_VIET_CUSTOM",
-                                "TUONGSO_BAI_VIET_CUSTOM"
-                              ];
-                              for (var sIdx = 0; sIdx < otherKeysSync.length; sIdx++) {
-                                try {
-                                  var sList = JSON.parse(localStorage.getItem(otherKeysSync[sIdx]) || "[]");
-                                  if (Array.isArray(sList) && sList.some(function (item) { return item && item.id === rp.id; })) {
-                                    existsInOtherCustomSync = true;
-                                    break;
+                            var otherKeysSync = [
+                              "BAI_VIET_CHUYEN_MUC_CUSTOM", "TUVI_BAI_VIET_CUSTOM", "XEMNGAY_BAI_VIET_CUSTOM",
+                              "XEMTUOI_BAI_VIET_CUSTOM", "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM",
+                              "KIENTHUC_BAI_VIET_CUSTOM", "TUONGSO_BAI_VIET_CUSTOM"
+                            ].filter(function (sk) { return sk !== k; });
+                            var rUpOtherCheck = Number(rp.updatedAt) || 0;
+                            if (rUpOtherCheck > Date.now() + 60000) rUpOtherCheck = 0;
+                            var newerOrEqualInOther = false;
+                            for (var sIdx = 0; sIdx < otherKeysSync.length; sIdx++) {
+                              try {
+                                var sList = JSON.parse(localStorage.getItem(otherKeysSync[sIdx]) || "[]");
+                                if (Array.isArray(sList)) {
+                                  var foundOther = sList.find(function (item) { return item && item.id === rp.id; });
+                                  if (foundOther) {
+                                    var oUp = Number(foundOther.updatedAt) || 0;
+                                    if (oUp > Date.now() + 60000) oUp = 0;
+                                    if (k === "BAI_VIET_CHUYEN_MUC_CUSTOM" || oUp >= rUpOtherCheck) {
+                                      newerOrEqualInOther = true;
+                                      break;
+                                    }
                                   }
-                                } catch (e) { }
-                              }
-                              if (existsInOtherCustomSync) return;
+                                }
+                              } catch (e) { }
                             }
+                            if (newerOrEqualInOther) return;
                             // Bài mới trên máy chủ mà máy này chưa có -> Thêm vào
                             mergedArr.push(rp);
                             keyChanged = true;

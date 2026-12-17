@@ -374,6 +374,33 @@ const TuViEngine = (function () {
     return { day, month, year, jd };
   }
 
+  // Kiểm tra ngày Dương/Âm hợp lệ (tránh tự tràn tháng / lờ tháng nhuận)
+  function isValidSolarDate(dd, mm, yyyy) {
+    const d = parseInt(dd, 10), m = parseInt(mm, 10), y = parseInt(yyyy, 10);
+    if (!Number.isInteger(d) || !Number.isInteger(m) || !Number.isInteger(y)) return false;
+    if (m < 1 || m > 12 || d < 1 || y < 1 || y > 9999) return false;
+    return d <= new Date(y, m, 0).getDate();
+  }
+
+  function isValidLunarDate(lunarDay, lunarMonth, lunarYear, lunarLeap = false, timeZone = 7) {
+    const d = parseInt(lunarDay, 10), m = parseInt(lunarMonth, 10), y = parseInt(lunarYear, 10);
+    if (!Number.isInteger(d) || !Number.isInteger(m) || !Number.isInteger(y)) return false;
+    if (m < 1 || m > 12 || d < 1 || d > 30 || y < 1800 || y > 2200) return false;
+    const a11 = (m < 11) ? getLunarMonth11(y - 1, timeZone) : getLunarMonth11(y, timeZone);
+    const b11 = (m < 11) ? getLunarMonth11(y, timeZone) : getLunarMonth11(y + 1, timeZone);
+    let leapMonth = 0;
+    if (b11 - a11 > 365) {
+      const leapOff = getLeapMonthOffset(a11, timeZone);
+      leapMonth = leapOff - 2;
+      if (leapMonth <= 0) leapMonth += 12;
+    }
+    if (lunarLeap && m !== leapMonth) return false;
+    const sol = convertLunar2Solar(d, m, y, !!lunarLeap, timeZone);
+    if (!sol || !sol.day) return false;
+    const back = convertSolar2Lunar(sol.day, sol.month, sol.year, timeZone);
+    return !!(back && back.day === d && back.month === m && back.year === y && (!!back.leap === !!lunarLeap));
+  }
+
   // Kiểm tra giờ sinh có thuộc giờ Tý đêm (từ 23h00 trở đi) để chuyển ngày thuật số
   function isLateNightZiHour(hourInput) {
     if (hourInput === undefined || hourInput === null) return false;
@@ -395,11 +422,14 @@ const TuViEngine = (function () {
    * HÀM CHÍNH: LẬP TOÀN BỘ LÁ SỐ TỬ VI
    */
   function lapLaSo(params) {
-    const { name, day, month, year, hour, gender, calendarType, viewYear, isLeapMonth } = params;
+    const { name, day, month, year, hour, gender, calendarType, viewYear, isLeapMonth } = params || {};
 
-    let solDay = parseInt(day, 10) || 15;
-    let solMonth = parseInt(month, 10) || 7;
-    let solYear = parseInt(year, 10) || 1995;
+    let solDay = parseInt(day, 10);
+    let solMonth = parseInt(month, 10);
+    let solYear = parseInt(year, 10);
+    if (!Number.isInteger(solDay)) solDay = 15;
+    if (!Number.isInteger(solMonth)) solMonth = 7;
+    if (!Number.isInteger(solYear)) solYear = 1995;
 
     let lunDay, lunMonth, lunYear, isLeap = false;
     const isLateZi = isLateNightZiHour(hour);
@@ -408,8 +438,11 @@ const TuViEngine = (function () {
     let calcSolMonth = solMonth;
     let calcSolYear = solYear;
 
-    // QUY ĐỔI LỊCH CHUẨN XÁC 100%
+    // QUY ĐỔI LỊCH CHUẨN XÁC 100% (KÈM KIỂM TRA NGÀY HỢP LỆ)
     if (calendarType === 'Dương lịch') {
+      if (!isValidSolarDate(solDay, solMonth, solYear)) {
+        return { error: `Ngày Dương lịch ${solDay}/${solMonth}/${solYear} không tồn tại!` };
+      }
       if (isLateZi) {
         // Sinh từ 23h00 trở đi đã bước sang ngày hôm sau theo thuật số cổ truyền
         const nextDate = new Date(solYear, solMonth - 1, solDay + 1);
@@ -423,10 +456,16 @@ const TuViEngine = (function () {
       lunYear = lun.year;
       isLeap = lun.leap;
     } else {
+      if (!isValidLunarDate(solDay, solMonth, solYear, !!isLeapMonth, 7.0)) {
+        return { error: `Ngày Âm lịch ${solDay}/${solMonth}${isLeapMonth ? ' (Nhuận)' : ''}/${solYear} không tồn tại!` };
+      }
       // Người dùng nhập Âm lịch -> tính Dương lịch tương ứng
+      const solCurr = convertLunar2Solar(solDay, solMonth, solYear, !!isLeapMonth, 7.0);
+      solDay = solCurr.day;
+      solMonth = solCurr.month;
+      solYear = solCurr.year;
       if (isLateZi) {
         // Nếu nhập Âm lịch mà giờ sinh từ 23h00 -> sang ngày Âm lịch tiếp theo
-        const solCurr = convertLunar2Solar(solDay, solMonth, solYear, !!isLeapMonth, 7.0);
         const nextDate = new Date(solCurr.year, solCurr.month - 1, solCurr.day + 1);
         calcSolDay = nextDate.getDate();
         calcSolMonth = nextDate.getMonth() + 1;
@@ -437,14 +476,10 @@ const TuViEngine = (function () {
         lunYear = lun.year;
         isLeap = lun.leap;
       } else {
-        lunDay = solDay;
-        lunMonth = solMonth;
-        lunYear = solYear;
+        lunDay = parseInt(day, 10) || 15;
+        lunMonth = parseInt(month, 10) || 7;
+        lunYear = parseInt(year, 10) || 1995;
         isLeap = !!isLeapMonth;
-        const sol = convertLunar2Solar(lunDay, lunMonth, lunYear, isLeap, 7.0);
-        solDay = sol.day;
-        solMonth = sol.month;
-        solYear = sol.year;
         calcSolDay = solDay;
         calcSolMonth = solMonth;
         calcSolYear = solYear;
@@ -1088,7 +1123,7 @@ const TuViEngine = (function () {
         canChiHour: canChiHour || 'Tân Tỵ',
         solDay, solMonth, solYear,
         lunDay, lunMonth, lunYear,
-        lunarDateText: `Ngày ${lunDay} tháng ${lunMonth} năm ${canChiYear}`,
+        lunarDateText: `Ngày ${lunDay} tháng ${lunMonth}${isLeap ? ' (nhuận)' : ''} năm ${canChiYear}`,
         solarDateText: `${solDay}/${solMonth}/${solYear}`,
         hourText: hour,
         amDuongNamNu,

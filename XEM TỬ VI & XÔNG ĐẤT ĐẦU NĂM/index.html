@@ -28,9 +28,9 @@
   <link rel="stylesheet" href="../css/mobile.css?v=20261209_clean_v7">
 
   <!-- Can Xuong Doan So Data & Logic -->
-  <script src="can_xuong_data.js"></script>
+  <script src="can_xuong_data.js?v=20261217_v7"></script>
   <script src="tuvi_12thang_5tuoi_data.js"></script>
-  <script src="../js/lichvannien_engine.js"></script>
+  <script src="../js/lichvannien_engine.js?v=20261217_v7"></script>
 
   <script>
     (function() {
@@ -2074,7 +2074,6 @@
       align-items: center;
       gap: 5px;
     }
-    .tuvi-user-age-
     .tuvi-user-age-body strong {
       color: #7A1717;
     }
@@ -2124,7 +2123,6 @@
       justify-content: space-between;
       border-bottom: 2px solid var(--gold);
     }
-    .tuan-
     .tuan-item {
       margin-bottom: 14px;
       padding-bottom: 12px;
@@ -2897,7 +2895,6 @@
       align-items: center;
       gap: 5px;
     }
-    .tuvi-user-age-
     .tuvi-user-age-body strong {
       color: #7A1717;
     }
@@ -8406,18 +8403,40 @@ function generateTuViModalContent(birthYear, namXem, gender, conGiapKey) {
         }
       }
 
-      // 3. Sinh danh sách Ngày sinh Âm lịch (1 - 30)
+      // 3. Sinh danh sách Ngày sinh Âm lịch (1 - 30) & cập nhật động theo tháng/năm âm lịch
       const selNgay = document.getElementById('cx-ngay-sinh');
-      if (selNgay && typeof CAN_XUONG_DATA !== 'undefined') {
+      function capNhatSoNgayCanXuong() {
+        if (!selNgay || typeof CAN_XUONG_DATA === 'undefined') return;
+        const namSel = document.getElementById('cx-nam-sinh');
+        const thangSel = document.getElementById('cx-thang-sinh');
+        const optNam = namSel && namSel.options[namSel.selectedIndex];
+        const y = optNam ? parseInt(optNam.dataset.year, 10) : 1990;
+        const m = thangSel ? parseInt(thangSel.value, 10) : 1;
+        const lEng = window.LICH_VAN_NIEN_ENGINE;
+        let maxD = 30;
+        if (lEng && typeof lEng.getLunarMonthDays === 'function' && y && m) {
+          maxD = lEng.getLunarMonthDays(m, y, false, 7) || 30;
+        }
+        const prevD = parseInt(selNgay.value, 10) || 15;
+        const targetD = prevD > maxD ? maxD : prevD;
         selNgay.innerHTML = '';
-        for (let d = 1; d <= 30; d++) {
+        for (let d = 1; d <= maxD; d++) {
           const dInfo = CAN_XUONG_DATA.ngaySinh[d];
           const opt = document.createElement('option');
           opt.value = d;
           opt.textContent = `${dInfo.text} (${dinhDangLuongChi(dInfo.luong, dInfo.chi)})`;
-          if (d === 15) opt.selected = true;
+          if (d === targetD) opt.selected = true;
           selNgay.appendChild(opt);
         }
+      }
+      capNhatSoNgayCanXuong();
+      if (selNam && !selNam.dataset.cxBound) {
+        selNam.dataset.cxBound = '1';
+        selNam.addEventListener('change', capNhatSoNgayCanXuong);
+      }
+      if (selThang && !selThang.dataset.cxBound) {
+        selThang.dataset.cxBound = '1';
+        selThang.addEventListener('change', capNhatSoNgayCanXuong);
       }
 
       // 4. Sinh danh sách Giờ sinh (12 Canh Giờ)
@@ -8466,6 +8485,12 @@ function generateTuViModalContent(birthYear, namXem, gender, conGiapKey) {
       const ngayAm = selNgay ? parseInt(selNgay.value, 10) : 15;
       const gioKey = selGio ? selGio.value : 'Ty';
       const gioiTinh = radGender ? radGender.value : 'Nam';
+
+      const lEng = window.LICH_VAN_NIEN_ENGINE;
+      if (lEng && typeof lEng.isValidLunarDate === 'function' && namDuong && !lEng.isValidLunarDate(ngayAm, thangAm, parseInt(namDuong, 10), false, 7)) {
+        alert(`Ngày ${ngayAm}/${thangAm} Âm lịch không tồn tại trong năm ${namDuong}. Vui lòng chọn lại ngày hợp lệ!`);
+        return;
+      }
 
       const kq = tinhCanXuongDoanSo(canChi, thangAm, ngayAm, gioKey, gioiTinh);
       hienThiKetQuaCanXuong(kq, namDuong);
@@ -8643,9 +8668,9 @@ function generateTuViModalContent(birthYear, namXem, gender, conGiapKey) {
     });
   </script>
 
-  <script src="../js/bai_viet_luu_tru_chuan.js?v=20261209_clean_v7"></script>
-  <script src="../js/dong_bo_toan_dien.js?v=20261209_clean_v8"></script>
-  <script src="../js/tuvi_bai_viet_data.js?v=20261209_clean_v7"></script>
+  <script src="../js/bai_viet_luu_tru_chuan.js?v=20261217_v7"></script>
+  <script src="../js/dong_bo_toan_dien.js?v=20261217_v7"></script>
+  <script src="../js/tuvi_bai_viet_data.js?v=20261217_v7"></script>
   <script>
     // ĐỒNG BỘ NỘI DUNG BÀI VIẾT TỬ VI & XÔNG ĐẤT ĐẦU NĂM KHI ĐƯỢC CHỈNH SỬA TỪ VIẾT BÀI HOẶC CHUYỂN TAB
     (function() {
@@ -10150,7 +10175,7 @@ function generateTuViModalContent(birthYear, namXem, gender, conGiapKey) {
         }
         function _getLunarNewMoonJd(m, y, tz = 7) {
           let a11 = (m < 11) ? _getLunarMonth11(y - 1, tz) : _getLunarMonth11(y, tz);
-          let b11 = _getLunarMonth11(y, tz);
+          let b11 = (m < 11) ? _getLunarMonth11(y, tz) : _getLunarMonth11(y + 1, tz);
           let k = Math.floor((a11 - 2415021.076998695) / 29.530588853 + 0.5);
           let off = m - 11;
           if (off < 0) off += 12;
@@ -10169,7 +10194,9 @@ function generateTuViModalContent(birthYear, namXem, gender, conGiapKey) {
         jdNext = _getLunarNewMoonJd(nextThang, nextNam);
       }
 
-      let totalDays = (jdNext && jdNext > jd1 && (jdNext - jd1 === 29 || jdNext - jd1 === 30)) ? (jdNext - jd1) : 30;
+      let totalDays = (window.LICH_VAN_NIEN_ENGINE && typeof window.LICH_VAN_NIEN_ENGINE.getLunarMonthDays === 'function')
+        ? (window.LICH_VAN_NIEN_ENGINE.getLunarMonthDays(thangXem, namXem, false, 7) || 30)
+        : ((jdNext && jdNext > jd1 && (jdNext - jd1 === 29 || jdNext - jd1 === 30)) ? (jdNext - jd1) : 30);
 
       const danhSachNgay = [];
       for (let d = 1; d <= totalDays; d++) {

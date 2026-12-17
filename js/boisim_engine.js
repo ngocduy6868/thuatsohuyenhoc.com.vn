@@ -644,8 +644,15 @@
     // Làm sạch số sim
     const soSim = (soSimRaw || "").replace(/\D/g, "");
     if (soSim.length < 9 || soSim.length > 11) {
-      alert("Vui lòng nhập số điện thoại hợp lệ gồm 10 chữ số!");
+      alert("Vui lòng nhập số điện thoại hợp lệ từ 9 đến 11 chữ số!");
       return null;
+    }
+
+    // Kiểm tra tính hợp lệ ngày sinh Dương lịch
+    const parsedD = parseInt(ngay, 10), parsedM = parseInt(thang, 10), parsedY = parseInt(nam, 10);
+    if (!Number.isInteger(parsedD) || !Number.isInteger(parsedM) || !Number.isInteger(parsedY) ||
+        parsedM < 1 || parsedM > 12 || parsedD < 1 || parsedD > new Date(parsedY, parsedM, 0).getDate()) {
+      return { error: `Ngày sinh Dương lịch ${ngay}/${thang}/${nam} không tồn tại!` };
     }
 
     // A. THÔNG TIN THÂN CHỦ & TỨ TRỤ
@@ -1003,17 +1010,21 @@
       luanBoKhuyet = `Ngũ hành của dãy số (${nguHanhSim}) là hành vượng trong tứ trụ mệnh, gia tăng năng lượng vốn có của thân chủ.`;
     }
 
-    // D. MỤC 3: KINH DỊCH LUẬN ĐOÁN (CÔNG THỨC: 5 SỐ ĐẦU LÀ QUẺ HẠ, 5 SỐ CUỐI LÀ QUẺ THƯỢNG)
+    // D. MỤC 3: KINH DỊCH LUẬN ĐOÁN (CHIA ĐỀU NỬA ĐẦU QUẺ HẠ, NỬA CUỐI QUẺ THƯỢNG - KHÔNG BỎ SÓT CHỮ SỐ THỨ 6 Ở SIM 11 SỐ)
     const simClean = String(soSim).replace(/\D/g, "");
     let sim10 = "";
+    let namSoDauHa = "";
+    let namSoCuoiThuong = "";
     if (simClean.length >= 10) {
       sim10 = simClean.substr(0, 10);
+      const splitIdx = Math.ceil(simClean.length / 2); // 10 số: 5+5; 11 số: 6+5 (giữ đủ 100% các chữ số)
+      namSoDauHa = simClean.slice(0, splitIdx);
+      namSoCuoiThuong = simClean.slice(splitIdx);
     } else {
       sim10 = simClean.padStart(10, "0");
+      namSoDauHa = sim10.substr(0, 5);
+      namSoCuoiThuong = sim10.substr(5, 5);
     }
-
-    const namSoDauHa = sim10.substr(0, 5);      // 5 số đầu: Quẻ Hạ
-    const namSoCuoiThuong = simClean.length >= 10 ? simClean.substr(-5) : sim10.substr(5, 5);  // 5 số cuối: Quẻ Thượng
 
     const sumHa = namSoDauHa.split("").reduce((a, b) => a + (parseInt(b, 10) || 0), 0);
     const sumThuong = namSoCuoiThuong.split("").reduce((a, b) => a + (parseInt(b, 10) || 0), 0);
@@ -1821,6 +1832,15 @@
       const ngay = parseInt(inputNgay.value, 10);
       const thang = parseInt(inputThang.value, 10);
       const nam = parseInt(inputNam.value, 10);
+      const maxSolarD = new Date(nam, thang, 0).getDate();
+      if (!Number.isInteger(ngay) || !Number.isInteger(thang) || !Number.isInteger(nam) || thang < 1 || thang > 12 || ngay < 1 || ngay > maxSolarD) {
+        alert(`Ngày sinh Dương lịch ${ngay < 10 ? '0' + ngay : ngay}/${thang < 10 ? '0' + thang : thang}/${nam} không tồn tại (tháng ${thang}/${nam} chỉ có ${maxSolarD} ngày)!`);
+        if (container) {
+          container.style.display = "none";
+          container.innerHTML = "";
+        }
+        return false;
+      }
 
       const inputGoiY = document.getElementById("boisim-sel-goiy");
       const goiYVal = (inputGoiY && inputGoiY.value) ? inputGoiY.value : "2";
@@ -1941,6 +1961,33 @@
           selNam.appendChild(opt);
         }
       }
+
+      // Cập nhật số ngày tối đa theo tháng/năm Dương lịch để tránh chọn 30/02, 31/02
+      const syncBoiSimDays = () => {
+        if (!selNgay || !selThang || !selNam) return;
+        const mB = parseInt(selThang.value, 10) || 9;
+        const yB = parseInt(selNam.value, 10) || 1990;
+        const curD = parseInt(selNgay.value, 10) || 9;
+        const maxD = new Date(yB, mB, 0).getDate();
+        const nextD = Math.min(curD, maxD);
+        selNgay.innerHTML = "";
+        for (let i = 1; i <= maxD; i++) {
+          const opt = document.createElement("option");
+          opt.value = i;
+          opt.textContent = i;
+          if (i === nextD) opt.selected = true;
+          selNgay.appendChild(opt);
+        }
+      };
+      if (selThang && !selThang.dataset.bsDayBound) {
+        selThang.dataset.bsDayBound = "1";
+        selThang.addEventListener("change", syncBoiSimDays);
+      }
+      if (selNam && !selNam.dataset.bsDayBound) {
+        selNam.dataset.bsDayBound = "1";
+        selNam.addEventListener("change", syncBoiSimDays);
+      }
+      syncBoiSimDays();
 
       // Gắn sự kiện click vào nút xem sim
       const btnSubmit = document.getElementById("btn-submit-boisim");

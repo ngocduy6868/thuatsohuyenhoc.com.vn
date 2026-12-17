@@ -25,8 +25,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="css/style.css?v=20261015_v5">
   <script src="js/force_sync_word_10.js?v=20261017_master_final"></script>
-  <script src="js/dulieu-baiviet.js?v=20261209_clean_v4"></script>
-  <script src="js/firebase-sync.js?v=20261017_sync10"></script>
+  <script src="js/dulieu-baiviet.js?v=20261217_v7"></script>
+  <script src="js/firebase-sync.js?v=20261217_v7"></script>
   <script src="js/github_sync_engine.js?v=20261018"></script>
   <style>
     :root {
@@ -2205,12 +2205,12 @@
   <!-- Nạp các nguồn dữ liệu: Xem Ngày, Xem Tuổi, Tử Vi, Chuyên Mục chung & Tâm Linh Lễ Nghi -->
   <script src="js/xemngay_bai_viet_data.js?v=20261015"></script>
   <script src="js/xemtuoi_bai_viet_data.js?v=20261015"></script>
-  <script src="js/tuvi_bai_viet_data.js?v=20261015"></script>
-  <script src="js/tamlinh_lenghi_data.js?v=20261015"></script>
+  <script src="js/tuvi_bai_viet_data.js?v=20261217_v7"></script>
+  <script src="js/tamlinh_lenghi_data.js?v=20261217_v7"></script>
   <script src="js/kinhdich_tuonghoc_data.js?v=20261015"></script>
-  <script src="js/bai_viet_data.js?v=20261015"></script>
-  <script src="js/bai_viet_luu_tru_chuan.js?v=20261127_h3fix"></script>
-  <script src="js/dong_bo_toan_dien.js?v=20261209_clean_v8"></script>
+  <script src="js/bai_viet_data.js?v=20261217_v7"></script>
+  <script src="js/bai_viet_luu_tru_chuan.js?v=20261217_v7"></script>
+  <script src="js/dong_bo_toan_dien.js?v=20261217_v7"></script>
 
   <script>
     let currentFilterCategory = "all";
@@ -4994,34 +4994,41 @@
     }
     try { cleanBloatedStorage(); } catch(e) {}
 
-    // Hàm lưu an toàn vào localStorage - bảo tồn 100% hình ảnh đại diện của người dùng
+    // Hàm lưu an toàn vào localStorage - KHÔNG tự ý cắt bài rồi báo thành công giả
+    function trimOldVersionHistories() {
+      try {
+        const histKeys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("POST_HISTORY_")) histKeys.push(k);
+        }
+        histKeys.forEach(hk => {
+          try {
+            const arr = JSON.parse(localStorage.getItem(hk) || "[]");
+            if (Array.isArray(arr) && arr.length > 2) {
+              localStorage.setItem(hk, JSON.stringify(arr.slice(0, 2)));
+            }
+          } catch (e) {}
+        });
+      } catch (e) {}
+    }
+
     function safeSaveToStorage(key, list) {
       if (!list) return false;
+      const payload = JSON.stringify(list);
       try {
-        localStorage.setItem(key, JSON.stringify(list));
+        localStorage.setItem(key, payload);
         return true;
       } catch (err) {
         console.warn("Storage quota warning for " + key + ", applying cleanup...", err);
         try {
           cleanBloatedStorage();
-          localStorage.setItem(key, JSON.stringify(list));
+          trimOldVersionHistories();
+          localStorage.setItem(key, payload);
           return true;
         } catch (err2) {
-          console.warn("Bộ nhớ đầy, lưu danh sách bài viết an toàn...", err2);
-          try {
-            localStorage.setItem(key, JSON.stringify(list));
-            return true;
-          } catch (err3) {
-            try {
-              // Cắt bớt nếu số lượng bài quá nhiều, ưu tiên giữ các bài mới nhất
-              const pruned = list.slice(0, Math.min(list.length, 50));
-              localStorage.setItem(key, JSON.stringify(pruned));
-              return true;
-            } catch (err4) {
-              console.error("Không thể lưu " + key + ":", err4);
-              return false;
-            }
-          }
+          console.error("Không thể lưu " + key + " do bộ nhớ localStorage đã đầy:", err2);
+          return false;
         }
       }
     }
@@ -5091,14 +5098,14 @@
         } catch(e) {}
       });
 
-      // Tự động chuẩn hóa toàn bộ tác giả bài viết trong bộ nhớ về "Thầy Duy Tâm Phúc"
+      // Chỉ điền tác giả mặc định nếu bài viết bị trống hoàn toàn trường tacGia (giữ nguyên tên tác giả tùy chỉnh của người dùng)
       ["XEMNGAY_BAI_VIET_CUSTOM", "XEMTUOI_BAI_VIET_CUSTOM", "TUVI_BAI_VIET_CUSTOM", "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM", "KIENTHUC_BAI_VIET_CUSTOM", "TUONGSO_BAI_VIET_CUSTOM", "BAI_VIET_CHUYEN_MUC_CUSTOM"].forEach(function(k) {
         try {
           var arr = JSON.parse(localStorage.getItem(k) || "[]");
           if (Array.isArray(arr) && arr.length > 0) {
             var changed = false;
             arr.forEach(function(item) {
-              if (item && item.tacGia !== "Thầy Duy Tâm Phúc") {
+              if (item && (!item.tacGia || !String(item.tacGia).trim())) {
                 item.tacGia = "Thầy Duy Tâm Phúc";
                 changed = true;
               }
@@ -5413,9 +5420,18 @@
               return;
             }
           }
-          // Nếu bài trong fallback có updatedAt mới hơn bài trong localStorage, ưu tiên giữ bản fallback mới nhất
-          // Bài viết người dùng đã lưu/sửa trong localStorage ghi đè lên bản mẫu fallback nếu mới hơn hoặc bằng
-          customMap[p.id] = p;
+          // Ưu tiên bản có updatedAt mới nhất (hoặc _userEdited) để không bao giờ bị ghi đè ngược về bản cũ khi đổi chuyên mục
+          const existingP = customMap[p.id];
+          const nowMaxMerge = Date.now() + 60000;
+          let pUp = Number(p.updatedAt) || 0;
+          let eUp = Number(existingP && existingP.updatedAt) || 0;
+          if (pUp > nowMaxMerge) pUp = 0;
+          if (eUp > nowMaxMerge) eUp = 0;
+          const pUser = Boolean(p._userEdited);
+          const eUser = Boolean(existingP && existingP._userEdited);
+          if (!existingP || pUp > eUp || (pUp === eUp && (pUser || !eUser))) {
+            customMap[p.id] = p;
+          }
         }
       });
 
@@ -5494,7 +5510,7 @@
       });
 
       combined.forEach(p => {
-        if (p) p.tacGia = "Thầy Duy Tâm Phúc";
+        if (p && (!p.tacGia || !String(p.tacGia).trim())) p.tacGia = "Thầy Duy Tâm Phúc";
       });
 
       return combined;
@@ -6241,9 +6257,16 @@
           const v = localStorage.getItem(k);
           if (v) payload[k] = v;
         });
+        const apiKey = (localStorage.getItem("THUATSO_API_KEY") || "").trim();
+        if (!apiKey) {
+          return;
+        }
         fetch('api-baiviet.php', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Api-Key': apiKey
+          },
           body: JSON.stringify(payload)
         }).then(res => {
           if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -6251,7 +6274,7 @@
         }).then(data => {
           console.log("Đã đồng bộ tự động lên máy chủ hosting:", data);
         }).catch(err => {
-          console.log("Lưu ý: api-baiviet.php chỉ hoạt động khi chạy trên Hosting (HTTP/HTTPS):", err);
+          console.log("Lưu ý: api-baiviet.php chỉ hoạt động khi chạy trên Hosting có cấu hình khóa API:", err);
         });
       } catch(e) {
         console.warn("Lỗi syncAllPostsToHostingServer:", e);
@@ -6371,8 +6394,39 @@
     window.savePostAction = savePostAction;
     window.saveAsNewPostAction = saveAsNewPostAction;
 
+    function resolveStorageKeyForPost(post) {
+      if (!post) return "BAI_VIET_CHUYEN_MUC_CUSTOM";
+      const cat = (post.chuyenMuc || "").normalize("NFC").trim().toLowerCase();
+      const id = (post.id || "").toLowerCase();
+      if (cat.includes("tử vi") || cat.includes("tu vi") || cat.includes("xông đất") || cat.includes("xong dat") || cat.includes("cân xương") || cat.includes("can xuong") || id.startsWith("tuvi-") || id.includes("xong-dat")) return "TUVI_BAI_VIET_CUSTOM";
+      if (cat.includes("tướng") || cat.includes("tuong") || id.startsWith("tuong-so-")) return "TUONGSO_BAI_VIET_CUSTOM";
+      if (cat.includes("phong thủy") || cat.includes("phong thuy") || id.includes("phong-thuy-nha") || id.includes("canh-quan")) return "PHONGTHUY_BAI_VIET_CUSTOM";
+      if (cat.includes("xem tuổi") || cat.includes("xem tuoi") || cat.includes("hợp tuổi") || id.includes("xem-tuoi")) return "XEMTUOI_BAI_VIET_CUSTOM";
+      if (cat.includes("xem ngày") || cat.includes("xem ngay") || id.startsWith("xem-ngay-")) return "XEMNGAY_BAI_VIET_CUSTOM";
+      if (TAMLINH_SUB_CATS.concat(LENGHI_SUB_CATS, KHOAHOC_SUB_CATS, DIENDAN_SUB_CATS).some(x => x.toLowerCase() === cat) || cat.includes("tâm linh") || cat.includes("lễ nghi") || cat.includes("khóa học") || cat.includes("diễn đàn")) return "TAMLINH_BAI_VIET_CUSTOM";
+      if (KIENTHUC_SUB_CATS.some(x => x.toLowerCase() === cat) || cat.includes("kinh dịch") || cat.includes("bói sim") || id.startsWith("boisim") || id.includes("kinh-dich")) return "KIENTHUC_BAI_VIET_CUSTOM";
+      return "BAI_VIET_CHUYEN_MUC_CUSTOM";
+    }
+
     function deletePost(id) {
       if (!confirm("Bạn có chắc chắn muốn xóa bài viết này không?")) return;
+
+      // Lưu bản sao vào Thùng Rác trước khi xóa để có thể "Hiện Lại Bài Đã Ẩn" cho cả bài mới tự tạo
+      try {
+        const allBeforeDelete = getAllPostsCombined();
+        const targetPost = allBeforeDelete.find(p => p && p.id === id);
+        if (targetPost) {
+          let trash = JSON.parse(localStorage.getItem("BAI_VIET_TRASH_BIN") || "[]");
+          if (!Array.isArray(trash)) trash = [];
+          trash = trash.filter(p => p && p.id !== id);
+          trash.unshift({
+            post: targetPost,
+            deletedAt: Date.now()
+          });
+          if (trash.length > 30) trash = trash.slice(0, 30);
+          localStorage.setItem("BAI_VIET_TRASH_BIN", JSON.stringify(trash));
+        }
+      } catch (e) {}
 
       // Xóa trong kho Xem Ngày
       try {
@@ -6481,13 +6535,38 @@
       ['XEMNGAY_HIDDEN_IDS', 'XEMTUOI_HIDDEN_IDS', 'TUVI_HIDDEN_IDS', 'TAMLINH_HIDDEN_IDS', 'PHONGTHUY_HIDDEN_IDS', 'KIENTHUC_HIDDEN_IDS', 'TUONGSO_HIDDEN_IDS', 'BAI_VIET_HIDDEN_IDS'].forEach(k => {
         try { localStorage.setItem(k, "[]"); } catch (e) {}
       });
+      // Khôi phục cả những bài mới tạo từ trình duyệt đã được lưu tạm trong BAI_VIET_TRASH_BIN
       try {
-        if (window.FirebaseSync && typeof window.FirebaseSync.pushCategory === "function") {
-          window.FirebaseSync.pushCategory("BAI_VIET_HIDDEN_IDS", "[]");
+        const trash = JSON.parse(localStorage.getItem("BAI_VIET_TRASH_BIN") || "[]");
+        if (Array.isArray(trash) && trash.length > 0) {
+          trash.forEach(entry => {
+            const p = entry && (entry.post || entry);
+            if (!p || !p.id) return;
+            const targetKey = resolveStorageKeyForPost(p);
+            try {
+              const curList = JSON.parse(localStorage.getItem(targetKey) || "[]");
+              const arr = Array.isArray(curList) ? curList : [];
+              const idx = arr.findIndex(x => x && x.id === p.id);
+              if (idx === -1) {
+                arr.unshift(p);
+                safeSaveToStorage(targetKey, arr);
+              } else if ((Number(p.updatedAt) || 0) > (Number(arr[idx].updatedAt) || 0)) {
+                arr[idx] = p;
+                safeSaveToStorage(targetKey, arr);
+              }
+            } catch (e) {}
+          });
+          localStorage.removeItem("BAI_VIET_TRASH_BIN");
+        }
+      } catch (e) {}
+      try {
+        localStorage.setItem("BAI_VIET_SYNC_TRIGGER", String(Date.now()));
+        if (window.FirebaseSync && typeof window.FirebaseSync.pushAll === "function") {
+          window.FirebaseSync.pushAll();
         }
         syncAllPostsToHostingServer();
       } catch(e) {}
-      showToast("Đã khôi phục toàn bộ bài viết mặc định!");
+      showToast("Đã khôi phục toàn bộ bài viết (bao gồm cả bài tự tạo)!");
       renderExistingPosts();
       updateStorageMonitorUI();
     }
@@ -6800,8 +6879,11 @@
             pCmNorm.includes("kiến thức") || pCmNorm.includes("công thức") || pCmNorm.includes("cân xương") || pCmNorm.includes("bói sim");
         }
         if (currentFilterCategory === "phongthuy-all") {
+          if (pCmNorm.includes("bói sim") || pCmNorm.includes("boi sim") || pIdNorm.startsWith("boisim")) {
+            return false;
+          }
           return PHONGTHUY_SUB_CATS.some(x => (x || "").normalize("NFC").trim().toLowerCase() === pCmNorm) ||
-            pCmNorm.includes("phong thủy") || pCmNorm.includes("phong thuy") || pIdNorm.includes("phong-thuy");
+            pCmNorm.includes("phong thủy") || pCmNorm.includes("phong thuy") || pIdNorm.includes("phong-thuy-nha") || pIdNorm.includes("canh-quan-san-vuon");
         }
         if (currentFilterCategory === "tuongso-all") {
           if (pCmNorm.includes("tử vi") || pCmNorm.includes("tu vi") || pTitleNorm.includes("tử vi") || pIdNorm.includes("tuvi") || pIdNorm.includes("kham-thien")) {
@@ -6857,6 +6939,14 @@
         if (filterNorm.includes("trọn đời") || filterNorm.includes("tron doi")) {
           if (pCmNorm.includes("trọn đời") || pCmNorm.includes("tron doi") || pIdNorm.includes("tron-doi") || pTitleNorm.includes("trọn đời")) return true;
         }
+        if (filterNorm === "phong thủy địa lý" || filterNorm === "phong thủy") {
+          if (pCmNorm.includes("bói sim") || pCmNorm.includes("boi sim") || pIdNorm.startsWith("boisim")) return false;
+          return PHONGTHUY_SUB_CATS.some(x => (x || "").normalize("NFC").trim().toLowerCase() === pCmNorm) ||
+            pCmNorm.includes("phong thủy") || pCmNorm.includes("phong thuy") || pIdNorm.includes("phong-thuy-nha") || pIdNorm.includes("canh-quan-san-vuon");
+        }
+        if (filterNorm === "kinh dịch" || filterNorm === "kinh dich") {
+          return pCmNorm.includes("kinh dịch") || pCmNorm.includes("kinh dich") || pIdNorm.includes("kinh-dich") || pTitleNorm.includes("kinh dịch") || pTitleNorm.includes("quẻ");
+        }
         if (filterNorm.includes("cân xương") && (pCmNorm.includes("cân xương") || pIdNorm.includes("can-xuong"))) return true;
         if (filterNorm.includes("tuổi") && (pCmNorm.includes(filterNorm) || filterNorm.includes(pCmNorm) || pTitleNorm.includes(filterNorm) || pIdNorm.includes("xem-tuoi"))) return true;
 
@@ -6904,7 +6994,7 @@
               <button type="button" class="btn-action-sm" onclick="viewPostDetail('${p.id}')" style="text-decoration: none; background: #7A1414; border: 1px solid #DFBA73; color: #FFE6AA; padding: 4px 10px; border-radius: 4px; font-weight: 700; font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;" title="Xem toàn văn bài viết chi tiết">
                 📖 Xem Bài Viết
               </button>
-              <a href="index.html#chuyenmuc" target="_blank" class="btn-action-sm" style="text-decoration: none; background: #FFFDF8; border: 1px solid #DFBA73; color: #7A1414; padding: 4px 10px; border-radius: 4px; font-weight: 700; font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px;" title="Xem bài viết này hiển thị trên Trang Chủ">
+              <a href="index.html?post=${encodeURIComponent(p.id)}#chuyenmuc" target="_blank" class="btn-action-sm" style="text-decoration: none; background: #FFFDF8; border: 1px solid #DFBA73; color: #7A1414; padding: 4px 10px; border-radius: 4px; font-weight: 700; font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px;" title="Mở bài viết này trên Trang Chủ">
                 👁️ Xem Trang Chủ
               </a>
               <button type="button" class="btn-action-sm btn-action-edit" onclick="editPost('${p.id}')">
@@ -7408,6 +7498,16 @@
         "BAI_VIET_CHUYEN_MUC_CUSTOM"
       ];
       
+      const existingIdsEverywhere = new Set();
+      allKeys.forEach(sk => {
+        try {
+          const arr = JSON.parse(localStorage.getItem(sk) || "[]");
+          if (Array.isArray(arr)) {
+            arr.forEach(item => { if (item && item.id) existingIdsEverywhere.add(item.id); });
+          }
+        } catch(e) {}
+      });
+
       allKeys.forEach(key => {
         try {
           const hiddenSet = new Set();
@@ -7423,20 +7523,20 @@
             let existing = localStorage.getItem(key);
             let existingList = [];
             try { if (existing) existingList = JSON.parse(existing) || []; } catch(e) {}
-            if (!existing || existingList.length === 0) {
-              const cleanBackup = backupList.filter(bp => bp && bp.id && !hiddenSet.has(bp.id));
+            if (!existing) {
+              // Chỉ nạp tự động khi key chưa từng khởi tạo (null) và bài chưa bị di chuyển sang chuyên mục khác
+              const cleanBackup = backupList.filter(bp => bp && bp.id && !hiddenSet.has(bp.id) && !existingIdsEverywhere.has(bp.id));
               localStorage.setItem(key, JSON.stringify(cleanBackup));
+              cleanBackup.forEach(bp => existingIdsEverywhere.add(bp.id));
             } else {
               const existingMap = {};
               existingList.forEach(item => { if (item && item.id) existingMap[item.id] = item; });
               let changed = false;
               backupList.forEach(bp => {
-                if (bp && bp.id && !hiddenSet.has(bp.id)) {
-                  if (!existingMap[bp.id]) {
-                    existingList.push(bp);
-                    changed = true;
-                  } else {
-                  }
+                if (bp && bp.id && !hiddenSet.has(bp.id) && !existingIdsEverywhere.has(bp.id) && !existingMap[bp.id]) {
+                  existingList.push(bp);
+                  existingIdsEverywhere.add(bp.id);
+                  changed = true;
                 }
               });
               if (changed) {

@@ -134,7 +134,7 @@
     if (LE_DUONG[keyDuong]) {
       subText = LE_DUONG[keyDuong];
       isHoliday = true;
-    } else if (LE_AM[keyAm]) {
+    } else if (!info.lunar.isLeap && LE_AM[keyAm]) {
       subText = LE_AM[keyAm];
       isHoliday = true;
     } else if (info.lunar.day === 1) {
@@ -270,9 +270,17 @@
    * ĐIỀU KHIỂN & CÁC HÀM CÔNG CỘNG (PUBLIC API)
    */
   function loadThang(m, y, dayToSelect) {
-    viewingMonth = parseInt(m, 10);
-    viewingYear = parseInt(y, 10);
-    if (dayToSelect) selectedDay = parseInt(dayToSelect, 10);
+    const parsedM = parseInt(m, 10);
+    const parsedY = parseInt(y, 10);
+    if (!Number.isInteger(parsedM) || parsedM < 1 || parsedM > 12 || !Number.isInteger(parsedY) || parsedY < 1900 || parsedY > 2100) {
+      return;
+    }
+    viewingMonth = parsedM;
+    viewingYear = parsedY;
+    if (dayToSelect) {
+      const maxD = new Date(viewingYear, viewingMonth, 0).getDate();
+      selectedDay = Math.max(1, Math.min(maxD, parseInt(dayToSelect, 10) || 1));
+    }
 
     const gridData = tinhToanLichThang(viewingMonth, viewingYear, selectedDay);
     if (gridData) {
@@ -363,7 +371,8 @@
 
     if (selY.options.length <= 1) {
       selY.innerHTML = '';
-      for (let y = 2050; y >= 1930; y--) {
+      const maxY = Math.max(2096, new Date().getFullYear() + 70);
+      for (let y = maxY; y >= 1930; y--) {
         const opt = document.createElement('option');
         opt.value = y;
         opt.textContent = `Năm ${y}`;

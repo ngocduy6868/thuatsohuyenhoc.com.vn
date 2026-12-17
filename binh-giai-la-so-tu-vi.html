@@ -634,6 +634,9 @@
         }
 
         @media (max-width: 900px) {
+            .chart-wrapper {
+                justify-content: flex-start;
+            }
             .section-nav-tabs {
                 grid-template-columns: repeat(2, 1fr);
             }
@@ -818,6 +821,20 @@
             background: rgba(7, 10, 18, 0.85);
         }
 
+        @media (max-width: 859px) {
+            header.top-header {
+                flex-wrap: wrap;
+                gap: 10px;
+                padding: 12px 16px;
+            }
+            .header-nav {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                width: 100%;
+            }
+        }
+
         @media (max-width: 640px) {
             header.top-header {
                 flex-direction: column;
@@ -892,6 +909,16 @@
         body.light-theme .theme-toggle-btn:hover {
             background: rgba(180, 83, 9, 0.18);
             color: #92400e;
+        }
+        body.light-theme .btn-action-secondary {
+            background: #e2e8f0;
+            color: #0f172a;
+            border-color: rgba(180, 83, 9, 0.35);
+        }
+        body.light-theme .btn-action-secondary:hover {
+            background: #cbd5e1;
+            border-color: #b45309;
+            color: #0f172a;
         }
         body.light-theme .form-control {
             background: #ffffff;
@@ -89021,7 +89048,7 @@ function renderPhuDoanCungThienDiDocx(cung, chart) {
         posList.push('<span style="color:#34d399; font-weight:700;">' + st + '</span> [Giáp: ' + g1Name + ']');
       } else if (hasStar(giap2Stars, st)) {
         inGiapCount++;
-        var g2Name = (giap2 && (giap2.cungChuc || giap2.tenCung)) || 'GiÃ¡p Sau';
+        var g2Name = (giap2 && (giap2.cungChuc || giap2.tenCung)) || 'Giáp Sau';
         posList.push('<span style="color:#34d399; font-weight:700;">' + st + '</span> [Giáp: ' + g2Name + ']');
       } else if (hasStar(tamHop1Stars, st)) {
         inHoiChieuCount++;
@@ -89139,7 +89166,7 @@ function renderPhuDoanCungThienDiDocx(cung, chart) {
 
   out += '<div style="background:rgba(0,0,0,0.35); padding:10px 20px; border-bottom:1px solid rgba(255,255,255,0.08); font-size:0.86rem; color:#d1d5db; display:flex; flex-wrap:wrap; gap:16px;">';
   out += '  <div><strong style="color:#38bdf8;">📍 Bản Cung Thiên Di (' + (chiName || '') + '):</strong> ' + (banCungStars.join(', ') || 'Không có chính phụ tinh') + '</div>';
-  out += '  <div><strong style="color:#34d399;">â†”ï¸ Hai Cung GiÃ¡p:</strong> ' + g1Chuc + ' (' + ((giap1 && giap1.chiName) || '') + ') &amp; ' + g2Chuc + ' (' + ((giap2 && giap2.chiName) || '') + ')</div>';
+  out += '  <div><strong style="color:#34d399;">↔️ Hai Cung Giáp:</strong> ' + g1Chuc + ' (' + ((giap1 && giap1.chiName) || '') + ') &amp; ' + g2Chuc + ' (' + ((giap2 && giap2.chiName) || '') + ')</div>';
   out += '  <div><strong style="color:#c084fc;">🔺 Tam Hợp &amp; Xung:</strong> ' + th1Chuc + ' - ' + th2Chuc + ' (Xung: ' + xcChuc + ')</div>';
   out += '</div>';
 

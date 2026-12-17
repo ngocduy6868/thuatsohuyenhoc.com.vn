@@ -240,21 +240,31 @@
         "post-trach-nhat-la-gi-nguyen-tac-chon-ng-mulpzbi0"
       ].forEach(id => hiddenSet.add(id));
 
-      // Đối với kho Chuyên mục tổng hợp: bỏ qua các bài đã thuộc kho chuyên mục cụ thể
+      // Kiểm tra chéo tất cả các kho chuyên mục để tránh khôi phục bản cũ sau khi bài viết đã được chuyển chuyên mục
+      const otherCatKeys = [
+        "BAI_VIET_CHUYEN_MUC_CUSTOM", "XEMNGAY_BAI_VIET_CUSTOM", "XEMTUOI_BAI_VIET_CUSTOM",
+        "TUVI_BAI_VIET_CUSTOM", "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM",
+        "KIENTHUC_BAI_VIET_CUSTOM", "TUONGSO_BAI_VIET_CUSTOM"
+      ].filter(ck => ck !== key);
+      const otherCatMap = {};
+      otherCatKeys.forEach(ok => {
+        try {
+          const arr = JSON.parse(localStorage.getItem(ok) || "[]");
+          if (Array.isArray(arr)) {
+            arr.forEach(item => {
+              if (item && item.id) {
+                const curUp = Number(item.updatedAt) || 0;
+                const prevUp = Number(otherCatMap[item.id]?.updatedAt) || 0;
+                if (!otherCatMap[item.id] || curUp >= prevUp) {
+                  otherCatMap[item.id] = { item, key: ok, up: curUp };
+                }
+              }
+            });
+          }
+        } catch(e) {}
+      });
       if (key === "BAI_VIET_CHUYEN_MUC_CUSTOM") {
-        const specificKeys = [
-          "XEMNGAY_BAI_VIET_CUSTOM", "XEMTUOI_BAI_VIET_CUSTOM", "TUVI_BAI_VIET_CUSTOM",
-          "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM", "KIENTHUC_BAI_VIET_CUSTOM",
-          "TUONGSO_BAI_VIET_CUSTOM"
-        ];
-        const specificIds = new Set();
-        specificKeys.forEach(sk => {
-          try {
-            const arr = JSON.parse(localStorage.getItem(sk) || "[]");
-            if (Array.isArray(arr)) arr.forEach(item => { if (item && item.id) specificIds.add(item.id); });
-          } catch(e) {}
-        });
-        cloudArr = cloudArr.filter(cp => cp && cp.id && !specificIds.has(cp.id));
+        cloudArr = cloudArr.filter(cp => cp && cp.id && !otherCatMap[cp.id]);
       }
 
       const localMap = {};
@@ -277,8 +287,24 @@
 
       cloudArr.forEach(cp => {
         if (!cp || !cp.id || hiddenSet.has(cp.id)) return;
+        let cUpCheck = Number(cp.updatedAt) || 0;
+        if (cUpCheck > nowMax) cUpCheck = 0;
+        const otherMatch = otherCatMap[cp.id];
         const lp = localMap[cp.id];
         if (!lp) {
+          // Nếu bài này đang nằm ở kho chuyên mục khác với updatedAt mới hơn hoặc bằng -> bỏ qua bản cũ trên Cloud
+          if (otherMatch && otherMatch.up >= cUpCheck) {
+            return;
+          }
+          // Nếu bản trên Cloud mới hơn hẳn bản đang ở kho cũ -> xóa bản cũ ở kho kia trước khi nạp vào kho mới
+          if (otherMatch && otherMatch.up < cUpCheck) {
+            try {
+              const oldArr = JSON.parse(localStorage.getItem(otherMatch.key) || "[]");
+              if (Array.isArray(oldArr)) {
+                localStorage.setItem(otherMatch.key, JSON.stringify(oldArr.filter(x => x && x.id !== cp.id)));
+              }
+            } catch (e) {}
+          }
           // Bài mới từ Cloud chưa có trong máy -> Thêm vào
           mergedArr.push(cp);
           hasChange = true;

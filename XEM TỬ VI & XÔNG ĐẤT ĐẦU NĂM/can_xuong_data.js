@@ -659,10 +659,12 @@ const CAN_XUONG_DATA = {
  * Hàm tra cứu Can Chi từ năm sinh Dương Lịch
  */
 function layCanChiTheoNam(nam) {
+  const n = parseInt(nam, 10);
+  if (!Number.isInteger(n)) return 'Giáp Tý';
   const canArr = ["Canh", "Tân", "Nhâm", "Quý", "Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ"];
   const chiArr = ["Thân", "Dậu", "Tuất", "Hợi", "Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi"];
-  const can = canArr[nam % 10];
-  const chi = chiArr[nam % 12];
+  const can = canArr[((n % 10) + 10) % 10];
+  const chi = chiArr[((n % 12) + 12) % 12];
   return can + " " + chi;
 }
 
@@ -681,7 +683,8 @@ function dinhDangLuongChi(luong, chi) {
  * Output: Đối tượng chi tiết kết quả
  */
 function tinhCanXuongDoanSo(canChiNam, thangAm, ngayAm, gioKey, gioiTinh = 'Nam') {
-  const infoNam = CAN_XUONG_DATA.namSinh[canChiNam] || { luong: 0, chi: 9, tongChi: 9, canChi: canChiNam };
+  const normalizedCanChi = String(canChiNam || '').replace(/Tị$/, 'Tỵ').trim();
+  const infoNam = CAN_XUONG_DATA.namSinh[normalizedCanChi] || CAN_XUONG_DATA.namSinh[canChiNam] || { luong: 0, chi: 9, tongChi: 9, canChi: normalizedCanChi || canChiNam };
   const infoThang = CAN_XUONG_DATA.thangSinh[thangAm] || { luong: 0, chi: 6, tongChi: 6 };
   const infoNgay = CAN_XUONG_DATA.ngaySinh[ngayAm] || { luong: 0, chi: 5, tongChi: 5 };
   const infoGio = CAN_XUONG_DATA.gioSinh[gioKey] || { luong: 1, chi: 6, tongChi: 16, name: "Giờ Tý" };
