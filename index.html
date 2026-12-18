@@ -172,8 +172,8 @@
       }
     })();
   </script>
-  <script src="js/dulieu-baiviet.js?v=20261218_v8"></script>
-  <script src="js/firebase-sync.js?v=20261218_v8"></script>
+  <script src="js/dulieu-baiviet.js?v=20261218_v9"></script>
+  <script src="js/firebase-sync.js?v=20261218_v9"></script>
   <!-- AUTO-FIT VIEWPORT: Co giãn vừa khít màn hình khi thu nhỏ cửa sổ (Giữ nguyên toàn bộ cấu trúc & giao diện trang chuẩn) -->
   <script>
     // Kiểm tra ngay khi tải trang: Nếu vừa bấm F5 / Reload thì xóa ngay hash để về Trang Chủ
@@ -3634,27 +3634,27 @@
   <div id="toast-notification" class="toast-popup hidden"></div>
 
   <!-- SCRIPTS -->
-  <script src="js/lichvannien_engine.js?v=20261218_v8"></script>
-  <script src="js/lich_am_duong.js?v=20261218_v8"></script>
-  <script src="js/lich_thang.js?v=20261218_v8"></script>
+  <script src="js/lichvannien_engine.js?v=20261218_v9"></script>
+  <script src="js/lich_am_duong.js?v=20261218_v9"></script>
+  <script src="js/lich_thang.js?v=20261218_v9"></script>
   <script src="js/tutru_assets.js"></script>
-  <script src="js/tutru_engine.js?v=20261218_v8"></script>
-  <script src="js/tuvi_engine.js?v=20261218_v8"></script>
+  <script src="js/tutru_engine.js?v=20261218_v9"></script>
+  <script src="js/tuvi_engine.js?v=20261218_v9"></script>
   <script src="js/html2canvas.min.js"></script>
   <script src="js/an_trien_data.js"></script>
   <script src="js/logo_batquai_data.js"></script>
   <script src="js/xemngay_bai_viet_data.js?v=20261209_clean_v4"></script>
   <script src="js/xemtuoi_bai_viet_data.js"></script>
-  <script src="js/tuvi_bai_viet_data.js?v=20261218_v8"></script>
-  <script src="js/tamlinh_lenghi_data.js?v=20261218_v8"></script>
+  <script src="js/tuvi_bai_viet_data.js?v=20261218_v9"></script>
+  <script src="js/tamlinh_lenghi_data.js?v=20261218_v9"></script>
   <script src="js/trachnhat_data.js?v=20261209_clean_v4"></script>
-  <script src="js/bai_viet_data.js?v=20261218_v8"></script>
-  <script src="js/bai_viet_luu_tru_chuan.js?v=20261218_v8"></script>
-  <script src="js/dong_bo_toan_dien.js?v=20261218_v8"></script>
+  <script src="js/bai_viet_data.js?v=20261218_v9"></script>
+  <script src="js/bai_viet_luu_tru_chuan.js?v=20261218_v9"></script>
+  <script src="js/dong_bo_toan_dien.js?v=20261218_v9"></script>
   <script src="js/kinhdich_tuonghoc_data.js"></script>
-  <script src="js/kinhdich_engine.js?v=20261218_v8"></script>
-  <script src="js/boisim_engine.js?v=20261218_v8"></script>
-  <script src="js/main.js?v=20261218_v8"></script>
+  <script src="js/kinhdich_engine.js?v=20261218_v9"></script>
+  <script src="js/boisim_engine.js?v=20261218_v9"></script>
+  <script src="js/main.js?v=20261218_v9"></script>
   <!-- SYNC CHUYEN MUC SCRIPT CLEAN -->
   <script>
     (function () {
@@ -3849,7 +3849,28 @@
                       var keyChanged = (mergedArr.length !== localArr.length);
 
                       if (mergedArr.length === 0 && remoteArr.length > 0) {
-                        var cleanRemote = remoteArr.filter(function (rp) { return rp && rp.id && !hiddenSet.has(rp.id); });
+                        var otherKeysZero = [
+                          "BAI_VIET_CHUYEN_MUC_CUSTOM", "TUVI_BAI_VIET_CUSTOM", "XEMNGAY_BAI_VIET_CUSTOM",
+                          "XEMTUOI_BAI_VIET_CUSTOM", "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM",
+                          "KIENTHUC_BAI_VIET_CUSTOM", "TUONGSO_BAI_VIET_CUSTOM"
+                        ].filter(function (sk) { return sk !== k; });
+                        var cleanRemote = remoteArr.filter(function (rp) {
+                          if (!rp || !rp.id || hiddenSet.has(rp.id)) return false;
+                          var rUp0 = Number(rp.updatedAt) || 0;
+                          if (rUp0 > Date.now() + 60000) rUp0 = 0;
+                          for (var z = 0; z < otherKeysZero.length; z++) {
+                            try {
+                              var oList0 = JSON.parse(localStorage.getItem(otherKeysZero[z]) || "[]");
+                              var f0 = Array.isArray(oList0) && oList0.find(function (x) { return x && x.id === rp.id; });
+                              if (f0) {
+                                var oUp0 = Number(f0.updatedAt) || 0;
+                                if (oUp0 > Date.now() + 60000) oUp0 = 0;
+                                if (oUp0 >= rUp0) return false;
+                              }
+                            } catch (e) {}
+                          }
+                          return true;
+                        });
                         localStorage.setItem(k, JSON.stringify(cleanRemote));
                         hasChange = true;
                       } else if (remoteArr.length > 0) {
@@ -3877,9 +3898,16 @@
                                   if (foundOther) {
                                     var oUp = Number(foundOther.updatedAt) || 0;
                                     if (oUp > Date.now() + 60000) oUp = 0;
-                                    if (k === "BAI_VIET_CHUYEN_MUC_CUSTOM" || oUp >= rUpOtherCheck) {
+                                    if (oUp >= rUpOtherCheck) {
                                       newerOrEqualInOther = true;
                                       break;
+                                    } else {
+                                      // Bản mới trên server thắng bản cũ ở kho kia -> gỡ bản cũ ở kho kia
+                                      var filteredOther = sList.filter(function (item) { return item && item.id !== rp.id; });
+                                      if (filteredOther.length !== sList.length) {
+                                        localStorage.setItem(otherKeysSync[sIdx], JSON.stringify(filteredOther));
+                                        hasChange = true;
+                                      }
                                     }
                                   }
                                 }

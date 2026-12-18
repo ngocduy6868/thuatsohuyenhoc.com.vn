@@ -25,8 +25,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="css/style.css?v=20261015_v5">
   <script src="js/force_sync_word_10.js?v=20261017_master_final"></script>
-  <script src="js/dulieu-baiviet.js?v=20261218_v8"></script>
-  <script src="js/firebase-sync.js?v=20261218_v8"></script>
+  <script src="js/dulieu-baiviet.js?v=20261218_v9"></script>
+  <script src="js/firebase-sync.js?v=20261218_v9"></script>
   <script src="js/github_sync_engine.js?v=20261018"></script>
   <style>
     :root {
@@ -2205,12 +2205,12 @@
   <!-- Nạp các nguồn dữ liệu: Xem Ngày, Xem Tuổi, Tử Vi, Chuyên Mục chung & Tâm Linh Lễ Nghi -->
   <script src="js/xemngay_bai_viet_data.js?v=20261015"></script>
   <script src="js/xemtuoi_bai_viet_data.js?v=20261015"></script>
-  <script src="js/tuvi_bai_viet_data.js?v=20261218_v8"></script>
-  <script src="js/tamlinh_lenghi_data.js?v=20261218_v8"></script>
+  <script src="js/tuvi_bai_viet_data.js?v=20261218_v9"></script>
+  <script src="js/tamlinh_lenghi_data.js?v=20261218_v9"></script>
   <script src="js/kinhdich_tuonghoc_data.js?v=20261015"></script>
-  <script src="js/bai_viet_data.js?v=20261218_v8"></script>
-  <script src="js/bai_viet_luu_tru_chuan.js?v=20261218_v8"></script>
-  <script src="js/dong_bo_toan_dien.js?v=20261218_v8"></script>
+  <script src="js/bai_viet_data.js?v=20261218_v9"></script>
+  <script src="js/bai_viet_luu_tru_chuan.js?v=20261218_v9"></script>
+  <script src="js/dong_bo_toan_dien.js?v=20261218_v9"></script>
 
   <script>
     let currentFilterCategory = "all";
@@ -6500,7 +6500,7 @@
         }
       } catch (e) {}
 
-      // Lưu vào hidden IDs
+      // Lưu vào hidden IDs & cập nhật trạng thái ẩn có dấu thời gian đồng bộ giữa nhiều máy
       ["XEMNGAY_HIDDEN_IDS", "XEMTUOI_HIDDEN_IDS", "TUVI_HIDDEN_IDS", "TAMLINH_HIDDEN_IDS", "PHONGTHUY_HIDDEN_IDS", "KIENTHUC_HIDDEN_IDS", "TUONGSO_HIDDEN_IDS", "BAI_VIET_HIDDEN_IDS"].forEach(k => {
         try {
           let h = JSON.parse(localStorage.getItem(k) || "[]");
@@ -6510,6 +6510,18 @@
           }
         } catch (e) {}
       });
+      const nowDel = Date.now();
+      try {
+        const hs = JSON.parse(localStorage.getItem("BAI_VIET_HIDDEN_STATE") || "{}");
+        const st = {
+          hiddenAt: (hs && typeof hs.hiddenAt === "object") ? hs.hiddenAt : {},
+          restoredAt: (hs && typeof hs.restoredAt === "object") ? hs.restoredAt : {},
+          restoreAllAt: Number(hs && hs.restoreAllAt) || 0,
+          lastHiddenTouchAt: nowDel
+        };
+        st.hiddenAt[id] = nowDel;
+        localStorage.setItem("BAI_VIET_HIDDEN_STATE", JSON.stringify(st));
+      } catch (e) {}
 
       // Nếu đang mở bài này để sửa thì reset form về ban đầu
       const editingId = document.getElementById("editing-post-id") ? document.getElementById("editing-post-id").value : "";
@@ -6519,9 +6531,10 @@
 
       // Kích hoạt tín hiệu đồng bộ tức thì cho các tab khác, trang chủ & Firebase Cloud
       try {
-        localStorage.setItem("BAI_VIET_SYNC_TRIGGER", String(Date.now()));
+        localStorage.setItem("BAI_VIET_SYNC_TRIGGER", String(nowDel));
         if (window.FirebaseSync && typeof window.FirebaseSync.pushCategory === "function") {
           window.FirebaseSync.pushCategory("BAI_VIET_HIDDEN_IDS", localStorage.getItem("BAI_VIET_HIDDEN_IDS"));
+          window.FirebaseSync.pushCategory("BAI_VIET_HIDDEN_STATE", localStorage.getItem("BAI_VIET_HIDDEN_STATE"));
         }
         syncAllPostsToHostingServer();
       } catch (e) {}
@@ -6593,7 +6606,16 @@
         return false;
       }
       try {
-        localStorage.setItem("BAI_VIET_SYNC_TRIGGER", String(Date.now()));
+        const nowRestore = Date.now();
+        const hs = JSON.parse(localStorage.getItem("BAI_VIET_HIDDEN_STATE") || "{}");
+        const st = {
+          hiddenAt: (hs && typeof hs.hiddenAt === "object") ? hs.hiddenAt : {},
+          restoredAt: (hs && typeof hs.restoredAt === "object") ? hs.restoredAt : {},
+          restoreAllAt: nowRestore,
+          lastHiddenTouchAt: nowRestore
+        };
+        localStorage.setItem("BAI_VIET_HIDDEN_STATE", JSON.stringify(st));
+        localStorage.setItem("BAI_VIET_SYNC_TRIGGER", String(nowRestore));
         if (window.FirebaseSync && typeof window.FirebaseSync.pushAll === "function") {
           window.FirebaseSync.pushAll();
         }

@@ -28,8 +28,89 @@
     "PHONGTHUY_BAI_VIET_CUSTOM",
     "KIENTHUC_BAI_VIET_CUSTOM",
     "TUONGSO_BAI_VIET_CUSTOM",
-    "BAI_VIET_HIDDEN_IDS"
+    "BAI_VIET_HIDDEN_IDS",
+    "BAI_VIET_HIDDEN_STATE"
   ];
+
+  const ALL_CAT_KEYS = [
+    "BAI_VIET_CHUYEN_MUC_CUSTOM", "XEMNGAY_BAI_VIET_CUSTOM", "XEMTUOI_BAI_VIET_CUSTOM",
+    "TUVI_BAI_VIET_CUSTOM", "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM",
+    "KIENTHUC_BAI_VIET_CUSTOM", "TUONGSO_BAI_VIET_CUSTOM"
+  ];
+  const ALL_HIDDEN_KEYS = [
+    "BAI_VIET_HIDDEN_IDS", "XEMNGAY_HIDDEN_IDS", "XEMTUOI_HIDDEN_IDS", "TUVI_HIDDEN_IDS",
+    "TAMLINH_HIDDEN_IDS", "PHONGTHUY_HIDDEN_IDS", "KIENTHUC_HIDDEN_IDS", "TUONGSO_HIDDEN_IDS"
+  ];
+
+  function readHiddenState() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem("BAI_VIET_HIDDEN_STATE") || "{}");
+      if (parsed && typeof parsed === "object") {
+        return {
+          hiddenAt: (parsed.hiddenAt && typeof parsed.hiddenAt === "object") ? parsed.hiddenAt : {},
+          restoredAt: (parsed.restoredAt && typeof parsed.restoredAt === "object") ? parsed.restoredAt : {},
+          restoreAllAt: Number(parsed.restoreAllAt) || 0,
+          lastHiddenTouchAt: Number(parsed.lastHiddenTouchAt) || 0
+        };
+      }
+    } catch (e) {}
+    return { hiddenAt: {}, restoredAt: {}, restoreAllAt: 0, lastHiddenTouchAt: 0 };
+  }
+
+  function applyHiddenStateAndArrays(state) {
+    try { localStorage.setItem("BAI_VIET_HIDDEN_STATE", JSON.stringify(state)); } catch (e) {}
+    const activeIds = [];
+    const hiddenSet = new Set();
+    ALL_HIDDEN_KEYS.forEach(hk => {
+      try {
+        const arr = JSON.parse(localStorage.getItem(hk) || "[]");
+        if (Array.isArray(arr)) arr.forEach(id => hiddenSet.add(id));
+      } catch (e) {}
+    });
+    Object.keys(state.hiddenAt || {}).forEach(id => hiddenSet.add(id));
+
+    const restoreAllAt = Number(state.restoreAllAt) || 0;
+    hiddenSet.forEach(id => {
+      const hAt = Number((state.hiddenAt && state.hiddenAt[id]) || state.lastHiddenTouchAt || 0);
+      const rAt = Math.max(restoreAllAt, Number((state.restoredAt && state.restoredAt[id]) || 0));
+      if (hAt > rAt || (hAt === 0 && rAt === 0)) {
+        activeIds.push(id);
+      }
+    });
+    ALL_HIDDEN_KEYS.forEach(hk => {
+      try { localStorage.setItem(hk, JSON.stringify(activeIds)); } catch (e) {}
+    });
+    if (activeIds.length > 0) purgeHiddenPostsFromAllStorages(activeIds);
+    return activeIds;
+  }
+
+  function dedupeAcrossAllSyncedKeys() {
+    const winner = {};
+    ALL_CAT_KEYS.forEach(k => {
+      try {
+        const arr = JSON.parse(localStorage.getItem(k) || "[]");
+        if (!Array.isArray(arr)) return;
+        arr.forEach(item => {
+          if (!item || !item.id) return;
+          let up = Number(item.updatedAt) || 0;
+          if (up > Date.now() + 60000) up = 0;
+          if (!winner[item.id] || up > winner[item.id].up) {
+            winner[item.id] = { key: k, up };
+          }
+        });
+      } catch (e) {}
+    });
+    ALL_CAT_KEYS.forEach(k => {
+      try {
+        const arr = JSON.parse(localStorage.getItem(k) || "[]");
+        if (!Array.isArray(arr) || arr.length === 0) return;
+        const clean = arr.filter(item => item && item.id && winner[item.id] && winner[item.id].key === k);
+        if (clean.length !== arr.length) {
+          localStorage.setItem(k, JSON.stringify(clean));
+        }
+      } catch (e) {}
+    });
+  }
 
   let db = null;
   let isInitialized = false;
@@ -183,34 +264,80 @@
   }
 
   // HÀM HỢP NHẤT THÔNG MINH (SMART MERGE): Giữ nguyên 100% bài có updatedAt mới hơn
-  function smartMergeCategoryData(key, cloudRaw, isFromCloud) {
+  function smartMergeCategoryData(key, cloudRaw, isFromCloud, cloudUpdatedAt) {
     if (!cloudRaw) return false;
-    const localVal = localStorage.getItem(key);
-    if (!localVal) {
-      localStorage.setItem(key, cloudRaw);
-      return true;
+
+    if (key === "BAI_VIET_HIDDEN_STATE") {
+      try {
+        const cloudSt = typeof cloudRaw === "string" ? JSON.parse(cloudRaw || "{}") : cloudRaw;
+        if (cloudSt && typeof cloudSt === "object") {
+          const localSt = readHiddenState();
+          const merged = {
+            hiddenAt: Object.assign({}, localSt.hiddenAt),
+            restoredAt: Object.assign({}, localSt.restoredAt),
+            restoreAllAt: Math.max(Number(localSt.restoreAllAt) || 0, Number(cloudSt.restoreAllAt) || 0),
+            lastHiddenTouchAt: Math.max(Number(localSt.lastHiddenTouchAt) || 0, Number(cloudSt.lastHiddenTouchAt) || 0)
+          };
+          if (cloudSt.hiddenAt && typeof cloudSt.hiddenAt === "object") {
+            Object.keys(cloudSt.hiddenAt).forEach(id => {
+              merged.hiddenAt[id] = Math.max(Number(merged.hiddenAt[id]) || 0, Number(cloudSt.hiddenAt[id]) || 0);
+            });
+          }
+          if (cloudSt.restoredAt && typeof cloudSt.restoredAt === "object") {
+            Object.keys(cloudSt.restoredAt).forEach(id => {
+              merged.restoredAt[id] = Math.max(Number(merged.restoredAt[id]) || 0, Number(cloudSt.restoredAt[id]) || 0);
+            });
+          }
+          const beforeStr = localStorage.getItem("BAI_VIET_HIDDEN_IDS") || "[]";
+          const afterIds = applyHiddenStateAndArrays(merged);
+          return beforeStr !== JSON.stringify(afterIds);
+        }
+      } catch (e) {}
+      return false;
     }
 
     if (key === "BAI_VIET_HIDDEN_IDS") {
       try {
-        const cloudH = JSON.parse(cloudRaw || "[]");
+        const cloudH = typeof cloudRaw === "string" ? JSON.parse(cloudRaw || "[]") : cloudRaw;
         if (Array.isArray(cloudH)) {
+          const localVal = localStorage.getItem(key);
           const localH = JSON.parse(localVal || "[]");
-          const unionH = Array.from(new Set([...cloudH, ...localH]));
-          ["BAI_VIET_HIDDEN_IDS", "XEMNGAY_HIDDEN_IDS", "XEMTUOI_HIDDEN_IDS", "TUVI_HIDDEN_IDS", "TAMLINH_HIDDEN_IDS", "PHONGTHUY_HIDDEN_IDS", "KIENTHUC_HIDDEN_IDS", "TUONGSO_HIDDEN_IDS"].forEach(hk => {
-            try {
-              let hList = JSON.parse(localStorage.getItem(hk) || "[]");
-              let uList = Array.from(new Set([...hList, ...unionH]));
-              localStorage.setItem(hk, JSON.stringify(uList));
-            } catch(e) {}
+          const state = readHiddenState();
+          const cTs = Number(cloudUpdatedAt) || 0;
+          const cloudSet = new Set(cloudH);
+          const prevLocalStr = JSON.stringify(localH);
+
+          // Nếu có ID trên Cloud -> đảm bảo hiddenAt tối thiểu >= 1
+          cloudH.forEach(id => {
+            const curH = Number(state.hiddenAt[id]) || 0;
+            const targetTs = Math.max(curH, cTs || 1);
+            state.hiddenAt[id] = targetTs;
           });
-          purgeHiddenPostsFromAllStorages(unionH);
-          if (JSON.stringify(unionH) !== JSON.stringify(localH)) {
-            return true;
-          }
+
+          // Nếu ID tồn tại ở máy này nhưng KHÔNG còn trên Cloud và Cloud mới hơn thời điểm ẩn ở máy này -> đây là lệnh Khôi phục từ máy khác!
+          localH.forEach(id => {
+            if (!cloudSet.has(id)) {
+              const localHideAt = Number(state.hiddenAt[id]) || Number(state.lastHiddenTouchAt) || 0;
+              if (cTs > localHideAt) {
+                state.restoredAt[id] = Math.max(Number(state.restoredAt[id]) || 0, cTs);
+              } else {
+                state.hiddenAt[id] = Math.max(localHideAt, 1);
+              }
+            }
+          });
+
+          const activeIds = applyHiddenStateAndArrays(state);
+          return prevLocalStr !== JSON.stringify(activeIds);
         }
       } catch(e) {}
       return false;
+    }
+
+    const localVal = localStorage.getItem(key);
+    if (!localVal) {
+      localStorage.setItem(key, cloudRaw);
+      dedupeAcrossAllSyncedKeys();
+      return true;
     }
 
     try {
@@ -219,12 +346,13 @@
       if (!Array.isArray(cloudArr) || cloudArr.length === 0) return false;
       if (!Array.isArray(localArr) || localArr.length === 0) {
         localStorage.setItem(key, cloudRaw);
+        dedupeAcrossAllSyncedKeys();
         return true;
       }
 
       // Danh sách các ID bài viết đã bị người dùng xóa
       const hiddenSet = new Set();
-      ["BAI_VIET_HIDDEN_IDS", "XEMNGAY_HIDDEN_IDS", "XEMTUOI_HIDDEN_IDS", "TUVI_HIDDEN_IDS", "TAMLINH_HIDDEN_IDS", "PHONGTHUY_HIDDEN_IDS", "KIENTHUC_HIDDEN_IDS", "TUONGSO_HIDDEN_IDS"].forEach(hk => {
+      ALL_HIDDEN_KEYS.forEach(hk => {
         try {
           const arr = JSON.parse(localStorage.getItem(hk) || "[]");
           if (Array.isArray(arr)) arr.forEach(id => hiddenSet.add(id));
@@ -241,11 +369,7 @@
       ].forEach(id => hiddenSet.add(id));
 
       // Kiểm tra chéo tất cả các kho chuyên mục để tránh khôi phục bản cũ sau khi bài viết đã được chuyển chuyên mục
-      const otherCatKeys = [
-        "BAI_VIET_CHUYEN_MUC_CUSTOM", "XEMNGAY_BAI_VIET_CUSTOM", "XEMTUOI_BAI_VIET_CUSTOM",
-        "TUVI_BAI_VIET_CUSTOM", "TAMLINH_BAI_VIET_CUSTOM", "PHONGTHUY_BAI_VIET_CUSTOM",
-        "KIENTHUC_BAI_VIET_CUSTOM", "TUONGSO_BAI_VIET_CUSTOM"
-      ].filter(ck => ck !== key);
+      const otherCatKeys = ALL_CAT_KEYS.filter(ck => ck !== key);
       const otherCatMap = {};
       otherCatKeys.forEach(ok => {
         try {
@@ -254,7 +378,7 @@
             arr.forEach(item => {
               if (item && item.id) {
                 const curUp = Number(item.updatedAt) || 0;
-                const prevUp = Number(otherCatMap[item.id]?.updatedAt) || 0;
+                const prevUp = Number(otherCatMap[item.id] && otherCatMap[item.id].up) || 0;
                 if (!otherCatMap[item.id] || curUp >= prevUp) {
                   otherCatMap[item.id] = { item, key: ok, up: curUp };
                 }
@@ -263,23 +387,27 @@
           }
         } catch(e) {}
       });
-      if (key === "BAI_VIET_CHUYEN_MUC_CUSTOM") {
-        cloudArr = cloudArr.filter(cp => cp && cp.id && !otherCatMap[cp.id]);
-      }
 
       const localMap = {};
       localArr.forEach(p => { if (p && p.id) localMap[p.id] = p; });
 
-      // Lọc sạch các bài đã bị xóa khỏi mergedArr
-      const mergedArr = localArr.filter(p => p && p.id && !hiddenSet.has(p.id));
+      // Lọc sạch các bài đã bị xóa hoặc bản cũ hơn bản đang nằm ở chuyên mục khác
+      const nowMax = Date.now() + 60000;
+      let mergedArr = localArr.filter(p => {
+        if (!p || !p.id || hiddenSet.has(p.id)) return false;
+        let lUpSelf = Number(p.updatedAt) || 0;
+        if (lUpSelf > nowMax) lUpSelf = 0;
+        const om = otherCatMap[p.id];
+        if (om && om.up > lUpSelf) return false;
+        return true;
+      });
       let hasChange = (mergedArr.length !== localArr.length);
       let hasLocalNewer = false;
-      const nowMax = Date.now() + 60000;
 
       // Kiểm tra nếu local có bài mới tạo mà Cloud chưa có
       const cloudMap = {};
       cloudArr.forEach(p => { if (p && p.id) cloudMap[p.id] = p; });
-      localArr.forEach(lp => {
+      mergedArr.forEach(lp => {
         if (lp && lp.id && !hiddenSet.has(lp.id) && !cloudMap[lp.id]) {
           hasLocalNewer = true;
         }
@@ -290,7 +418,7 @@
         let cUpCheck = Number(cp.updatedAt) || 0;
         if (cUpCheck > nowMax) cUpCheck = 0;
         const otherMatch = otherCatMap[cp.id];
-        const lp = localMap[cp.id];
+        const lp = mergedArr.find(x => x && x.id === cp.id);
         if (!lp) {
           // Nếu bài này đang nằm ở kho chuyên mục khác với updatedAt mới hơn hoặc bằng -> bỏ qua bản cũ trên Cloud
           if (otherMatch && otherMatch.up >= cUpCheck) {
@@ -309,17 +437,25 @@
           mergedArr.push(cp);
           hasChange = true;
         } else {
-          // Cả 2 đều có: CHỈ CẬP NHẬT nếu Cloud có updatedAt MỚI HƠN bản trong máy
+          // Cả 2 đều có: CHỈ CẬP NHẬT nếu Cloud có updatedAt MỚI HƠN bản trong máy (và mới hơn cả bản ở kho khác nếu có)
           let cUp = Number(cp.updatedAt) || 0;
           let lUp = Number(lp.updatedAt) || 0;
           if (cUp > nowMax) cUp = 0;
           if (lUp > nowMax) lUp = 0;
 
-          if (cUp > lUp) {
+          if (cUp > lUp && (!otherMatch || cUp > otherMatch.up)) {
             const idx = mergedArr.findIndex(x => x && x.id === cp.id);
             if (idx !== -1) {
               mergedArr[idx] = cp;
               hasChange = true;
+            }
+            if (otherMatch && otherMatch.up < cUp) {
+              try {
+                const oldArr = JSON.parse(localStorage.getItem(otherMatch.key) || "[]");
+                if (Array.isArray(oldArr)) {
+                  localStorage.setItem(otherMatch.key, JSON.stringify(oldArr.filter(x => x && x.id !== cp.id)));
+                }
+              } catch (e) {}
             }
           } else if (lUp > cUp) {
             hasLocalNewer = true;
@@ -371,11 +507,12 @@
         const key = doc.id;
         const cloudDoc = doc.data();
         if (cloudDoc && cloudDoc.data) {
-          if (smartMergeCategoryData(key, cloudDoc.data, true)) {
+          if (smartMergeCategoryData(key, cloudDoc.data, true, cloudDoc.updatedAt)) {
             hasChanges = true;
           }
         }
       });
+      dedupeAcrossAllSyncedKeys();
 
       if (hasChanges || forceRefresh) {
         console.log("☁️ Dữ liệu từ Firebase Cloud đã được cập nhật thông minh vào máy!");
@@ -402,12 +539,13 @@
             const key = change.doc.id;
             const cloudDoc = change.doc.data();
             if (cloudDoc && cloudDoc.data) {
-              if (smartMergeCategoryData(key, cloudDoc.data, true)) {
+              if (smartMergeCategoryData(key, cloudDoc.data, true, cloudDoc.updatedAt)) {
                 changed = true;
               }
             }
           }
         });
+        dedupeAcrossAllSyncedKeys();
         if (changed) {
           console.log("⚡ Nhận bản tin cập nhật tức thì từ Firebase Cloud!");
           triggerUIRefresh();
@@ -457,7 +595,9 @@
     pushAll: pushAllToCloud,
     pullAll: pullFromCloud,
     listen: listenToCloudChanges,
-    purgeHiddenPosts: purgeHiddenPostsFromAllStorages
+    purgeHiddenPosts: purgeHiddenPostsFromAllStorages,
+    mergeCategory: smartMergeCategoryData,
+    dedupeAcrossKeys: dedupeAcrossAllSyncedKeys
   };
 
   // Tự động khởi chạy ngay khi tải trang

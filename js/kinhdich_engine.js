@@ -469,9 +469,9 @@
       if (resolvedLunarYear !== null && typeof window !== 'undefined') {
         let sol = null;
         if (window.LICH_VAN_NIEN_ENGINE && typeof window.LICH_VAN_NIEN_ENGINE.convertLunar2Solar === 'function') {
-          sol = window.LICH_VAN_NIEN_ENGINE.convertLunar2Solar(ngayAm, thangAm, resolvedLunarYear, false, 7);
+          sol = window.LICH_VAN_NIEN_ENGINE.convertLunar2Solar(ngayAm, thangAm, resolvedLunarYear, !!am.isLeap, 7);
         } else if (typeof window.convertLunar2Solar === 'function') {
-          sol = window.convertLunar2Solar(ngayAm, thangAm, resolvedLunarYear, 0, 7);
+          sol = window.convertLunar2Solar(ngayAm, thangAm, resolvedLunarYear, am.isLeap ? 1 : 0, 7);
         }
         if (sol) {
           const sd = Array.isArray(sol) ? sol[0] : sol.day;
@@ -526,7 +526,7 @@
         methodName: 'Xuất Quẻ Mai Hoa',
         methodTitle: 'PHẦN MỀM LẬP QUẺ DỊCH - XUẤT QUẺ MAI HOA',
         question: question || 'Xem tổng quan sự việc đại sự',
-        timeStr: options.timeStr || `Ngày ${pad(ngayAm)}/${pad(thangAm)} Âm Lịch (Năm ${canNam} ${chiNam} - Giờ ${chiGio}${solarSuffix})`,
+        timeStr: options.timeStr || `Ngày ${pad(ngayAm)}/${pad(thangAm)}${am.isLeap ? ' (Nhuận)' : ''} Âm Lịch (Năm ${canNam} ${chiNam} - Giờ ${chiGio}${solarSuffix})`,
         canChi,
         thuongId,
         haId,
@@ -1420,9 +1420,11 @@
       }
     }
 
-    // 5. Can Chi Năm (theo Âm Lịch, và cập nhật theo Tiết Lập Xuân nếu tính theo Tiết Khí)
-    let canNam = CAN[(amNam + 6) % 10];
-    let chiNam = CHI[(amNam + 8) % 12];
+    // 5. Can Chi Năm (lưu cả Can Chi năm Âm Lịch gốc và Can Chi theo Tiết Lập Xuân nếu tính theo Tiết Khí)
+    const amLichCanNam = CAN[((amNam + 6) % 10 + 10) % 10];
+    const amLichChiNam = CHI[((amNam + 8) % 12 + 12) % 12];
+    let canNam = amLichCanNam;
+    let chiNam = amLichChiNam;
 
     // 6. Tiết Khí (tính chuẩn 24 Tiết Khí theo đúng giờ phút của thời điểm lập quẻ)
     const hourFloat = h + min / 60;
@@ -1490,7 +1492,10 @@
       tietKhi,
       amLichNgay: amNgay,
       amLichThang: amThang,
-      amLichNam: amNam
+      amLichNam: amNam,
+      amLichCanNam,
+      amLichChiNam,
+      amLichLeap: !!amLeap
     };
   }
 

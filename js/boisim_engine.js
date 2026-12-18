@@ -639,13 +639,25 @@
     return html;
   }
 
+  // Kiểm tra số điện thoại Việt Nam hợp lệ (từ chối toàn số 0/trùng lặp, kiểm tra đầu số hợp lệ)
+  function isValidVnPhoneNumber(soSim) {
+    if (!/^\d{9,11}$/.test(soSim)) return false;
+    if (/^(\d)\1+$/.test(soSim)) return false;
+    if (/0{8,}$/.test(soSim)) return false;
+    if (soSim.length === 10) return /^0[235789]\d{8}$/.test(soSim);
+    if (soSim.length === 11) return /^0[12]\d{9}$/.test(soSim);
+    return /^[35789]\d{8}$/.test(soSim);
+  }
+
   // 2. THUẬT TOÁN BÌNH GIẢI TOÀN DIỆN
   function tinhToanSimPhongThuy(soSimRaw, gioiTinh, gioSinhVal, ngay, thang, nam, goiYVal = "2") {
     // Làm sạch số sim
     const soSim = (soSimRaw || "").replace(/\D/g, "");
-    if (soSim.length < 9 || soSim.length > 11) {
-      alert("Vui lòng nhập số điện thoại hợp lệ từ 9 đến 11 chữ số!");
-      return null;
+    if (!isValidVnPhoneNumber(soSim)) {
+      if (typeof document !== "undefined") {
+        // Tránh bật alert kép nếu xuLyBoiSim đã kiểm tra, vẫn trả lỗi rõ ràng cho caller
+      }
+      return { error: "Số điện thoại không hợp lệ! Vui lòng nhập số điện thoại thật tại Việt Nam (không dùng 0000000000 hay dãy số trùng lặp vô nghĩa)." };
     }
 
     // Kiểm tra tính hợp lệ ngày sinh Dương lịch
@@ -1802,9 +1814,9 @@
       const rawSim = inputSim && inputSim.value ? inputSim.value.trim() : "";
       const soSimClean = rawSim.replace(/\D/g, "");
 
-      // Bắt buộc người dùng phải điền số điện thoại, nếu chưa điền thì ẩn phần bình giải
-      if (!rawSim || soSimClean.length < 9) {
-        alert("Vui lòng nhập đầy đủ số điện thoại cần xem bói sim (từ 9 đến 11 chữ số)!");
+      // Bắt buộc người dùng phải điền số điện thoại hợp lệ (chặn 0000000000, số lặp vô nghĩa)
+      if (!rawSim || !isValidVnPhoneNumber(soSimClean)) {
+        alert("Số điện thoại không hợp lệ! Vui lòng nhập số điện thoại thật (9-11 chữ số đúng đầu số Việt Nam, không nhập dãy số 0 hoặc trùng lặp vô nghĩa).");
         if (inputSim) inputSim.focus();
         if (container) {
           container.style.display = "none";
@@ -1846,7 +1858,14 @@
       const goiYVal = (inputGoiY && inputGoiY.value) ? inputGoiY.value : "2";
 
       const res = tinhToanSimPhongThuy(soSim, gioiTinh, gioVal, ngay, thang, nam, goiYVal);
-      if (!res) return false;
+      if (!res || res.error) {
+        if (res && res.error) alert(res.error);
+        if (container) {
+          container.style.display = "none";
+          container.innerHTML = "";
+        }
+        return false;
+      }
 
       if (container) {
         container.innerHTML = renderBoiSimHTML(res);
