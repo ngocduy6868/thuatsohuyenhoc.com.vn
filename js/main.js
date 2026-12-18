@@ -3572,7 +3572,23 @@ function initEventHandlers() {
         (window.XEMTUOI_BAI_VIET_DATA && window.XEMTUOI_BAI_VIET_DATA.find(p => p.id === postId)) ||
         (window.TUVI_BAI_VIET_DATA && window.TUVI_BAI_VIET_DATA.find(p => p.id === postId)) ||
         (window.TAMLINH_LENGHI_DATA && window.TAMLINH_LENGHI_DATA.find(p => p.id === postId)) ||
+        (window.KINHDICH_TUONGHOC_DATA && window.KINHDICH_TUONGHOC_DATA.find(p => p.id === postId)) ||
         (window.BAI_VIET_CHUYEN_MUC && window.BAI_VIET_CHUYEN_MUC.find(p => p.id === postId));
+      if (!post && Array.isArray(window.TUONG_HOC_ARTICLES)) {
+        const thArt = window.TUONG_HOC_ARTICLES.find(a => a && (`tuong-so-${a.id}` === postId || a.id === postId));
+        if (thArt) {
+          post = {
+            id: `tuong-so-${thArt.id}`,
+            tieuDe: thArt.title,
+            chuyenMuc: thArt.category === "Vận Trình" ? "Tướng Mạo & Tam Đình" : (thArt.category || "Tướng Số"),
+            tacGia: "Thầy Duy Tâm Phúc",
+            ngayDang: "30/08/2026",
+            hinhAnh: thArt.image || "Ảnh Bài Viết Khung 16-9/Xem Tướng Mặt.png",
+            tomTat: thArt.summary || "",
+            noiDung: thArt.content || ""
+          };
+        }
+      }
     }
     if (!post) {
       const fbSources = [window.ORIGINAL_RECOVERED_ARTICLES_BACKUP, window.DEFAULT_RECOVERED_ARTICLES_FALLBACK, window.DULIEU_CHUYENMUC_MASTER];
@@ -3618,7 +3634,7 @@ function initEventHandlers() {
     }
 
     if (!post) {
-      console.warn('Không tìm thấy bài viết:', articleId);
+      console.warn('Không tìm thấy bài viết:', postId);
       return;
     }
     // Tự động kiểm tra và phục hồi nếu bài viết bị lỗi font / ký tự lạ \uFFFD / Mojibake hoặc bị lưu bản rút gọn trong cookie/storage
@@ -4412,6 +4428,17 @@ function initEventHandlers() {
     }
   };
 
+  function boDauSearch(str) {
+    if (!str) return "";
+    return String(str)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "d")
+      .toLowerCase()
+      .trim();
+  }
+
   function renderTabCmFeed() {
     const container = document.getElementById("tab-cm-articles-feed");
     if (!container) return;
@@ -4419,14 +4446,21 @@ function initEventHandlers() {
     const allSorted = getSortedArticles();
     const rawKw = (typeof window.tabCmCurrentSearch === "string" && window.tabCmCurrentSearch !== "") ? window.tabCmCurrentSearch : tabCmCurrentSearch;
     const kw = (rawKw || "").trim().toLowerCase();
+    const kwNoAccent = boDauSearch(rawKw);
 
     const filtered = allSorted.filter(p => {
       if (!isArticleInCurrentCategory(p, tabCmCurrentCategory, tabCmCurrentSubCategory)) return false;
       if (kw) {
-        const matchTitle = (p.tieuDe || "").toLowerCase().includes(kw);
-        const matchCat = (p.chuyenMuc || "").toLowerCase().includes(kw);
-        const matchDesc = (p.tomTat || "").toLowerCase().includes(kw);
-        if (!matchTitle && !matchCat && !matchDesc) return false;
+        const titleRaw = (p.tieuDe || "").toLowerCase();
+        const catRaw = (p.chuyenMuc || "").toLowerCase();
+        const descRaw = (p.tomTat || "").toLowerCase();
+        const matchRaw = titleRaw.includes(kw) || catRaw.includes(kw) || descRaw.includes(kw);
+        const matchNoAccent = kwNoAccent
+          ? (boDauSearch(p.tieuDe).includes(kwNoAccent) ||
+             boDauSearch(p.chuyenMuc).includes(kwNoAccent) ||
+             boDauSearch(p.tomTat).includes(kwNoAccent))
+          : false;
+        if (!matchRaw && !matchNoAccent) return false;
       }
       return true;
     });

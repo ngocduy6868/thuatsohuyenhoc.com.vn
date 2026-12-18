@@ -81,7 +81,7 @@ window.ORIGINAL_RECOVERED_ARTICLES_BACKUP = {
     },
     {
       "id": "tuvi-thang-nguyet-lenh",
-      "tieuDe": "XEM TỬ VI HÀNG  THÁNG",
+      "tieuDe": "XEM TỬ VI THEO THÁNG",
       "chuyenMuc": "Xem tử vi hàng tháng",
       "tacGia": "Thầy Duy Tâm Phúc",
       "ngayDang": "10/09/2026",
@@ -94,7 +94,7 @@ window.ORIGINAL_RECOVERED_ARTICLES_BACKUP = {
     },
     {
       "id": "tuvi-tuan-chuyen-bien-tai-loc",
-      "tieuDe": "XEM TỦ VI HÀNG TUẦN",
+      "tieuDe": "XEM TỬ VI THEO TUẦN",
       "chuyenMuc": "Xem tử vi hàng tuần",
       "tacGia": "Thầy Duy Tâm Phúc",
       "ngayDang": "14/09/2026",

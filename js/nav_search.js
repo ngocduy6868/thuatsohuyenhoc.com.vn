@@ -377,8 +377,32 @@
     }
   ];
 
-  // Lấy toàn bộ bài viết từ tất cả kho dữ liệu
+  // Lấy toàn bộ bài viết từ tất cả kho dữ liệu (bao gồm Tướng Số và lọc sạch bài đã ẩn/xóa)
   function getAllSearchableArticles() {
+    var hiddenSet = new Set([
+      "bai-kham-thien-thien-tuong",
+      "sao-that-sat-trong-tu-vi-dau-so",
+      "sao-pha-quan-trong-tu-vi-dau-so",
+      "sao-tham-lang-trong-tu-vi-dau-so",
+      "bai-viet-moi-cua-ban",
+      "post-trach-nhat-la-gi-nguyen-tac-chon-ng-mulpzbi0",
+      "tuvi-post-ban-ve-sao-khong-kiep-mvary3y7"
+    ]);
+    [
+      "BAI_VIET_HIDDEN_IDS", "XEMNGAY_HIDDEN_IDS", "XEMTUOI_HIDDEN_IDS", "TUVI_HIDDEN_IDS",
+      "TAMLINH_HIDDEN_IDS", "PHONGTHUY_HIDDEN_IDS", "KIENTHUC_HIDDEN_IDS", "TUONGSO_HIDDEN_IDS"
+    ].forEach(function (hk) {
+      try {
+        var hRaw = localStorage.getItem(hk);
+        if (hRaw) {
+          var hArr = JSON.parse(hRaw);
+          if (Array.isArray(hArr)) {
+            hArr.forEach(function (id) { if (id) hiddenSet.add(id); });
+          }
+        }
+      } catch (e) {}
+    });
+
     var customList = [];
     var storages = [
       "BAI_VIET_CHUYEN_MUC_CUSTOM",
@@ -387,7 +411,8 @@
       "XEMTUOI_BAI_VIET_CUSTOM",
       "TAMLINH_BAI_VIET_CUSTOM",
       "PHONGTHUY_BAI_VIET_CUSTOM",
-      "KIENTHUC_BAI_VIET_CUSTOM"
+      "KIENTHUC_BAI_VIET_CUSTOM",
+      "TUONGSO_BAI_VIET_CUSTOM"
     ];
 
     storages.forEach(function (k) {
@@ -404,7 +429,7 @@
 
     var map = {};
     customList.forEach(function (p) {
-      if (p && p.id) {
+      if (p && p.id && !hiddenSet.has(p.id)) {
         if (!map[p.id] || (Number(p.updatedAt) || 0) >= (Number(map[p.id].updatedAt) || 0)) {
           map[p.id] = p;
         }
@@ -414,19 +439,36 @@
     var result = Object.values(map);
     var ids = new Set(result.map(function (p) { return p.id; }));
 
+    var backupMaster = window.ORIGINAL_RECOVERED_ARTICLES_BACKUP || window.DEFAULT_RECOVERED_ARTICLES_FALLBACK;
+    if (backupMaster && typeof backupMaster === 'object') {
+      storages.forEach(function (k) {
+        var list = backupMaster[k];
+        if (list && list.value) list = list.value;
+        if (Array.isArray(list)) {
+          list.forEach(function (item) {
+            if (item && item.id && !hiddenSet.has(item.id) && !ids.has(item.id)) {
+              result.push(item);
+              ids.add(item.id);
+            }
+          });
+        }
+      });
+    }
+
     var defSources = [
       window.BAI_VIET_CHUYEN_MUC_DATA,
       window.TUVI_BAI_VIET_DATA,
       window.XEMNGAY_BAI_VIET_DATA,
       window.XEMTUOI_BAI_VIET_DATA,
       window.TAMLINH_LENGHI_DATA,
+      window.KINHDICH_TUONGHOC_DATA,
       DEFAULT_SEARCH_CATALOG
     ];
 
     defSources.forEach(function (source) {
       if (Array.isArray(source)) {
         source.forEach(function (item) {
-          if (item && item.id && !ids.has(item.id)) {
+          if (item && item.id && !hiddenSet.has(item.id) && !ids.has(item.id)) {
             result.push(item);
             ids.add(item.id);
           }

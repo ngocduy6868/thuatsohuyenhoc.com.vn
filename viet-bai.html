@@ -25,8 +25,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="css/style.css?v=20261015_v5">
   <script src="js/force_sync_word_10.js?v=20261017_master_final"></script>
-  <script src="js/dulieu-baiviet.js?v=20261218_v9"></script>
-  <script src="js/firebase-sync.js?v=20261218_v9"></script>
+  <script src="js/dulieu-baiviet.js?v=20261218_v10"></script>
+  <script src="js/firebase-sync.js?v=20261218_v10"></script>
   <script src="js/github_sync_engine.js?v=20261018"></script>
   <style>
     :root {
@@ -2205,12 +2205,12 @@
   <!-- Nạp các nguồn dữ liệu: Xem Ngày, Xem Tuổi, Tử Vi, Chuyên Mục chung & Tâm Linh Lễ Nghi -->
   <script src="js/xemngay_bai_viet_data.js?v=20261015"></script>
   <script src="js/xemtuoi_bai_viet_data.js?v=20261015"></script>
-  <script src="js/tuvi_bai_viet_data.js?v=20261218_v9"></script>
-  <script src="js/tamlinh_lenghi_data.js?v=20261218_v9"></script>
+  <script src="js/tuvi_bai_viet_data.js?v=20261218_v10"></script>
+  <script src="js/tamlinh_lenghi_data.js?v=20261218_v10"></script>
   <script src="js/kinhdich_tuonghoc_data.js?v=20261015"></script>
-  <script src="js/bai_viet_data.js?v=20261218_v9"></script>
-  <script src="js/bai_viet_luu_tru_chuan.js?v=20261218_v9"></script>
-  <script src="js/dong_bo_toan_dien.js?v=20261218_v9"></script>
+  <script src="js/bai_viet_data.js?v=20261218_v10"></script>
+  <script src="js/bai_viet_luu_tru_chuan.js?v=20261218_v10"></script>
+  <script src="js/dong_bo_toan_dien.js?v=20261218_v10"></script>
 
   <script>
     let currentFilterCategory = "all";
@@ -6795,6 +6795,15 @@
         inpSummary.addEventListener("focus", () => closeAllToolbarDropdowns());
       }
 
+      ["inp-author", "inp-date", "inp-image"].forEach(fieldId => {
+        const elField = document.getElementById(fieldId);
+        if (elField) {
+          ['input', 'keyup', 'change', 'paste'].forEach(evt => {
+            elField.addEventListener(evt, () => triggerAutoSaveDraft());
+          });
+        }
+      });
+
       richEditor.addEventListener("paste", (e) => {
         e.preventDefault();
         const clipboard = e.clipboardData || window.clipboardData;
@@ -7467,14 +7476,18 @@
         try {
           const title = (document.getElementById("inp-title") ? document.getElementById("inp-title").value : "").trim();
           const cat = document.getElementById("inp-selected-cat") ? document.getElementById("inp-selected-cat").value : "";
+          const author = (document.getElementById("inp-author") ? document.getElementById("inp-author").value : "").trim();
+          const date = (document.getElementById("inp-date") ? document.getElementById("inp-date").value : "").trim();
+          const image = (document.getElementById("inp-image") ? document.getElementById("inp-image").value : "").trim();
           const summary = (document.getElementById("inp-summary") ? document.getElementById("inp-summary").value : "").trim();
           const richEditor = document.getElementById("rich-editor");
-          const content = richEditor ? richEditor.innerHTML : "";
+          const textarea = document.getElementById("inp-content");
+          const content = (richEditor && richEditor.innerHTML) ? richEditor.innerHTML : (textarea ? textarea.value : "");
           const editingId = document.getElementById("editing-post-id") ? document.getElementById("editing-post-id").value : "";
 
-          if (title || summary || (content && content !== "<br>" && content !== "<p><br></p>")) {
+          if (title || summary || image || (content && content !== "<br>" && content !== "<p><br></p>")) {
             const draft = {
-              title, cat, summary, content, editingId,
+              title, cat, author, date, image, summary, content, editingId,
               savedAt: Date.now()
             };
             localStorage.setItem("VIET_BAI_CURRENT_DRAFT", JSON.stringify(draft));
@@ -7488,7 +7501,7 @@
         const raw = localStorage.getItem("VIET_BAI_CURRENT_DRAFT");
         if (!raw) return;
         const draft = JSON.parse(raw);
-        if (!draft || (!draft.title && !draft.content)) return;
+        if (!draft || (!draft.title && !draft.summary && !draft.content && !draft.image && !draft.author)) return;
         
         // Chỉ hiện thanh khôi phục nếu form hiện tại đang trống
         const currentTitle = (document.getElementById("inp-title") ? document.getElementById("inp-title").value : "").trim();
@@ -7512,11 +7525,23 @@
         const raw = localStorage.getItem("VIET_BAI_CURRENT_DRAFT");
         if (!raw) return;
         const draft = JSON.parse(raw);
-        if (draft.title) document.getElementById("inp-title").value = draft.title;
+        if (draft.title && document.getElementById("inp-title")) document.getElementById("inp-title").value = draft.title;
         if (draft.cat) {
           selectPostCategory(draft.cat);
         }
-        if (draft.summary) document.getElementById("inp-summary").value = draft.summary;
+        if (draft.author !== undefined && document.getElementById("inp-author")) {
+          document.getElementById("inp-author").value = draft.author;
+        }
+        if (draft.date && document.getElementById("inp-date")) {
+          document.getElementById("inp-date").value = draft.date;
+        }
+        if (draft.image !== undefined && document.getElementById("inp-image")) {
+          document.getElementById("inp-image").value = draft.image;
+          if (typeof onManualUrlInput === "function") {
+            try { onManualUrlInput(); } catch (e) {}
+          }
+        }
+        if (draft.summary && document.getElementById("inp-summary")) document.getElementById("inp-summary").value = draft.summary;
         if (draft.content) setEditorContent(draft.content);
         if (draft.editingId) {
           document.getElementById("editing-post-id").value = draft.editingId;
